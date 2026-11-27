@@ -2,9 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Search, X, Sparkle } from "lucide-react";
+import {
+  Search,
+  X,
+  BookOpen,
+  FileText,
+  ArrowRight,
+  ArrowUpRight,
+} from "lucide-react";
 
-/* ── TYPES ──────────────────────────────────────────────── */
 type Article = {
   title: string;
   slug: string;
@@ -16,7 +22,6 @@ type Section = {
   items: Article[];
 };
 
-/* ── PAGE ───────────────────────────────────────────────── */
 export default function BlogFeed({ sections }: { sections: Section[] }) {
   const [search, setSearch] = useState("");
   const query = search.toLowerCase().trim();
@@ -32,143 +37,197 @@ export default function BlogFeed({ sections }: { sections: Section[] }) {
     }))
     .filter((section) => section.items.length > 0);
 
+  const totalArticles = sections.reduce(
+    (total, section) => total + section.items.length,
+    0,
+  );
+
   const totalResults = filteredSections.reduce(
-    (acc, s) => acc + s.items.length,
+    (total, section) => total + section.items.length,
     0,
   );
 
   return (
-    <div className="min-h-screen bg-white text-[#333333] font-sans selection:bg-[#0066cc] selection:text-white">
-      {/* ── VLC-Style Header / Top Navigation ── */}
-      <header className="w-full border-t-[3px] border-[#333333] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] border-b border-[#eeeeee]">
-        <div className="mx-auto flex w-full max-w-[1024px] flex-col md:flex-row items-center justify-between px-6 py-3 gap-4">
-          {/* Left side: Logo & Tagline */}
-          <div className="flex flex-col md:flex-row items-center gap-3 md:gap-8 text-center md:text-left w-full md:w-auto">
+    <div className="min-h-screen bg-[#090909] text-zinc-100 antialiased selection:bg-zinc-300 selection:text-black">
+      {/* Header gradient */}
+      <div className="bg-linear-to-b from-blue-800  via-red-800 via-green-800  to-[#090909]">
+        <header className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+          <div className="mb-8 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-white ">
+              <BookOpen className="fill-white" size={18} strokeWidth={1.7} />
+
+              <span className="text-xs font-medium text-white font-medium uppercase tracking-widest">
+                The Journal
+              </span>
+            </div>
+
+            <span className="text-sm font-medium text-white">
+              {totalArticles} {totalArticles === 1 ? "article" : "articles"}
+            </span>
+          </div>
+
+          <h1 className="text-5xl font-semibold tracking-tighter text-zinc-50 sm:text-6xl lg:text-7xl">
             <Link
               href="/"
-              className="flex flex-col items-center md:items-start leading-none focus:outline-none"
+              className="rounded-lg transition-colors hover:text-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-400"
             >
-              <h1 className="text-[34px] font-light text-[#0066cc] tracking-tight m-0 p-0">
-                My writings
-              </h1>
+              My writings.
             </Link>
-            <p className="text-[16px] text-[#0066cc] max-w-sm leading-snug">
-              Read my latest project descriptions, technical notes, and updates.
-            </p>
-          </div>
+          </h1>
 
-          {/* Right side: Search Box (Mimicking the Donate Box layout) */}
-          <div className="flex items-stretch h-8 w-full md:w-auto">
-            <div className="flex items-center bg-white border border-[#cccccc] border-r-0 px-2 flex-grow md:w-64">
-              <Search
-                className="h-4 w-4 text-black mr-2 shrink-0"
-                aria-hidden="true"
-              />
-              <input
-                id="blog-search"
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Title, keyword…"
-                className="w-full h-full bg-transparent text-[13px] text-[#333333] placeholder:text-[#999999] focus:outline-none"
-                aria-label="Search articles"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  className="ml-1 text-[#888888] hover:text-[#333333] focus:outline-none"
-                  aria-label="Clear search"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-            <label
-              htmlFor="blog-search"
-              className="bg-[#0066cc] text-white text-[13px] font-medium px-4 flex items-center justify-center cursor-pointer hover:bg-[#005bb5] transition-colors whitespace-nowrap"
-            >
-              <span className="hidden sm:inline">Search your blog</span>
-              <span className="sm:hidden">Search</span>
-            </label>
-          </div>
-        </div>
-      </header>
-
-      {/* ── Main Content Area ── */}
-      <main className="mx-auto w-full max-w-[1024px] px-6 py-10">
-        {/* Search Results Count */}
-        {search && (
-          <p className="mb-8 text-[11px] font-bold text-[#888888] uppercase tracking-wide">
-            {totalResults === 0
-              ? "No results found"
-              : `${totalResults} result${totalResults === 1 ? "" : "s"} found`}
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white  sm:text-lg">
+            Read my latest project descriptions, technical notes, and updates. A
+            collection of things I build, learn, and explore.
           </p>
-        )}
 
-        {/* ── Feed ─────────────────────────────────────── */}
-        <div>
-          {filteredSections.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-12">
-              {filteredSections.map((section) => (
-                <section key={section.title}>
-                  <div className="flex items-baseline justify-between gap-2 border-b border-[#eeeeee] pb-2 mb-4">
-                    <h2 className="text-[11px] font-bold text-[#888888] uppercase tracking-wide">
-                      {section.title}
-                    </h2>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#cccccc]">
-                      {section.items.length}{" "}
-                      {section.items.length === 1 ? "Article" : "Articles"}
-                    </span>
-                  </div>
+          {/* Search */}
+          <div
+            role="search"
+            className="mt-9 flex w-full max-w-xl items-center gap-3 rounded-full bg-white px-5 transition-colors focus-within:bg-gray-200"
+          >
+            <Search
+              size={20}
+              strokeWidth={1.7}
+              className="shrink-0 text-black"
+              aria-hidden="true"
+            />
 
-                  <ul className="flex flex-col gap-5">
-                    {section.items.map((item) => (
-                      <li key={item.slug}>
-                        <Link
-                          href={`/blogs/${item.slug}`}
-                          className="group flex flex-col focus:outline-none"
-                        >
-                          <div className="flex items-start gap-2.5">
-                            <Sparkle
-                              className="mt-1 fill-[#ff8800] h-3.5 w-3.5 shrink-0 text-[#ff8800]"
-                              aria-hidden="true"
-                            />
-                            <div>
-                              <h3 className="text-[15px] font-bold text-[#0066cc] group-hover:underline leading-tight mb-1">
-                                {item.title}
-                              </h3>
-                              <p className="text-[12px] text-[#666666] line-clamp-2 leading-[1.5]">
-                                {item.description}
-                              </p>
-                            </div>
-                          </div>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
-          ) : (
-            /* ── Empty state ──────────────────────────── */
-            <div className="py-16 text-center border border-[#eeeeee] bg-[#f9f9f9]">
-              <p className="text-[15px] font-bold text-[#333333] mb-2">
-                No matching articles
-              </p>
-              <p className="text-[13px] text-[#666666] mb-6">
-                Nothing matched &ldquo;{search}&rdquo;. Try a different keyword.
-              </p>
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search articles..."
+              aria-label="Search articles"
+              className="min-w-0 flex-1 bg-transparent py-4 text-base text-zinc-900 outline-none placeholder:text-zinc-700"
+            />
+
+            {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="inline-flex items-center justify-center bg-[#0066cc] text-white px-6 py-2 text-[13px] font-bold hover:bg-[#005bb5]"
+                aria-label="Clear search"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-900 transition-colors hover:bg-zinc-200 hover:text-black focus-visible:outline-2 focus-visible:outline-zinc-400"
               >
-                Clear Search Filter
+                <X size={18} />
               </button>
-            </div>
+            )}
+          </div>
+        </header>
+      </div>
+
+      {/* Articles section */}
+      <main className="mx-auto max-w-7xl px-5 pb-12 pt-4 sm:px-8 sm:pb-16 lg:px-12 lg:pb-20">
+        {/* Search results */}
+        <div role="status" aria-live="polite">
+          {query && (
+            <p className="mb-8 text-sm text-zinc-400">
+              {totalResults} {totalResults === 1 ? "result" : "results"} found
+            </p>
           )}
         </div>
+
+        {filteredSections.length > 0 ? (
+          <div className="space-y-14 sm:space-y-20">
+            {filteredSections.map((section) => (
+              <section key={section.title}>
+                {/* Section heading */}
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl">
+                    {section.title}
+                  </h2>
+
+                  <span className="text-sm text-white">
+                    {section.items.length}{" "}
+                    {section.items.length === 1 ? "article" : "articles"}
+                  </span>
+                </div>
+
+                {/* Article grid */}
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 sm:gap-5">
+                  {section.items.map((item) => (
+                    <li key={item.slug} className="min-w-0">
+                      <Link
+                        href={`/blogs/${item.slug}`}
+                        className="group flex h-full min-h-72 flex-col rounded-4xl bg-[#18181b] p-4 transition-colors duration-200 hover:bg-[#232326]  sm:p-7"
+                      >
+                        {/* Card icon */}
+                        <div className="mb-7 flex items-center justify-between">
+                          <div className="grid h-12 w-12 place-items-center rounded-full bg-[#ff9100] text-black transition-colors">
+                            <FileText
+                              size={28}
+                              strokeWidth={2.3}
+                              aria-hidden="true"
+                            />
+                          </div>
+
+                          <ArrowUpRight
+                            size={21}
+                            strokeWidth={2.5}
+                            aria-hidden="true"
+                            className="text-white transition-colors group-hover:text-[#ff9100]"
+                          />
+                        </div>
+
+                        {/* Category */}
+                        <span className="mb-3 text-md font-mono font-semibold  tracking-widest text-zinc-400">
+                          {section.title}
+                        </span>
+
+                        {/* Article title */}
+                        <h3 className="break-words text-xl font-semibold leading-snug tracking-tight text-zinc-100 sm:text-2xl">
+                          {item.title}
+                        </h3>
+
+                        {/* Article description */}
+                        <p className="mt-3 break-words text-sm leading-relaxed text-zinc-300 sm:text-base">
+                          {item.description}
+                        </p>
+
+                        {/* Card footer */}
+                        <div className="mt-auto flex items-center gap-2 pt-8 text-sm font-medium text-zinc-100 transition-colors group-hover:text-[#ff9100]">
+                          Read article
+                          <ArrowRight
+                            size={16}
+                            strokeWidth={3}
+                            aria-hidden="true"
+                            className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+                          />
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        ) : (
+          /* Empty state */
+          <div className="flex flex-col items-center  px-6 py-20 text-center">
+            <div className="mb-6 grid h-16 w-16 place-items-center rounded-full bg-blue-800 text-white">
+              <Search size={38} strokeWidth={3} />
+            </div>
+
+            <h2 className="text-2xl font-semibold tracking-tight text-zinc-100">
+              {query ? "No matching articles" : "No articles yet"}
+            </h2>
+
+            <p className="mt-3 max-w-md break-all text-base leading-relaxed text-zinc-200">
+              {query
+                ? `Nothing matched "${search}". Try searching with a different keyword.`
+                : "New articles and technical notes will appear here."}
+            </p>
+
+            {query && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="mt-7 rounded-full bg-zinc-100 px-6 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-400"
+              >
+                Clear search
+              </button>
+            )}
+          </div>
+        )}
       </main>
     </div>
   );

@@ -157,6 +157,10 @@ body {
   font-family: var(--font-dm-sans), sans-serif;
 }
 
+.header-font {
+  font-family: var(--font-source-serif), sans-serif;
+}
+
 .monofont {
   font-family: var(--font-geist-mono), monospace;
 }

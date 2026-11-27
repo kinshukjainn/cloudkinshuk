@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import Link from "next/link";
 import {
   MapPin,
@@ -14,6 +14,22 @@ import {
   ExternalLink,
   ChevronLeft,
   ChevronRight,
+  ArrowUpRight,
+  Cloud,
+  Database,
+  HardDrive,
+  Globe,
+  ShieldCheck,
+  Zap,
+  Boxes,
+  BrainCircuit,
+  Terminal,
+  KeyRound,
+  ChartNoAxesCombined,
+  Workflow,
+  GraduationCap,
+  BriefcaseBusiness,
+  UserRound,
 } from "lucide-react";
 
 /* ── TYPES ──────────────────────────────────────────────── */
@@ -206,121 +222,529 @@ const CERTIFICATIONS: Certification[] = [
   },
 ];
 
-/* ── COMPONENTS ─────────────────────────────────────────── */
+/* ── TECHNOLOGY LOGOS ────────────────────────────────────── */
+// Brand artwork comes from the public Devicon, Simple Icons and AWS Labs GitHub repositories.
+// Lucide icons provide service-specific graphics and a fallback if a logo fails.
+const devicon = (path: string) =>
+  `https://raw.githubusercontent.com/devicons/devicon/master/icons/${path}.svg`;
+const awsIcon = (path: string) =>
+  `https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/main/dist/${path}.png`;
+const simpleIcon = (name: string) =>
+  `https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/${name}.svg`;
+type TechVisual = {
+  logo?: string;
+  Icon: React.ElementType;
+  color: string;
+  light?: boolean;
+  mono?: boolean;
+};
+const visuals: Record<string, TechVisual> = {
+  aws: {
+    logo: devicon("amazonwebservices/amazonwebservices-original-wordmark"),
+    Icon: Cloud,
+    color: "text-[#f6b86b]",
+    light: true,
+  },
+  amplify: {
+    logo: awsIcon("FrontEndWebMobile/Amplify"),
+    Icon: Workflow,
+    color: "text-[#ffad66]",
+  },
+  s3: {
+    logo: awsIcon("Storage/SimpleStorageService"),
+    Icon: HardDrive,
+    color: "text-[#9bda90]",
+  },
+  lambda: {
+    logo: awsIcon("Compute/Lambda"),
+    Icon: Zap,
+    color: "text-[#ffb36b]",
+  },
+  route53: {
+    logo: awsIcon("NetworkingContentDelivery/Route53"),
+    Icon: Globe,
+    color: "text-[#c4b5fd]",
+  },
+  bedrock: {
+    logo: awsIcon("ArtificialIntelligence/Bedrock"),
+    Icon: BrainCircuit,
+    color: "text-[#9dd7ff]",
+  },
+  iam: {
+    logo: awsIcon("SecurityIdentityCompliance/IdentityandAccessManagement"),
+    Icon: ShieldCheck,
+    color: "text-[#fda4af]",
+  },
+  docker: {
+    logo: devicon("docker/docker-original"),
+    Icon: Boxes,
+    color: "text-[#60a5fa]",
+  },
+  vite: {
+    logo: devicon("vitejs/vitejs-original"),
+    Icon: Zap,
+    color: "text-[#c4b5fd]",
+  },
+  react: {
+    logo: devicon("react/react-original"),
+    Icon: Code2,
+    color: "text-[#67e8f9]",
+  },
+  next: {
+    logo: devicon("nextjs/nextjs-original"),
+    Icon: Code2,
+    color: "text-[#f4f4f5]",
+    light: true,
+  },
+  typescript: {
+    logo: devicon("typescript/typescript-original"),
+    Icon: Code2,
+    color: "text-[#60a5fa]",
+  },
+  tailwind: {
+    logo: devicon("tailwindcss/tailwindcss-original"),
+    Icon: Code2,
+    color: "text-[#67e8f9]",
+  },
+  reacticons: {
+    logo: devicon("react/react-original"),
+    Icon: Code2,
+    color: "text-[#67e8f9]",
+  },
+  lucide: { Icon: Zap, color: "text-[#fda4af]" },
+  router: {
+    logo: devicon("reactrouter/reactrouter-original"),
+    Icon: Workflow,
+    color: "text-[#fda4af]",
+    light: true,
+  },
+  neon: {
+    logo: simpleIcon("neon"),
+    Icon: Database,
+    color: "text-[#6ee7b7]",
+    mono: true,
+  },
+  supabase: {
+    logo: devicon("supabase/supabase-original"),
+    Icon: Database,
+    color: "text-[#6ee7b7]",
+  },
+  postgres: {
+    logo: devicon("postgresql/postgresql-original"),
+    Icon: Database,
+    color: "text-[#93c5fd]",
+  },
+  sql: { Icon: Database, color: "text-[#93c5fd]" },
+  clerk: {
+    logo: simpleIcon("clerk"),
+    Icon: KeyRound,
+    color: "text-[#c4b5fd]",
+    mono: true,
+  },
+  gemini: {
+    logo: simpleIcon("googlegemini"),
+    Icon: BrainCircuit,
+    color: "text-[#93c5fd]",
+    mono: true,
+  },
+  claude: {
+    logo: simpleIcon("claude"),
+    Icon: BrainCircuit,
+    color: "text-[#fdba74]",
+    mono: true,
+  },
+  chatgpt: {
+    logo: simpleIcon("openai"),
+    mono: true,
+    Icon: BrainCircuit,
+    color: "text-[#a7f3d0]",
+  },
+  git: {
+    logo: devicon("git/git-original"),
+    Icon: Terminal,
+    color: "text-[#fdba74]",
+  },
+  vscode: {
+    logo: devicon("vscode/vscode-original"),
+    Icon: Code2,
+    color: "text-[#60a5fa]",
+  },
+  plotly: {
+    logo: devicon("plotly/plotly-original"),
+    Icon: ChartNoAxesCombined,
+    color: "text-[#c4b5fd]",
+    light: true,
+  },
+};
 
-function SubHeading({ title }: { title: string }) {
+function techVisual(name: string): TechVisual {
+  const key = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (key.includes("amplify")) return visuals.amplify;
+  if (key.includes("amazons3")) return visuals.s3;
+  if (key.includes("lambda")) return visuals.lambda;
+  if (key.includes("route53")) return visuals.route53;
+  if (key.includes("bedrock")) return visuals.bedrock;
+  if (key.includes("awsiam")) return visuals.iam;
+  if (key.startsWith("aws")) return visuals.aws;
+  if (key.includes("docker")) return visuals.docker;
+  if (key.includes("vite")) return visuals.vite;
+  if (key.startsWith("nextjs")) return visuals.next;
+  if (key === "typescript") return visuals.typescript;
+  if (key === "tailwindcss") return visuals.tailwind;
+  if (key === "reacticons") return visuals.reacticons;
+  if (key === "lucidereact") return visuals.lucide;
+  if (key === "reactrouterdom") return visuals.router;
+  if (key === "react") return visuals.react;
+  if (key === "neondb") return visuals.neon;
+  if (key === "supabase") return visuals.supabase;
+  if (key.startsWith("postgres")) return visuals.postgres;
+  if (key === "sql") return visuals.sql;
+  if (key.startsWith("clerk")) return visuals.clerk;
+  if (key === "gemini") return visuals.gemini;
+  if (key === "claude") return visuals.claude;
+  if (key === "chatgpt") return visuals.chatgpt;
+  if (key === "gitterminal") return visuals.git;
+  if (key === "vscode") return visuals.vscode;
+  if (key === "plotlyjs") return visuals.plotly;
+  if (key.includes("cloud")) return { Icon: Cloud, color: "text-[#93c5fd]" };
+  return { Icon: Code2, color: "text-[#a1a1aa]" };
+}
+
+function TechnologyIcon({ name }: { name: string }) {
+  const [failed, setFailed] = useState(false);
+  const { logo, Icon, color, light, mono } = techVisual(name);
   return (
-    <h3 className="text-[11px] font-bold text-[#888888] uppercase tracking-wide mb-4">
-      {title}
-    </h3>
+    <span
+      aria-hidden="true"
+      className={`grid size-6 shrink-0 place-items-center rounded-full ${light && logo && !failed ? "bg-zinc-100" : ""}`}
+    >
+      {logo && !failed ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={logo}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          className={`size-4 object-contain ${mono ? "brightness-0 invert" : ""}`}
+        />
+      ) : (
+        <Icon className={`size-4 ${color}`} strokeWidth={1.8} />
+      )}
+    </span>
   );
 }
 
-function SectionHeading({ title }: { title: string }) {
+function Tags({ items }: { items: string[] }) {
   return (
-    <h2 className="text-[28px] font-light text-[#0066cc] mb-6">{title}</h2>
+    <ul role="list" className="flex min-w-0 flex-wrap items-start gap-2">
+      {items.map((item) => (
+        <li
+          key={item}
+          className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border-0 bg-[#242422] py-1.5 pl-2 pr-3 text-[13px] font-medium leading-snug text-zinc-200"
+        >
+          <TechnologyIcon name={item} />
+          <span className="min-w-0 [overflow-wrap:anywhere]">{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SectionHeading({ title, id }: { title: string; id: string }) {
+  return (
+    <h2
+      id={id}
+      className="mb-8 text-center text-[clamp(1.85rem,3.2vw,2.5rem)] header-font font-semibold leading-tight tracking-[-0.035em] text-zinc-100 sm:mb-12"
+    >
+      {title}
+    </h2>
+  );
+}
+
+/* A single button component keeps every action the same height, padding and icon alignment.
+   All styles are direct Tailwind utilities, not custom CSS variables. */
+function ActionButton({
+  href,
+  children,
+  icon: Icon,
+  primary = false,
+  external = false,
+  download = false,
+}: {
+  href: string;
+  children: React.ReactNode;
+  icon: React.ElementType;
+  primary?: boolean;
+  external?: boolean;
+  download?: boolean;
+}) {
+  const content = (
+    <>
+      <Icon
+        aria-hidden="true"
+        className="size-[20px] shrink-0"
+        strokeWidth={3}
+      />
+      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
+    </>
+  );
+  const className = `inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-2xl px-4 py-2 text-center text-sm font-bold leading-snug transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 motion-safe:active:scale-[0.98] ${primary ? "bg-[#e9b978] text-[#17130d] hover:bg-[#f5cc96]" : "border border-[#3b3a37] bg-[#20201e] text-zinc-100 hover:border-[#68635a] hover:bg-[#2a2926]"}`;
+  if (external || download) {
+    return (
+      <a
+        href={href}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noopener noreferrer" : undefined}
+        download={download || undefined}
+        className={className}
+      >
+        {content}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={className}>
+      {content}
+    </Link>
   );
 }
 
 function ProjectBanner({ images, title }: { images: string[]; title: string }) {
   const [index, setIndex] = useState(0);
-  if (!images || images.length === 0) return null;
-
+  const [failed, setFailed] = useState<string[]>([]);
+  const galleryId = useId();
   const total = images.length;
+  if (!total) return null;
   const prev = () => setIndex((i) => (i - 1 + total) % total);
   const next = () => setIndex((i) => (i + 1) % total);
-
   return (
-    <div className="relative w-full mb-3 bg-[#f5f5f5] border border-[#dddddd] aspect-video">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={images[index]}
-        alt={`${title} preview ${index + 1}`}
-        className="h-full w-full object-cover"
-      />
-
+    <div
+      role="region"
+      aria-label={`${title} previews`}
+      aria-roledescription={total > 1 ? "carousel" : undefined}
+      className="w-full min-w-0"
+      onKeyDown={(event) => {
+        if (total < 2) return;
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          prev();
+        }
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          next();
+        }
+      }}
+    >
+      <div
+        id={galleryId}
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-[#30302d]"
+      >
+        {!failed.includes(images[index]) ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={images[index]}
+            src={images[index]}
+            alt={`${title} preview ${index + 1}`}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed((items) => [...items, images[index]])}
+            className="h-full w-full object-contain"
+          />
+        ) : (
+          <div className="grid h-full place-content-center justify-items-center gap-2 px-4 text-center text-sm text-zinc-400">
+            <Code2 aria-hidden="true" className="size-8" strokeWidth={3} />
+            Preview unavailable
+          </div>
+        )}
+      </div>
       {total > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={prev}
-            className="absolute left-0 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 hover:bg-black/70"
+        <div className="mt-3 flex min-w-0 flex-wrap items-center justify-between gap-2">
+          <div
+            className="flex min-w-0 items-center gap-1"
+            aria-label="Select preview"
           >
-            <ChevronLeft className="h-6 w-6" />
-          </button>
-          <button
-            type="button"
-            onClick={next}
-            className="absolute right-0 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 hover:bg-black/70"
-          >
-            <ChevronRight className="h-6 w-6" />
-          </button>
-        </>
+            {images.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Show image ${i + 1}`}
+                aria-current={i === index ? "true" : undefined}
+                aria-controls={galleryId}
+                onClick={() => setIndex(i)}
+                className="grid size-11 shrink-0 place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+              >
+                <span
+                  className={`h-1.5 w-5 rounded-full transition-colors ${index === i ? "bg-[#e9b978]" : "bg-zinc-700"}`}
+                />
+              </button>
+            ))}
+          </div>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <span
+              aria-live="polite"
+              className="mr-1 text-xs tabular-nums text-zinc-400"
+            >
+              {index + 1} / {total}
+            </span>
+            <button
+              type="button"
+              aria-label="Previous image"
+              aria-controls={galleryId}
+              onClick={prev}
+              className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[#3b3a37] bg-[#20201e] text-zinc-100 transition-colors hover:bg-[#2a2926] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next image"
+              aria-controls={galleryId}
+              onClick={next}
+              className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[#3b3a37] bg-[#20201e] text-zinc-100 transition-colors hover:bg-[#2a2926] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+            >
+              <ChevronRight className="size-5" />
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
 }
 
-/* ── PAGE ───────────────────────────────────────────────── */
+function ProjectCard({ project }: { project: Project }) {
+  const isLive = project.status.toLowerCase() === "live";
+  const hasImages = project.images.length > 0;
+  const titleId = useId();
+  return (
+    <article
+      aria-labelledby={titleId}
+      className="grid w-full min-w-0 gap-x-10 gap-y-6 py-9 first:pt-0 last:pb-0 sm:py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start"
+    >
+      <div className={`min-w-0 ${hasImages ? "" : "lg:col-span-2"}`}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] font-medium text-zinc-400">
+          {!hasImages && (
+            <BrainCircuit
+              aria-hidden="true"
+              className="size-5 shrink-0 text-[#e9b978]"
+              strokeWidth={1.6}
+            />
+          )}
+          <span>{project.type}</span>
+          <span
+            aria-hidden="true"
+            className="size-1 shrink-0 rounded-full bg-zinc-600"
+          />
+          <span className="tabular-nums">{project.year}</span>
+          <span
+            className={`inline-flex items-center gap-1.5 ${isLive ? "text-emerald-300" : "text-zinc-400"}`}
+          >
+            <span
+              aria-hidden="true"
+              className={`size-1.5 shrink-0 rounded-full ${isLive ? "bg-emerald-400" : "bg-zinc-500"}`}
+            />
+            {project.status}
+          </span>
+        </div>
+        <h3
+          id={titleId}
+          className="mt-3 max-w-[48ch] text-[clamp(1.4rem,2.5vw,1.95rem)] font-semibold leading-[1.25] tracking-[-0.025em] text-zinc-100 [overflow-wrap:anywhere]"
+        >
+          {project.title}
+        </h3>
+        <div className="mt-4 max-w-[75ch] space-y-3 text-[15px] leading-[1.75] text-zinc-300 sm:text-base">
+          {project.description.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
+        </div>
+      </div>
+      {hasImages && (
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+          <ProjectBanner images={project.images} title={project.title} />
+        </div>
+      )}
+      <div
+        className={`min-w-0 ${hasImages ? "lg:col-start-1" : "lg:col-span-2"}`}
+      >
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.09em] text-zinc-400">
+          Technologies
+        </p>
+        <Tags items={project.technologies} />
+        <div className="mt-6 grid w-full min-w-0 grid-cols-1 gap-2.5 min-[380px]:max-w-[24rem] min-[380px]:grid-cols-2">
+          {project.links.live && (
+            <ActionButton
+              href={project.links.live}
+              icon={ExternalLink}
+              primary
+              external
+            >
+              Live project
+            </ActionButton>
+          )}
+          {project.links.repo && (
+            <ActionButton href={project.links.repo} icon={Github} external>
+              GitHub repo
+            </ActionButton>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function Home() {
   const [profileOk, setProfileOk] = useState(true);
   const [tagline, ...bio] = CONFIG.personal.bio;
-
   return (
-    <div className="min-h-screen bg-white text-[#333333] ">
-      <main className="mx-auto w-full max-w-[1024px] px-6 py-10">
-        {/* ============ TOP HEADER / HERO ============ */}
-        <header className="flex flex-col md:flex-row gap-8 mb-16 border-b border-[#eeeeee] pb-12">
-          {/* Left: Image Box (Mimicking the VLC Carousel position) */}
-          <div className="md:w-1/2">
-            {profileOk ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src="/profile.jpg"
-                alt="Kinshuk Jain"
-                className="w-full aspect-video object-cover border border-[#dddddd]"
-                onError={() => setProfileOk(false)}
+    <div className="min-h-screen bg-[#10100f] text-zinc-200 antialiased selection:bg-[#e9b978] selection:text-[#17130d]">
+      <div className=" bg-linear-to-b from-green-900 to-[#10100f]">
+        <header className="mx-auto grid w-full max-w-[1160px] min-w-0 items-center gap-8 px-4 py-10 sm:gap-10 sm:px-8 sm:py-16 md:grid-cols-[minmax(0,1fr)_200px] lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-16 lg:px-10 lg:py-20">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-2 text-sm font-medium text-zinc-300">
+              <span
+                aria-hidden="true"
+                className="size-2 shrink-0 rounded-full bg-emerald-400"
               />
-            ) : (
-              <div className="w-full aspect-video bg-[#f5f5f5] border border-[#dddddd]" />
-            )}
-          </div>
-
-          {/* Right: Title, Bio, Download (Mimicking the right side of VLC header) */}
-          <div className="md:w-1/2 flex flex-col justify-center">
-            <h1 className="text-[36px] font-light text-[#0066cc] mb-2 leading-tight">
+              Open to opportunities
+            </div>
+            <h1 className="mt-4 text-[clamp(2.5rem,6vw,4.5rem)] header-font font-semibold leading-[1.06] tracking-[-0.05em] text-zinc-50 [overflow-wrap:anywhere]">
               Kinshuk Jain
             </h1>
-
-            <p className="text-[13px] text-[#666666] mb-4 flex items-center gap-1">
-              <MapPin className="h-3 w-3" /> {CONFIG.personal.location}
+            <p className="mt-3 flex items-center gap-2 text-sm text-zinc-400 sm:text-base">
+              <MapPin
+                aria-hidden="true"
+                className="size-[18px] shrink-0 text-[#e9b978]"
+              />
+              {CONFIG.personal.location}
             </p>
-
-            <div className="text-[13px] leading-[1.6] text-[#333333] mb-6 space-y-3">
-              <p>{tagline}</p>
+            <div className="mt-6 max-w-[72ch] space-y-3">
+              <p className="text-[clamp(1.25rem,2.4vw,1.7rem)] font-medium leading-snug tracking-[-0.02em] text-zinc-100">
+                {tagline}
+              </p>
               {bio.map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
+                <p
+                  key={i}
+                  className="text-[15px] leading-[1.75] text-zinc-300 sm:text-base"
+                >
+                  {paragraph}
+                </p>
               ))}
             </div>
-
-            <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center mb-4">
-              <Link
+            <div className="mt-7 grid w-full max-w-[24rem] grid-cols-1 gap-2.5 min-[440px]:grid-cols-2">
+              <ActionButton
                 href="/myresumekinshuk.pdf"
-                className="inline-flex items-center justify-center gap-2 bg-[#0066cc] text-white px-6 py-2.5 text-[15px] font-bold hover:bg-[#005bb5]"
+                icon={Download}
+                primary
+                download
               >
-                Download Resume <Download className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/blogs"
-                className="inline-flex items-center gap-2 text-[#0066cc] hover:underline text-[13px] px-2"
-              >
-                Read my Blogs <BookOpen className="h-3 w-3" />
-              </Link>
+                Download Resume
+              </ActionButton>
+              <ActionButton href="/blogs" icon={BookOpen}>
+                Read my Blogs
+              </ActionButton>
             </div>
-
-            {/* Social Icons row mimicking the gray OS icons on VLC */}
-            <div className="flex items-center gap-3 text-[#777777]">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
               {CONFIG.social.map((s) => {
                 const Icon = s.icon;
                 return (
@@ -329,203 +753,205 @@ export default function Home() {
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#333333]"
                     aria-label={s.platform}
+                    title={s.platform}
+                    className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[#3b3a37] bg-[#20201e] text-white transition-colors hover:bg-[#302b23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
                   >
-                    <Icon className="h-6 w-6" strokeWidth={1.5} />
+                    <Icon
+                      aria-hidden="true"
+                      className="size-5"
+                      strokeWidth={2.3}
+                    />
                   </a>
                 );
               })}
             </div>
           </div>
+          <div className="row-start-1 w-full max-w-[152px] sm:max-w-[176px] md:row-start-auto md:max-w-none">
+            <div className="aspect-square overflow-hidden rounded-2xl border border-[#534638] bg-[#20201e]">
+              {profileOk ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src="/profile.jpg"
+                  alt="Kinshuk Jain"
+                  fetchPriority="high"
+                  className="h-full w-full object-cover"
+                  onError={() => setProfileOk(false)}
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="grid h-full place-items-center text-zinc-500"
+                >
+                  <UserRound className="size-25" strokeWidth={2.5} />
+                </div>
+              )}
+            </div>
+          </div>
         </header>
+      </div>
 
-        {/* ============ PROJECTS SECTION ============ */}
-        <section className="mb-16">
-          <SectionHeading title="Projects" />
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {CONFIG.projects.map((project, idx) => (
-              <div key={idx}>
-                <SubHeading title={project.type} />
-                <ProjectBanner images={project.images} title={project.title} />
-                <h4 className="text-[15px] font-bold text-[#0066cc] mb-1">
-                  {project.title}
-                </h4>
-                <p className="text-[11px] text-[#666666] mb-2">
-                  {project.year} | {project.status}
-                </p>
-                <div className="text-[12px] leading-[1.5] text-[#333333] mb-3 space-y-2">
-                  {project.description.map((p, i) => (
-                    <p key={i}>{p}</p>
-                  ))}
-                </div>
-                <p className="text-[11px] text-[#555555] mb-3 italic">
-                  Tech: {project.technologies.join(", ")}
-                </p>
-
-                <div className="flex flex-col gap-1 text-[12px]">
-                  {project.links.live && (
-                    <a
-                      href={project.links.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#0066cc] hover:underline flex items-center gap-1"
-                    >
-                      Check live project <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                  {project.links.repo && (
-                    <a
-                      href={project.links.repo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#0066cc] hover:underline flex items-center gap-1"
-                    >
-                      Github repository <Code2 className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ============ SKILLS SECTION ============ */}
-        <section className="mb-16 border-t border-[#eeeeee] pt-10">
-          <SectionHeading title="Skills & Tools" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {Object.entries(CONFIG.skills).map(([category, skills]) => (
-              <div key={category}>
-                <SubHeading title={category} />
-                <ul className="text-[13px] text-[#333333] leading-[1.8]">
-                  {skills.map((skill) => (
-                    <li key={skill} className="text-[#0066cc]">
-                      {skill}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ============ EXPERIENCE & EDUCATION ============ */}
-        <section className="mb-16 border-t border-[#eeeeee] pt-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            {/* Experience */}
-            <div>
-              <SectionHeading title="Experience" />
-              <SubHeading title="INTERNSHIP" />
-              <h4 className="text-[15px] font-bold text-[#333333] mb-1">
-                UPPTCL — Uttar Pradesh Power Transmission Corporation Limited
-              </h4>
-              <p className="text-[12px] text-[#666666] mb-3">
-                Jul 2025 – Aug 2025
-              </p>
-              <p className="text-[13px] leading-[1.6] text-[#333333] mb-3">
-                Gained practical exposure to the operation, monitoring, and
-                maintenance of 132 kV and 220 kV extra-high-voltage (EHV)
-                substations, understanding their role in transmitting bulk
-                electrical power from generating stations and the interstate
-                transmission network to distribution substations across Uttar
-                Pradesh. Studied substation layouts, single-line diagrams
-                (SLDs), and power flow through key equipment.
-              </p>
-              <Link
-                href="/blogs/upptcl-exp"
-                className="text-[#0066cc] hover:underline text-[12px] flex items-center gap-1 uppercase font-bold"
-              >
-                Read More
-              </Link>
+      <main className="mx-auto w-full max-w-[1160px] min-w-0 px-4 pb-10 pt-12 sm:px-8 sm:pt-16 lg:px-10">
+        <div className="space-y-16 sm:space-y-24">
+          <section aria-labelledby="projects-heading" className="min-w-0">
+            <SectionHeading title="Projects" id="projects-heading" />
+            <div className="divide-y divide-[#30302d]">
+              {CONFIG.projects.map((project) => (
+                <ProjectCard key={project.title} project={project} />
+              ))}
             </div>
+          </section>
 
-            {/* Education */}
-            <div>
-              <SectionHeading title="Education" />
-              <SubHeading title="DEGREE" />
-              <h4 className="text-[15px] font-bold text-[#333333] mb-1">
-                {CONFIG.education.institution}
-              </h4>
-              <p className="text-[13px] text-[#333333] mb-1">
-                {CONFIG.education.degree} in {CONFIG.education.field}
-              </p>
-              <p className="text-[12px] text-[#666666] mb-3">
-                {CONFIG.education.location} | {CONFIG.education.period}
-              </p>
-              <p className="text-[13px] leading-[1.6] text-[#333333] mb-4">
-                {CONFIG.education.description}
-              </p>
-
-              <div className="flex flex-col gap-1 text-[12px]">
-                <a
-                  href="/2200910200015.pdf"
-                  download
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#0066cc] hover:underline"
+          <section aria-labelledby="skills-heading" className="min-w-0">
+            <SectionHeading title="Skills & Tools" id="skills-heading" />
+            <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
+              {Object.entries(CONFIG.skills).map(([category, skills], i) => (
+                <article
+                  key={category}
+                  className={`min-w-0 rounded-2xl border border-[#30302d] bg-[#181816] p-5 sm:p-6 ${i === 4 ? "md:col-span-2 lg:col-span-3" : i === 3 ? "lg:col-span-3" : "lg:col-span-2"}`}
                 >
-                  Download PDC
-                </a>
-                <a
-                  href="/degreecertificate.pdf"
-                  download
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#0066cc] hover:underline"
-                >
-                  Download Digilocker verified PDC
-                </a>
-              </div>
+                  <h3 className="mb-4 text-lg font-semibold leading-snug tracking-tight text-zinc-100 [overflow-wrap:anywhere]">
+                    {category}
+                  </h3>
+                  <Tags items={skills} />
+                </article>
+              ))}
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* ============ CERTIFICATIONS ============ */}
-        <section className="mb-16 border-t border-[#eeeeee] pt-10">
-          <SectionHeading title="Certifications" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {CERTIFICATIONS.map((cert) => (
-              <div key={cert.verifyUrl}>
-                <SubHeading title="CREDENTIAL" />
-                <div className="flex items-start gap-3 mb-2">
+          <div className="grid min-w-0 items-stretch gap-16 lg:grid-cols-2 lg:gap-10">
+            <section
+              aria-labelledby="experience-heading"
+              className="flex min-w-0 flex-col"
+            >
+              <SectionHeading title="Experience" id="experience-heading" />
+              <article className="flex min-w-0 flex-1 flex-col border-t border-[#30302d] pt-6">
+                <div className="flex items-center gap-3 text-sm font-medium text-zinc-400">
+                  <BriefcaseBusiness
+                    aria-hidden="true"
+                    className="size-6 shrink-0 text-[#e9b978]"
+                    strokeWidth={1.7}
+                  />
+                  Internship
+                </div>
+                <h3 className="mt-3 text-[clamp(1.25rem,2vw,1.55rem)] font-semibold leading-snug tracking-tight text-zinc-100 [overflow-wrap:anywhere]">
+                  UPPTCL — Uttar Pradesh Power Transmission Corporation Limited
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                  Jul 2025 – Aug 2025
+                </p>
+                <p className="mt-4 text-[15px] leading-[1.75] text-zinc-300 sm:text-base">
+                  Gained practical exposure to the operation, monitoring, and
+                  maintenance of 132 kV and 220 kV extra-high-voltage (EHV)
+                  substations, understanding their role in transmitting bulk
+                  electrical power from generating stations and the interstate
+                  transmission network to distribution substations across Uttar
+                  Pradesh. Studied substation layouts, single-line diagrams
+                  (SLDs), and power flow through key equipment.
+                </p>
+                <div className="mt-auto w-full max-w-[24rem] pt-6">
+                  <div className="grid grid-cols-1 min-[380px]:grid-cols-2">
+                    <ActionButton href="/blogs/upptcl-exp" icon={ArrowUpRight}>
+                      Read more
+                    </ActionButton>
+                  </div>
+                </div>
+              </article>
+            </section>
+            <section
+              aria-labelledby="education-heading"
+              className="flex min-w-0 flex-col"
+            >
+              <SectionHeading title="Education" id="education-heading" />
+              <article className="flex min-w-0 flex-1 flex-col border-t border-[#30302d] pt-6">
+                <div className="flex items-center gap-3 text-sm font-medium text-zinc-400">
+                  <GraduationCap
+                    aria-hidden="true"
+                    className="size-6 shrink-0 text-[#e9b978]"
+                    strokeWidth={1.7}
+                  />
+                  Degree
+                </div>
+                <h3 className="mt-3 text-[clamp(1.25rem,2vw,1.55rem)] font-semibold leading-snug tracking-tight text-zinc-100 [overflow-wrap:anywhere]">
+                  {CONFIG.education.institution}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                  {CONFIG.education.location} · {CONFIG.education.period}
+                </p>
+                <p className="mt-4 text-base font-medium leading-relaxed text-zinc-200">
+                  {CONFIG.education.degree} in {CONFIG.education.field}
+                </p>
+                <p className="mt-2 text-[15px] leading-[1.75] text-zinc-300 sm:text-base">
+                  {CONFIG.education.description}
+                </p>
+                <div className="mt-auto grid w-full min-w-0 grid-cols-1 gap-2.5 pt-6 min-[520px]:grid-cols-2">
+                  <ActionButton
+                    href="/2200910200015.pdf"
+                    icon={Download}
+                    download
+                  >
+                    Download PDC
+                  </ActionButton>
+                  <ActionButton
+                    href="/degreecertificate.pdf"
+                    icon={Download}
+                    download
+                  >
+                    DigiLocker verified PDC
+                  </ActionButton>
+                </div>
+              </article>
+            </section>
+          </div>
+
+          <section aria-labelledby="certifications-heading" className="min-w-0">
+            <SectionHeading
+              title="Certifications"
+              id="certifications-heading"
+            />
+            <div className="grid gap-4">
+              {CERTIFICATIONS.map((cert) => (
+                <article
+                  key={cert.verifyUrl}
+                  className="grid min-w-0 items-start gap-5 rounded-2xl border border-[#30302d] bg-[#181816] p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-6 lg:grid-cols-[auto_minmax(0,1fr)_190px] lg:items-center"
+                >
                   {cert.logo && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={cert.logo}
                       alt={`${cert.issuer} logo`}
-                      className="h-10 w-10 border border-[#dddddd] object-cover"
+                      loading="lazy"
+                      className="size-20 rounded-xl object-cover sm:size-24"
                     />
                   )}
-                  <div>
-                    <h4 className="text-[15px] font-bold text-[#0066cc]">
+                  <div className="min-w-0">
+                    <h3 className="text-xl font-semibold leading-snug tracking-tight text-zinc-100 [overflow-wrap:anywhere]">
                       {cert.title}
-                    </h4>
-                    <p className="text-[11px] text-[#666666]">
-                      {cert.issuer} | Issued {cert.issued}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                      {cert.issuer} · Issued {cert.issued}
                     </p>
+                    <div className="mt-4">
+                      <Tags items={cert.skills} />
+                    </div>
                   </div>
-                </div>
-                <p className="text-[12px] text-[#333333] mb-2">
-                  <strong>Evaluated:</strong> {cert.skills.join(", ")}
-                </p>
-                <a
-                  href={cert.verifyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#0066cc] hover:underline text-[12px] uppercase font-bold"
-                >
-                  VERIFY CREDENTIAL
-                </a>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ============ FOOTER ============ */}
-        <footer className="border-t border-[#eeeeee] pt-6 flex flex-col md:flex-row justify-between text-[11px] text-[#888888] uppercase tracking-wide">
+                  <div className="w-full min-w-0 max-w-[13rem] sm:col-start-2 lg:col-start-auto">
+                    <ActionButton
+                      href={cert.verifyUrl}
+                      icon={ArrowUpRight}
+                      external
+                    >
+                      Verify credential
+                    </ActionButton>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </div>
+        <footer className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-[#30302d] pt-6 text-sm leading-relaxed text-zinc-400 sm:mt-24">
           <span>Kinshuk Jain © {new Date().getFullYear()}</span>
-          <span>Hand-coded • No templates</span>
+          <span>Hand-coded · No templates</span>
         </footer>
       </main>
     </div>

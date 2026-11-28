@@ -20,9 +20,6 @@ import {
 type WatchItem = {
   title: string;
   category: "Anime" | "Movie" | "Series";
-  year?: string;
-  rating?: string;
-  note?: string;
 };
 
 type ContributionDay = {
@@ -49,143 +46,111 @@ const RANDOM_CONFIG = {
     {
       title: "Attack on Titan",
       category: "Anime",
-      year: "2013–2023",
-      rating: "10/10",
     },
-    { title: "Death Note", category: "Anime", year: "2006", rating: "9.5/10" },
+    { title: "Death Note", category: "Anime" },
     {
       title: "Chainsaw Man",
       category: "Anime",
-      year: "2011",
-      rating: "9.5/10",
     },
     {
       title: "Jojos Bizare adventure",
       category: "Anime",
-      year: "1987-still airing",
-      rating: "9/10",
     },
     {
       title: "Jujutsu Kaisen",
       category: "Anime",
-      year: "2020–Present",
-      rating: "8.5/10",
     },
     {
       title: "Demon Slayer(all Parts)",
       category: "Anime",
-      year: "2019–Present",
-      rating: "8.5/10",
     },
     {
       title: "Fullmetal Alchemist: Brotherhood",
       category: "Anime",
-      year: "2009",
-      rating: "9.5/10",
     },
     {
       title: "My hero Academia",
       category: "Anime",
-      year: "2004",
-      rating: "9.5/10",
     },
 
     // Series
     {
       title: "Special Ops",
       category: "Series",
-      year: "2015–2019",
-      rating: "10/10",
     },
-    { title: "Asur", category: "Series", year: "2017–2020", rating: "9.5/10" },
+    { title: "Asur", category: "Series" },
     {
       title: "Pritam and Pedro",
       category: "Series",
-      year: "2026",
-      rating: "7/10",
     },
     {
       title: "Squid Game",
       category: "Series",
-      year: "2021–2025",
-      rating: "8.5/10",
     },
     {
       title: "Mirzapur",
       category: "Series",
-      year: "2019-present",
-      rating: "7.5/10",
     },
     {
       title: "The Railway Men",
       category: "Series",
-      year: "2023",
-      rating: "9.5/10",
     },
     {
       title: "Mumbai Diaries 26/11",
       category: "Series",
-      year: "2022-25",
-      rating: "9.5/10",
     },
     {
       title: "Scam 1992",
       category: "Series",
-      year: "2021",
-      rating: "9.5/10",
+    },
+    {
+      title: "Panchayat",
+      category: "Series",
     },
 
     // Movies
-    { title: "Oppenhiemer", category: "Movie", year: "2023", rating: "10/10" },
-    { title: "Oddesey", category: "Movie", year: "2026", rating: "9/10" },
+    { title: "Oppenhiemer", category: "Movie" },
+    { title: "Oddesey", category: "Movie" },
     {
       title: "The Substance",
       category: "Movie",
-      year: "2023",
-      rating: "8/10",
     },
-    { title: "Dune", category: "Movie", year: "2022", rating: "9.8/10" },
+    { title: "Dune", category: "Movie" },
     {
       title: "Dune part -2 ",
       category: "Movie",
-      year: "2024",
-      rating: "9.5/10",
+    },
+    {
+      title: "Saiyaara",
+      category: "Movie",
     },
     {
       title: "Chaava",
       category: "Movie",
-      year: "2016",
-      rating: "9/10",
     },
     {
       title: "Avengers : Endgame",
       category: "Movie",
-      year: "2016",
-      rating: "9/10",
     },
     {
       title: "Avengers : Infinity war",
       category: "Movie",
-      year: "2016",
-      rating: "9/10",
     },
     {
       title: "Ant-man and the wasp Quantamania",
       category: "Movie",
-      year: "2016",
-      rating: "9/10",
+    },
+    {
+      title: "Spider Man: Brand new Day",
+      category: "Movie",
     },
     {
       title: "Dhurandhar",
       category: "Movie",
-      year: "2025",
-      rating: "9/10",
     },
     {
       title: "Dhurandhar: The Revenge",
       category: "Movie",
-      year: "2026",
-      rating: "9/10",
     },
   ] as WatchItem[],
 };
@@ -715,13 +680,12 @@ export default function RandomStuffPage() {
                   />
                   Anime, movies &amp; series
                 </div>
-                <h3 className="mt-3 text-2xl font-semibold leading-snug tracking-tight text-zinc-100">
-                  My personal watchlist
+                <h3 className="mt-3 header-font  text-2xl font-semibold leading-snug tracking-tight text-zinc-100">
+                  My Recommendations to Watch
                 </h3>
-                <p className="mt-3 max-w-[72ch] text-[15px] leading-[1.75] text-zinc-300 sm:text-base">
-                  A collection of movies and shows I&apos;ve binged or watched
-                  in theatres whenever my brain needed a restart. Basically, my
-                  alternative to debugging life&apos;s problems.
+                <p className="mt-3   max-w-[72ch] text-[15px] leading-[1.75] text-zinc-300 sm:text-base">
+                  A curated collection of movies and shows that I believe
+                  everyone should watch at least once.
                 </p>
                 <dl className="my-6 grid grid-cols-3 gap-2 border-y border-[#30302d] py-5 text-center sm:gap-4">
                   {(["Anime", "Series", "Movie"] as const).map((category) => (

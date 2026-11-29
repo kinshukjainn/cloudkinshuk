@@ -36,6 +36,9 @@ import {
   CalendarDays,
   CheckCircle2,
   Layers3,
+  ArrowDown,
+  ArrowUp,
+  ArrowRight,
 } from "lucide-react";
 
 /* ── TYPES ──────────────────────────────────────────────── */
@@ -299,137 +302,137 @@ const visuals: Record<string, TechVisual> = {
   aws: {
     logo: devicon("amazonwebservices/amazonwebservices-original-wordmark"),
     Icon: Cloud,
-    color: "text-[#9a5200]",
+    color: "text-orange-300",
     light: true,
   },
   amplify: {
     logo: awsIcon("FrontEndWebMobile/Amplify"),
     Icon: Workflow,
-    color: "text-[#9a5200]",
+    color: "text-orange-300",
   },
   s3: {
     logo: awsIcon("Storage/SimpleStorageService"),
     Icon: HardDrive,
-    color: "text-[#28733b]",
+    color: "text-green-300",
   },
   lambda: {
     logo: awsIcon("Compute/Lambda"),
     Icon: Zap,
-    color: "text-[#9a5200]",
+    color: "text-orange-300",
   },
   route53: {
     logo: awsIcon("NetworkingContentDelivery/Route53"),
     Icon: Globe,
-    color: "text-[#6842a6]",
+    color: "text-violet-300",
   },
   bedrock: {
     logo: awsIcon("ArtificialIntelligence/Bedrock"),
     Icon: BrainCircuit,
-    color: "text-[#17619a]",
+    color: "text-blue-300",
   },
   iam: {
     logo: awsIcon("SecurityIdentityCompliance/IdentityandAccessManagement"),
     Icon: ShieldCheck,
-    color: "text-[#a63850]",
+    color: "text-rose-300",
   },
   docker: {
     logo: devicon("docker/docker-original"),
     Icon: Boxes,
-    color: "text-[#17619a]",
+    color: "text-blue-300",
   },
   vite: {
     logo: devicon("vitejs/vitejs-original"),
     Icon: Zap,
-    color: "text-[#6842a6]",
+    color: "text-violet-300",
   },
   react: {
     logo: devicon("react/react-original"),
     Icon: Code2,
-    color: "text-[#08788b]",
+    color: "text-cyan-300",
   },
   next: {
     logo: devicon("nextjs/nextjs-original"),
     Icon: Code2,
-    color: "text-[#202122]",
+    color: "text-neutral-200",
     light: true,
   },
   typescript: {
     logo: devicon("typescript/typescript-original"),
     Icon: Code2,
-    color: "text-[#17619a]",
+    color: "text-blue-300",
   },
   tailwind: {
     logo: devicon("tailwindcss/tailwindcss-original"),
     Icon: Code2,
-    color: "text-[#08788b]",
+    color: "text-cyan-300",
   },
   reacticons: {
     logo: devicon("react/react-original"),
     Icon: Code2,
-    color: "text-[#08788b]",
+    color: "text-cyan-300",
   },
-  lucide: { Icon: Zap, color: "text-[#a63850]" },
+  lucide: { Icon: Zap, color: "text-rose-300" },
   router: {
     logo: devicon("reactrouter/reactrouter-original"),
     Icon: Workflow,
-    color: "text-[#a63850]",
+    color: "text-rose-300",
     light: true,
   },
   neon: {
     logo: simpleIcon("neon"),
     Icon: Database,
-    color: "text-[#207552]",
+    color: "text-emerald-300",
     mono: true,
   },
   supabase: {
     logo: devicon("supabase/supabase-original"),
     Icon: Database,
-    color: "text-[#207552]",
+    color: "text-emerald-300",
   },
   postgres: {
     logo: devicon("postgresql/postgresql-original"),
     Icon: Database,
-    color: "text-[#17619a]",
+    color: "text-blue-300",
   },
-  sql: { Icon: Database, color: "text-[#17619a]" },
+  sql: { Icon: Database, color: "text-blue-300" },
   clerk: {
     logo: simpleIcon("clerk"),
     Icon: KeyRound,
-    color: "text-[#6842a6]",
+    color: "text-violet-300",
     mono: true,
   },
   gemini: {
     logo: simpleIcon("googlegemini"),
     Icon: BrainCircuit,
-    color: "text-[#17619a]",
+    color: "text-blue-300",
     mono: true,
   },
   claude: {
     logo: simpleIcon("claude"),
     Icon: BrainCircuit,
-    color: "text-[#9a5200]",
+    color: "text-orange-300",
     mono: true,
   },
   chatgpt: {
     logo: simpleIcon("openai"),
     mono: true,
     Icon: BrainCircuit,
-    color: "text-[#207552]",
+    color: "text-emerald-300",
   },
   git: {
     logo: devicon("git/git-original"),
     Icon: Terminal,
-    color: "text-[#9a5200]",
+    color: "text-orange-300",
   },
   vscode: {
     logo: devicon("vscode/vscode-original"),
     Icon: Code2,
-    color: "text-[#17619a]",
+    color: "text-blue-300",
   },
   plotly: {
     logo: devicon("plotly/plotly-original"),
     Icon: ChartNoAxesCombined,
-    color: "text-[#6842a6]",
+    color: "text-violet-300",
     light: true,
   },
 };
@@ -463,17 +466,35 @@ function techVisual(name: string): TechVisual {
   if (key === "gitterminal") return visuals.git;
   if (key === "vscode") return visuals.vscode;
   if (key === "plotlyjs") return visuals.plotly;
-  if (key.includes("cloud")) return { Icon: Cloud, color: "text-[#17619a]" };
-  return { Icon: Code2, color: "text-[#54595d]" };
+  if (key.includes("cloud")) return { Icon: Cloud, color: "text-blue-300" };
+  return { Icon: Code2, color: "text-neutral-300" };
 }
+
+/* ── SHARED COMPONENTS ─────────────────────────────────── */
+
+// Shared static Tailwind utilities (no custom CSS or CSS variables).
+const BUTTON_BASE =
+  "inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-center text-sm font-semibold leading-snug transition-[background-color,border-color,box-shadow,color] duration-200 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-100";
+const BUTTON_DARK =
+  "border border-white/15 bg-white/5 text-neutral-100 shadow-[0_4px_16px_rgba(0,0,0,0.5),0_2px_4px_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(255,255,255,0.12),inset_0_-3px_6px_rgba(0,0,0,0.35)] hover:border-white/30 hover:bg-white/10";
+const BUTTON_LIGHT =
+  "border border-white/30 bg-stone-100 text-neutral-900 shadow-[0_4px_16px_rgba(0,0,0,0.4),inset_0_2px_4px_rgba(255,255,255,0.8),inset_0_-3px_6px_rgba(0,0,0,0.12)] hover:bg-white";
+const CARD_SURFACE =
+  "min-w-0 rounded-[28px] border border-white/10 bg-neutral-900/40 backdrop-blur-xs shadow-[0_10px_40px_rgba(0,0,0,0.6),0_2px_8px_rgba(0,0,0,0.4),inset_0_1px_2px_rgba(255,255,255,0.08),inset_0_-4px_12px_rgba(0,0,0,0.3)] sm:rounded-[40px] lg:rounded-[64px]";
+const SMALL_SURFACE =
+  "min-w-0 rounded-3xl border border-white/10 bg-neutral-900/45 shadow-[0_4px_16px_rgba(0,0,0,0.4),inset_0_1px_2px_rgba(255,255,255,0.08),inset_0_-3px_8px_rgba(0,0,0,0.25)]";
+const ICON_BUTTON =
+  "grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-neutral-100 shadow-[0_4px_16px_rgba(0,0,0,0.5),inset_0_1px_2px_rgba(255,255,255,0.12),inset_0_-3px_6px_rgba(0,0,0,0.35)] transition-colors hover:border-white/30 hover:bg-white/10 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-100";
+const ACCENT_ICON =
+  "grid shrink-0 place-items-center rounded-full border border-orange-300/30 bg-orange-400/15 text-orange-300 shadow-[0_4px_16px_rgba(0,0,0,0.4),inset_0_1px_2px_rgba(255,255,255,0.12),inset_0_-3px_6px_rgba(0,0,0,0.25)]";
 
 function TechnologyIcon({ name }: { name: string }) {
   const [failed, setFailed] = useState(false);
-  const { logo, Icon, color } = techVisual(name);
+  const { logo, Icon, color, light, mono } = techVisual(name);
   return (
     <span
       aria-hidden="true"
-      className="grid size-6 shrink-0 place-items-center"
+      className={`grid size-7 shrink-0 place-items-center rounded-full ${light && logo && !failed ? "bg-neutral-100" : "bg-transparent"}`}
     >
       {logo && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -484,7 +505,7 @@ function TechnologyIcon({ name }: { name: string }) {
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className="size-[18px] object-contain"
+          className={`size-5 object-contain ${mono ? "brightness-0 invert" : ""}`}
         />
       ) : (
         <Icon className={`size-4 ${color}`} strokeWidth={1.8} />
@@ -492,12 +513,6 @@ function TechnologyIcon({ name }: { name: string }) {
     </span>
   );
 }
-
-/* ── EDITORIAL DESIGN SYSTEM ────────────────────────────── */
-const focus =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2458a6]";
-const prose =
-  "text-base leading-[1.8] text-[#202122] sm:text-[17px] [overflow-wrap:anywhere]";
 
 function ActionButton({
   href,
@@ -514,29 +529,34 @@ function ActionButton({
   external?: boolean;
   download?: boolean;
 }) {
-  const className = `inline-flex  min-w-0 w-full items-center justify-center gap-2  border px-4 py-1.5 text-center text-sm font-bold leading-snug transition-colors ${focus} ${primary ? " bg-gray-800 text-white hover:bg-gray-700 active:bg-[#153a6c]" : "border-[#a2a9b1] bg-gray-200 text-[#202122] hover:border-[#72777d] hover:bg-[#eaecf0] active:bg-[#eaecf0]"}`;
+  const buttonClassName = `${BUTTON_BASE} ${primary ? BUTTON_LIGHT : BUTTON_DARK} w-full sm:w-auto`;
   const content = (
     <>
-      <Icon
-        aria-hidden="true"
-        className="size-[17px] shrink-0"
-        strokeWidth={2.9}
-      />
+      <Icon aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
       <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
+      {external && (
+        <ArrowUpRight
+          aria-hidden="true"
+          className="size-3.5 shrink-0 opacity-60"
+        />
+      )}
     </>
   );
-  return external || download ? (
+  return external ||
+    download ||
+    href.startsWith("mailto:") ||
+    href.startsWith("#") ? (
     <a
       href={href}
+      className={buttonClassName}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       download={download || undefined}
-      className={className}
     >
       {content}
     </a>
   ) : (
-    <Link href={href} className={className}>
+    <Link href={href} className={buttonClassName}>
       {content}
     </Link>
   );
@@ -546,45 +566,53 @@ function SectionHeading({
   title,
   id,
   icon: Icon,
+  eyebrow,
+  description,
 }: {
   title: string;
   id: string;
   icon: React.ElementType;
+  eyebrow: string;
+  description?: string;
 }) {
   return (
-    <div className="mb-5 flex items-center gap-2.5 border-b border-[#a2a9b1] pb-2 sm:mb-6">
-      <Icon
-        aria-hidden="true"
-        className="size-5 shrink-0 text-[#2458a6]"
-        strokeWidth={1.7}
-      />
+    <div className="mx-auto mb-7 max-w-2xl text-center sm:mb-10">
+      <div className="mb-3 flex flex-wrap items-center  justify-center gap-2 text-xs font-semibold uppercase tracking-widest text-neutral-300">
+        <Icon aria-hidden="true" className="size-4" strokeWidth={1.8} />{" "}
+        {eyebrow}
+      </div>
       <h2
         id={id}
-        className="min-w-0 font-serif text-[27px] font-normal leading-tight text-[#202122] sm:text-[30px] [overflow-wrap:anywhere]"
+        className="scroll-mt-28 text-4xl font-bold leading-tight tracking-tighter header-font text-stone-50 sm:text-5xl lg:text-6xl"
       >
         {title}
       </h2>
+      {description && (
+        <p className="mx-auto mt-3 max-w-xl text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
+          {description}
+        </p>
+      )}
     </div>
   );
 }
 
-function Tags({ items }: { items: string[] }) {
+function Tags({ items, logos = true }: { items: string[]; logos?: boolean }) {
   return (
-    <ul className="flex min-w-0 flex-wrap gap-1.5" aria-label="Technologies">
+    <ul className="flex min-w-0 flex-wrap gap-2" aria-label="Related skills">
       {items.map((item) => (
         <li
           key={item}
-          className="inline-flex max-w-full items-center gap-1 rounded-full bg-[#f1f3f5] py-1 pl-1.5 pr-2.5 text-[13px] leading-snug text-[#202122]"
+          className={`inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-white/5 text-xs font-medium leading-relaxed text-neutral-200 shadow-[inset_0_1px_2px_rgba(255,255,255,0.08),0_2px_5px_rgba(0,0,0,0.25)] [overflow-wrap:anywhere] sm:text-sm ${logos ? "py-1 px-2.5" : "px-3 py-1.5"}`}
         >
-          <TechnologyIcon name={item} />
-          <span className="min-w-0 [overflow-wrap:anywhere]">{item}</span>
+          {logos && <TechnologyIcon name={item} />}
+          <span className="min-w-0">{item}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-/* ── PROJECT PREVIEWS ───────────────────────────────────── */
+/* ── PROJECTS ──────────────────────────────────────────── */
 function ProjectBanner({ images, title }: { images: string[]; title: string }) {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState<string[]>([]);
@@ -596,7 +624,7 @@ function ProjectBanner({ images, title }: { images: string[]; title: string }) {
   return (
     <figure
       aria-label={`${title} screenshots`}
-      className="min-w-0"
+      className={`${SMALL_SURFACE} w-full overflow-hidden`}
       onKeyDown={(event) => {
         if (total < 2) return;
         if (event.key === "ArrowLeft") {
@@ -611,10 +639,10 @@ function ProjectBanner({ images, title }: { images: string[]; title: string }) {
     >
       <div
         id={galleryId}
-        className="aspect-video overflow-hidden border border-[#c8ccd1] bg-[#f8f9fa]"
+        className="aspect-video overflow-hidden bg-neutral-950"
       >
         {failed.includes(images[index]) ? (
-          <div className="grid h-full place-content-center justify-items-center gap-2 text-sm text-[#54595d]">
+          <div className="grid h-full place-content-center justify-items-center gap-2 text-sm text-neutral-300">
             <Code2 aria-hidden="true" className="size-7" />
             Preview unavailable
           </div>
@@ -626,25 +654,34 @@ function ProjectBanner({ images, title }: { images: string[]; title: string }) {
             alt={`${title} screenshot ${index + 1}`}
             loading="lazy"
             decoding="async"
-            onError={() => setFailed((items) => [...items, images[index]])}
+            onError={() =>
+              setFailed((items) =>
+                items.includes(images[index])
+                  ? items
+                  : [...items, images[index]],
+              )
+            }
             className="h-full w-full object-contain"
           />
         )}
       </div>
-      <figcaption className="mt-1 flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-[#eaecf0] pb-1 text-[13px] leading-relaxed text-[#54595d]">
-        <span aria-live="polite">
-          Project preview {index + 1} of {total}
+      <figcaption className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3 py-2 sm:px-4">
+        <span
+          aria-live="polite"
+          className="text-xs font-medium tabular-nums text-neutral-300"
+        >
+          Preview {index + 1} / {total}
         </span>
         {total > 1 && (
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-0.5 sm:gap-1">
             <button
               type="button"
               aria-label="Previous screenshot"
               aria-controls={galleryId}
               onClick={prev}
-              className={`grid size-11 place-items-center rounded-md hover:bg-[#eaecf0] ${focus}`}
+              className={ICON_BUTTON}
             >
-              <ChevronLeft className="size-5" />
+              <ChevronLeft aria-hidden="true" className="size-5" />
             </button>
             {images.map((_, i) => (
               <button
@@ -654,10 +691,10 @@ function ProjectBanner({ images, title }: { images: string[]; title: string }) {
                 aria-current={i === index ? "true" : undefined}
                 aria-controls={galleryId}
                 onClick={() => setIndex(i)}
-                className={`grid size-9 place-items-center rounded-md hover:bg-[#eaecf0] ${focus}`}
+                className="grid size-11 place-items-center rounded-full hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-100"
               >
                 <span
-                  className={`h-1.5 w-4 rounded-full ${i === index ? "bg-[#2458a6]" : "bg-[#72777d]"}`}
+                  className={`h-1.5 rounded-full transition-all motion-reduce:transition-none ${i === index ? "w-5 bg-stone-100" : "w-2 bg-neutral-500"}`}
                 />
               </button>
             ))}
@@ -666,9 +703,9 @@ function ProjectBanner({ images, title }: { images: string[]; title: string }) {
               aria-label="Next screenshot"
               aria-controls={galleryId}
               onClick={next}
-              className={`grid size-11 place-items-center rounded-md hover:bg-[#eaecf0] ${focus}`}
+              className={ICON_BUTTON}
             >
-              <ChevronRight className="size-5" />
+              <ChevronRight aria-hidden="true" className="size-5" />
             </button>
           </div>
         )}
@@ -693,80 +730,91 @@ const PROJECT_ICONS = [HardDrive, BrainCircuit, ShieldCheck];
 function ProjectEntry({ project, index }: { project: Project; index: number }) {
   const Icon = PROJECT_ICONS[index] ?? FolderOpen;
   const titleId = useId();
+  const live = project.status === "Live";
   return (
     <article
       id={projectId(project)}
       aria-labelledby={titleId}
-      className="min-w-0 scroll-mt-24 py-8 first:pt-0 last:pb-0 sm:py-10"
+      className={`${CARD_SURFACE} scroll-mt-28 p-4 sm:p-6 lg:p-8`}
     >
-      <div className="flex min-w-0 items-start gap-3">
-        <Icon
-          aria-hidden="true"
-          className="mt-0.5 size-6 shrink-0 text-[#2458a6]"
-          strokeWidth={1.65}
-        />
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span className={`${ACCENT_ICON} size-12 sm:size-14`}>
+            <Icon
+              aria-hidden="true"
+              className="size-6 sm:size-7"
+              strokeWidth={2}
+            />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-neutral-300">
+              {project.type}
+            </p>
+            <p className="mt-0.5 text-sm font-medium text-neutral-200">
+              {project.year}
+            </p>
+          </div>
+        </div>
+        <span
+          className={`inline-flex max-w-full shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold shadow-[inset_0_1px_2px_rgba(255,255,255,0.12),0_2px_8px_rgba(0,0,0,0.3)] ${live ? "bg-emerald-400/15 text-emerald-200" : "bg-white/10 text-neutral-200"}`}
+        >
+          <span
+            aria-hidden="true"
+            className={`size-2 rounded-full ${live ? "bg-green-300" : "bg-neutral-400"}`}
+          />
+          {project.status}
+        </span>
+      </div>
+      <div
+        className={`mt-5 grid min-w-0 items-start gap-6 ${project.images.length ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8" : ""}`}
+      >
+        <div className="min-w-0">
           <h3
             id={titleId}
-            className="text-xl font-semibold leading-snug text-[#202122] sm:text-[23px] [overflow-wrap:anywhere]"
+            className="text-2xl font-semibold leading-tight tracking-tight text-stone-50 [overflow-wrap:anywhere] sm:text-3xl"
           >
             {project.title}
           </h3>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#54595d]">
-            <span>{project.type}</span>
-            <span aria-hidden="true" className="text-[#72777d]">
-              ·
-            </span>
-            <span>{project.year}</span>
-            <span
-              className={`inline-flex items-center gap-1.5 ${project.status === "Live" ? "text-[#246b42]" : "text-[#54595d]"}`}
-            >
-              <span
-                aria-hidden="true"
-                className={`size-1.5 rounded-full ${project.status === "Live" ? "bg-[#246b42]" : "bg-[#72777d]"}`}
-              />
-              {project.status}
-            </span>
+          <div
+            className={`mt-3 space-y-3 text-base leading-loose text-neutral-300 [overflow-wrap:anywhere] ${project.images.length ? "" : "max-w-3xl"}`}
+          >
+            {project.description.map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
           </div>
         </div>
-      </div>
-      <div className={`mt-4 space-y-2 ${prose}`}>
-        {project.description.map((paragraph, i) => (
-          <p key={i}>{paragraph}</p>
-        ))}
-      </div>
-      {project.images.length > 0 && (
-        <div className="mt-5">
+        {project.images.length > 0 && (
           <ProjectBanner images={project.images} title={project.title} />
-        </div>
-      )}
-      <div className="mt-5">
-        <p className="mb-2 text-sm font-semibold text-[#202122]">Built with</p>
-        <Tags items={project.technologies} />
+        )}
       </div>
-      <div className="mt-5 flex w-full flex-col gap-2 min-[440px]:flex-row min-[440px]:flex-wrap min-[440px]:[&>a]:w-auto min-[440px]:[&>a]:max-w-full">
-        {project.links.live && (
-          <ActionButton
-            href={project.links.live}
-            icon={ExternalLink}
-            primary
-            external
-          >
-            Open project
-          </ActionButton>
-        )}
-        {project.links.repo && (
-          <ActionButton href={project.links.repo} icon={Github} external>
-            Source code
-          </ActionButton>
-        )}
+      <div className="mt-6 border-t border-white/10 pt-5">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-300">
+          Built with
+        </p>
+        <Tags items={project.technologies} />
+        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+          {project.links.live && (
+            <ActionButton
+              href={project.links.live}
+              icon={ExternalLink}
+              primary
+              external
+            >
+              Open project
+            </ActionButton>
+          )}
+          {project.links.repo && (
+            <ActionButton href={project.links.repo} icon={Github} external>
+              Source code
+            </ActionButton>
+          )}
+        </div>
       </div>
     </article>
   );
 }
 
-/* ── TECHNOLOGY EXPLORER ────────────────────────────────── */
-// Descriptions identify the tool's purpose, not a self-assessed proficiency level.
+/* ── TECHNOLOGY EXPLORER ───────────────────────────────── */
 const SKILL_PURPOSE: Record<string, string> = {
   "AWS (Amazon Web Services)": "Cloud infrastructure and services",
   "AWS Amplify": "Web application hosting and deployment",
@@ -830,7 +878,7 @@ function SkillsExplorer() {
     skills: CONFIG.skills[group.key],
   }));
   const total = groups.reduce((sum, group) => sum + group.skills.length, 0);
-  const query = search.toLowerCase().trim();
+  const query = search.trim().toLowerCase();
   const results = groups
     .filter((group) => selected === "all" || group.key === selected)
     .map((group) => ({
@@ -841,148 +889,164 @@ function SkillsExplorer() {
     }))
     .filter((group) => group.skills.length > 0);
   const count = results.reduce((sum, group) => sum + group.skills.length, 0);
-  const filterClass = (active: boolean) =>
-    `inline-flex  max-w-full items-center gap-1.5 rounded-[31px] border px-3 py-1 text-left text-sm leading-snug transition-colors ${focus} ${active ? "border-[#2458a6] bg-[#eef3fb] font-semibold text-[#194783]" : "border-[#c8ccd1] bg-white text-[#54595d] hover:bg-[#f8f9fa] hover:text-[#202122]"}`;
   return (
     <div className="min-w-0">
-      <p className={`${prose} mb-4`}>
-        An index of the technologies I use, organized by field. Project
-        references show where individual technologies appear in my work.
-      </p>
-      <label
-        htmlFor={searchId}
-        className="mb-1.5 block text-sm font-semibold text-[#202122]"
-      >
-        Find a technology
-      </label>
-      <div className="flex min-w-0 items-center pr-2 gap-2 rounded-[3px] bg-blue-800 px-3">
-        <Search
-          aria-hidden="true"
-          strokeWidth={3.5}
-          className="size-[18px] shrink-0 text-white"
-        />
-
-        <input
-          id={searchId}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search by name or purpose…"
-          className="min-h-12 min-w-0 flex-1 bg-gray-200 pl-3 mr-2 text-base text-[#202122] outline-none placeholder:text-[#72777d]"
-        />
-
-        {search && (
-          <button
-            type="button"
-            aria-label="Clear search"
-            onClick={() => setSearch("")}
-            className={`grid size-11 shrink-0 place-items-center rounded-[3px] hover:bg-[#eaecf0] ${focus}`}
-          >
-            <X className="size-4" />
-          </button>
-        )}
-      </div>
-      <div
-        aria-label="Technology filters"
-        role="group"
-        className="mt-3 flex min-w-0 flex-wrap gap-1.5"
-      >
-        <button
-          type="button"
-          aria-pressed={selected === "all"}
-          onClick={() => setSelected("all")}
-          className={filterClass(selected === "all")}
+      <div className={`${CARD_SURFACE} p-4 sm:p-6 lg:p-8`}>
+        <label
+          htmlFor={searchId}
+          className="mb-2.5 block text-sm font-semibold text-neutral-100"
         >
-          <Layers3 aria-hidden="true" className="size-4 shrink-0" /> All (
-          {total})
-        </button>
-        {groups.map(({ key, label, Icon, skills }) => (
+          Find a technology
+        </label>
+        <div className="flex min-w-0 items-center gap-2 rounded-full border border-white/15 bg-neutral-950/80 px-3 py-1 shadow-[0_4px_16px_rgba(0,0,0,0.4),inset_0_2px_8px_rgba(0,0,0,0.6)] focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/20 sm:gap-3 sm:px-4">
+          <Search
+            aria-hidden="true"
+            className="size-5 shrink-0 text-neutral-300"
+          />
+          <input
+            id={searchId}
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search by name or purpose…"
+            className="min-h-11 min-w-0 w-full flex-1 bg-transparent text-base text-neutral-100 outline-none placeholder:text-neutral-400 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {search && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setSearch("")}
+              className={ICON_BUTTON}
+            >
+              <X aria-hidden="true" className="size-5" />
+            </button>
+          )}
+        </div>
+        <div
+          role="group"
+          aria-label="Technology filters"
+          className="mt-4 grid min-w-0 grid-cols-1 gap-2 min-[380px]:grid-cols-2 sm:flex sm:flex-wrap"
+        >
           <button
-            key={key}
             type="button"
-            aria-pressed={selected === key}
-            onClick={() => setSelected(key)}
-            className={filterClass(selected === key)}
+            aria-pressed={selected === "all"}
+            onClick={() => setSelected("all")}
+            className={`${BUTTON_BASE} ${selected === "all" ? BUTTON_LIGHT : BUTTON_DARK} w-full sm:w-auto`}
           >
-            <Icon aria-hidden="true" className="size-4 shrink-0" />
-            <span className="min-w-0 [overflow-wrap:anywhere]">
-              {label} ({skills.length})
-            </span>
+            <Layers3
+              aria-hidden="true"
+              className="size-4 shrink-0"
+              strokeWidth={3}
+            />{" "}
+            All ({total})
           </button>
-        ))}
-      </div>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#a2a9b1] pb-2 text-sm text-[#54595d]">
-        <span className="font-medium">Technology index</span>
-        <span aria-live="polite" className="tabular-nums">
-          {count} of {total} technologies
-        </span>
+          {groups.map(({ key, label, Icon, skills }) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={selected === key}
+              onClick={() => setSelected(key)}
+              className={`${BUTTON_BASE} ${selected === key ? BUTTON_LIGHT : BUTTON_DARK} w-full sm:w-auto`}
+            >
+              <Icon aria-hidden="true" className="size-4 shrink-0" />
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {label} ({skills.length})
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="mt-5 flex flex-wrap justify-between gap-2 border-t border-white/10 pt-4 text-sm text-neutral-300">
+          <span>Technology index</span>
+          <span role="status" className="tabular-nums">
+            {count} of {total} technologies
+          </span>
+        </div>
       </div>
       {results.length === 0 ? (
-        <div className="py-6 text-base text-[#54595d]">
-          <p>No matching technologies.</p>
+        <div className={`${CARD_SURFACE} mt-5 px-4 py-10 text-center sm:px-6`}>
+          <p className="text-lg font-medium text-neutral-100">
+            No matching technologies.
+          </p>
+          <p className="mt-2 text-sm text-neutral-300">
+            Try another keyword or category.
+          </p>
           <button
             type="button"
             onClick={() => {
               setSearch("");
               setSelected("all");
             }}
-            className={`mt-2 min-h-11 text-[#2458a6] underline underline-offset-2 ${focus}`}
+            className={`${BUTTON_BASE} ${BUTTON_DARK} mt-5`}
           >
             Reset filters
           </button>
         </div>
       ) : (
-        results.map((group) => (
-          <section key={group.key} className="mt-5 min-w-0">
-            <h3 className="flex items-center gap-2 border-b border-[#c8ccd1] bg-[#f8f9fa] px-2 py-2 text-base font-semibold leading-snug text-[#202122]">
-              <group.Icon
-                aria-hidden="true"
-                className="size-4 shrink-0 text-[#54595d]"
-              />
-              {group.key}
-            </h3>
-            <dl className="divide-y divide-[#eaecf0]">
-              {group.skills.map((skill) => {
-                const references = projectReferences(skill);
-                return (
-                  <div
-                    key={skill}
-                    className="grid min-w-0 gap-1 px-2 py-3 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:gap-5"
-                  >
-                    <dt className="flex min-w-0 items-start gap-2 text-[15px] font-semibold leading-relaxed text-[#202122]">
-                      <TechnologyIcon name={skill} />
-                      <span className="min-w-0 [overflow-wrap:anywhere]">
-                        {skill}
-                      </span>
-                    </dt>
-                    <dd className="min-w-0 pl-8 text-[15px] leading-relaxed text-[#54595d] sm:pl-0 [overflow-wrap:anywhere]">
-                      {SKILL_PURPOSE[skill] ?? ""}
-                      {references.length > 0 && (
-                        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-                          <span>Used in:</span>
-                          {references.map((project) => (
-                            <a
-                              key={project.id}
-                              href={`#${project.id}`}
-                              className={`text-[#2458a6] underline-offset-2 hover:underline ${focus}`}
-                            >
-                              {project.name}
-                            </a>
-                          ))}
-                        </div>
-                      )}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </section>
-        ))
+        <div className="mt-7 space-y-8">
+          {results.map((group) => (
+            <section key={group.key} className="min-w-0">
+              <h3 className="mb-3 flex min-w-0 items-center gap-2.5 text-base font-semibold text-neutral-100 sm:text-lg">
+                <group.Icon
+                  aria-hidden="true"
+                  className="size-5 shrink-0 text-neutral-300"
+                />
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {group.key}
+                </span>
+                <span className="ml-auto text-xs font-normal tabular-nums text-neutral-300">
+                  {group.skills.length}
+                </span>
+              </h3>
+              <dl className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {group.skills.map((skill) => {
+                  const references = projectReferences(skill);
+                  return (
+                    <div
+                      key={skill}
+                      className={`${SMALL_SURFACE} flex h-full flex-col p-4 transition-colors hover:border-white/20 motion-reduce:transition-none sm:p-5`}
+                    >
+                      <dt className="flex min-w-0 items-center gap-2.5 text-sm font-semibold leading-relaxed text-neutral-100">
+                        <TechnologyIcon name={skill} />
+                        <span className="min-w-0 [overflow-wrap:anywhere]">
+                          {skill}
+                        </span>
+                      </dt>
+                      <dd className="mt-2.5 flex flex-1 flex-col text-sm leading-relaxed text-neutral-300 [overflow-wrap:anywhere]">
+                        {SKILL_PURPOSE[skill] ?? ""}
+                        {references.length > 0 && (
+                          <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
+                            <span className="text-xs text-neutral-300">
+                              Used in
+                            </span>
+                            {references.map((project) => (
+                              <a
+                                key={project.id}
+                                href={`#${project.id}`}
+                                className={`${BUTTON_BASE} ${BUTTON_DARK}`}
+                              >
+                                {project.name}
+                                <ArrowUpRight
+                                  aria-hidden="true"
+                                  className="size-3"
+                                />
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </section>
+          ))}
+        </div>
       )}
     </div>
   );
 }
 
-/* ── EXPERIENCE ─────────────────────────────────────────── */
+/* ── EXPERIENCE ────────────────────────────────────────── */
 const experienceDateFormatter = new Intl.DateTimeFormat("en-GB", {
   month: "short",
   year: "numeric",
@@ -1000,46 +1064,56 @@ function formatExperienceDate(value: string) {
 function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
   const current = entry.endDate === null;
   const titleId = useId();
-
   return (
-    <li className="group relative min-w-0 pb-9 pl-6 last:pb-0 sm:pb-11 sm:pl-8">
-      {/* One continuous timeline, stopping at the final role. */}
+    <li className="group relative min-w-0 pb-5 pl-4 last:pb-0 sm:pl-7">
       <span
         aria-hidden="true"
-        className="absolute left-0 top-3 h-full w-px bg-[#c8ccd1] group-last:hidden"
+        className="absolute bottom-0 left-0 top-8 w-px bg-white/15 group-last:hidden"
       />
       <span
         aria-hidden="true"
-        className={`absolute -left-[5px] top-2 size-[11px] rounded-full border-2 border-[#ffffff] ${current ? "bg-[#2458a6]" : "bg-[#72777d]"}`}
+        className={`absolute -left-1.5 top-8 size-3 rounded-full ring-4 ring-neutral-900 ${current ? "bg-[#ff9100]" : "bg-neutral-500"}`}
       />
-      <article aria-labelledby={titleId} className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#54595d]">
-          <span>{entry.employmentType}</span>
-          {current ? (
-            <span className="inline-flex items-center gap-1.5 text-[#2458a6]">
+      <article
+        aria-labelledby={titleId}
+        className={`${CARD_SURFACE} scroll-mt-28 p-4 sm:p-6 lg:p-8`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <span className="rounded-full bg-orange-400/15 px-3 py-1.5 text-xs font-semibold text-orange-200 shadow-[inset_0_1px_2px_rgba(255,255,255,0.12),0_2px_8px_rgba(0,0,0,0.3)]">
+            {entry.employmentType}
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-green-200">
+            {current ? (
               <span
                 aria-hidden="true"
-                className="size-1.5 rounded-full bg-[#2458a6]"
+                className="size-2 rounded-full bg-green-300"
               />
-              Current role
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-[#246b42]">
-              <CheckCircle2 aria-hidden="true" className="size-3.5 shrink-0" />
-              {entry.employmentType.toLowerCase() === "internship"
+            ) : (
+              <CheckCircle2 aria-hidden="true" className="size-4" />
+            )}
+            {current
+              ? "Current role"
+              : entry.employmentType.toLowerCase() === "internship"
                 ? "Completed internship"
                 : "Previous role"}
-            </span>
-          )}
+          </span>
         </div>
-        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-          <h3
-            id={titleId}
-            className="min-w-0 text-xl font-semibold leading-snug tracking-tight text-[#202122] [overflow-wrap:anywhere] sm:text-[23px]"
-          >
-            {entry.role}
-          </h3>
-          <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5 text-sm text-[#54595d] sm:text-sm">
+        <h3
+          id={titleId}
+          className="mt-4 text-xl font-semibold leading-snug tracking-tight text-stone-50 [overflow-wrap:anywhere] sm:text-2xl"
+        >
+          {entry.role}
+        </h3>
+        <p className="mt-1 text-base font-medium text-neutral-200 [overflow-wrap:anywhere]">
+          {entry.company}
+        </p>
+        {entry.companyFullName && (
+          <p className="mt-1 text-sm leading-relaxed text-neutral-300 [overflow-wrap:anywhere]">
+            {entry.companyFullName}
+          </p>
+        )}
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-neutral-300">
+          <span className="inline-flex flex-wrap items-center gap-1.5">
             <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
             <time dateTime={entry.startDate}>
               {formatExperienceDate(entry.startDate)}
@@ -1053,34 +1127,24 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
               </time>
             )}
           </span>
-        </div>
-        <p className="mt-2 text-[15px] font-semibold leading-relaxed text-[#2458a6] [overflow-wrap:anywhere]">
-          {entry.company}
-        </p>
-        {entry.companyFullName && (
-          <p className="mt-0.5 text-sm leading-relaxed text-[#54595d] [overflow-wrap:anywhere]">
-            {entry.companyFullName}
-          </p>
-        )}
-        {entry.location && (
-          <p className="mt-2 flex items-start gap-1.5 text-sm text-[#54595d]">
-            <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <span className="min-w-0 [overflow-wrap:anywhere]">
+          {entry.location && (
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin aria-hidden="true" className="size-4 shrink-0" />
               {entry.location}
             </span>
-          </p>
-        )}
+          )}
+        </div>
         {entry.description && (
-          <p className={`mt-4 ${prose}`}>{entry.description}</p>
+          <p className="mt-5 text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
+            {entry.description}
+          </p>
         )}
         {!!entry.highlights?.length && (
           <>
-            <h4 className="mt-5 text-sm font-semibold text-[#202122]">
+            <h4 className="mt-5 text-sm font-semibold text-neutral-100">
               {entry.highlightsTitle ?? "Key responsibilities & contributions"}
             </h4>
-            <ul
-              className={`mt-3 list-outside list-disc space-y-2 pl-5 marker:text-[#2458a6] ${prose}`}
-            >
+            <ul className="mt-2.5 list-disc space-y-2 pl-5 marker:text-neutral-300 text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
               {entry.highlights.map((highlight, index) => (
                 <li key={index}>{highlight}</li>
               ))}
@@ -1088,36 +1152,22 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
           </>
         )}
         {!!entry.skills?.length && (
-          <ul
-            aria-label="Skills and areas of learning"
-            className="mt-5 flex min-w-0 flex-wrap gap-1.5"
-          >
-            {entry.skills.map((skill) => (
-              <li
-                key={skill}
-                className="max-w-full rounded-full bg-[#f8f9fa] px-3 py-1.5 text-[13px] text-[#202122] [overflow-wrap:anywhere]"
-              >
-                {skill}
-              </li>
-            ))}
-          </ul>
+          <div className="mt-5">
+            <Tags items={entry.skills} logos={false} />
+          </div>
         )}
         {!!entry.links?.length && (
-          <div className="mt-5 flex min-w-0 flex-col gap-2 min-[440px]:flex-row min-[440px]:flex-wrap">
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
             {entry.links.map((link, index) => (
-              <div
+              <ActionButton
                 key={`${link.href}-${index}`}
-                className="w-full min-w-0 max-w-full min-[440px]:w-auto"
+                href={link.href}
+                icon={link.download ? Download : ArrowUpRight}
+                external={link.external ?? /^https?:\/\//i.test(link.href)}
+                download={link.download}
               >
-                <ActionButton
-                  href={link.href}
-                  icon={link.download ? Download : ArrowUpRight}
-                  external={link.external ?? /^https?:\/\//i.test(link.href)}
-                  download={link.download}
-                >
-                  {link.label}
-                </ActionButton>
-              </div>
+                {link.label}
+              </ActionButton>
             ))}
           </div>
         )}
@@ -1127,25 +1177,19 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
 }
 
 function Experience() {
-  // Copy before sorting, so CONFIG remains unchanged.
-  // Fixed-width ISO month strings sort in chronological order.
   const entries = [...CONFIG.experience].sort((a, b) =>
     b.startDate.localeCompare(a.startDate),
   );
-
   if (!entries.length) return null;
-
   return (
-    <section
-      aria-labelledby="experience-heading"
-      className="min-w-0 scroll-mt-20"
-    >
+    <section aria-labelledby="experience-heading" className="min-w-0">
       <SectionHeading
         title="Experience"
         id="experience-heading"
         icon={BriefcaseBusiness}
+        eyebrow="Career journey"
       />
-      <ol className="ml-2 min-w-0 sm:ml-3">
+      <ol className="ml-2 min-w-0">
         {entries.map((entry) => (
           <ExperienceItem key={entry.id} entry={entry} />
         ))}
@@ -1154,37 +1198,50 @@ function Experience() {
   );
 }
 
+/* ── EDUCATION & CERTIFICATIONS ────────────────────────── */
 function Education() {
   const edu = CONFIG.education;
   return (
     <section
       aria-labelledby="education-heading"
-      className="min-w-0 scroll-mt-20"
+      className="flex min-w-0 flex-col"
     >
       <SectionHeading
         title="Education"
         id="education-heading"
         icon={GraduationCap}
+        eyebrow="Academic background"
       />
-      <article className="min-w-0">
-        <h3 className="text-xl font-semibold leading-snug tracking-tight text-[#202122]">
+      <article
+        className={`${CARD_SURFACE} flex flex-1 flex-col p-4 sm:p-6 lg:p-8`}
+      >
+        <span className={`${ACCENT_ICON} size-14`}>
+          <GraduationCap
+            aria-hidden="true"
+            className="size-7"
+            strokeWidth={1.7}
+          />
+        </span>
+        <h3 className="mt-5 text-xl font-semibold leading-tight tracking-tight text-stone-50 [overflow-wrap:anywhere] sm:text-2xl">
           {edu.institution}
         </h3>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#54595d]">
+        <p className="mt-2 text-base font-medium text-neutral-200">
+          {edu.degree} in {edu.field}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-neutral-300">
           <span className="inline-flex items-center gap-1.5">
-            <MapPin aria-hidden="true" className="size-4" />
+            <MapPin aria-hidden="true" className="size-4 shrink-0" />
             {edu.location}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <CalendarDays aria-hidden="true" className="size-4" />
+            <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
             {edu.period}
           </span>
         </div>
-        <p className="mt-4 font-medium text-[#202122]">
-          {edu.degree} in {edu.field}
+        <p className="mt-4 text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
+          {edu.description}
         </p>
-        <p className={`mt-2 ${prose}`}>{edu.description}</p>
-        <div className="mt-5 flex flex-col gap-2 min-[520px]:flex-row min-[520px]:flex-wrap min-[520px]:[&>a]:w-auto min-[520px]:[&>a]:max-w-full">
+        <div className="mt-auto flex flex-col gap-2.5 pt-6 sm:flex-row sm:flex-wrap">
           <ActionButton href="/2200910200015.pdf" icon={Download} download>
             Download PDC
           </ActionButton>
@@ -1201,18 +1258,19 @@ function Certifications() {
   return (
     <section
       aria-labelledby="certifications-heading"
-      className="min-w-0 scroll-mt-20"
+      className="flex min-w-0 flex-col"
     >
       <SectionHeading
         title="Certifications"
         id="certifications-heading"
         icon={ShieldCheck}
+        eyebrow="Credentials"
       />
-      <div className="divide-y divide-[#c8ccd1]">
+      <div className="flex flex-1 flex-col gap-4">
         {CERTIFICATIONS.map((cert) => (
           <article
             key={cert.verifyUrl}
-            className="flex min-w-0 flex-col items-start gap-4 py-5 first:pt-0 last:pb-0 sm:flex-row sm:gap-5"
+            className={`${CARD_SURFACE} flex flex-1 flex-col items-start gap-4 p-4 sm:p-6 lg:p-8`}
           >
             {cert.logo && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -1220,27 +1278,21 @@ function Certifications() {
                 src={cert.logo}
                 alt={`${cert.issuer} certification badge`}
                 loading="lazy"
-                className="size-20 shrink-0 rounded-md object-contain"
+                decoding="async"
+                className="size-20 shrink-0 rounded-2xl bg-neutral-100 object-contain p-1 sm:size-24"
               />
             )}
-            <div className="min-w-0 flex-1">
-              <h3 className="text-lg font-semibold leading-snug text-[#202122] sm:text-xl">
+            <div className="flex w-full min-w-0 flex-1 flex-col">
+              <h3 className="text-xl font-semibold leading-tight tracking-tight text-stone-50 [overflow-wrap:anywhere] sm:text-2xl">
                 {cert.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#54595d]">
+              <p className="mt-2 text-sm leading-relaxed text-neutral-300">
                 {cert.issuer} · Issued {cert.issued}
               </p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {cert.skills.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-full bg-[#f8f9fa] px-3 py-1.5 text-[13px] text-[#202122]"
-                  >
-                    {item}
-                  </span>
-                ))}
+              <div className="mt-4">
+                <Tags items={cert.skills} logos={false} />
               </div>
-              <div className="mt-4 w-full min-[440px]:w-fit">
+              <div className="mt-auto pt-6">
                 <ActionButton
                   href={cert.verifyUrl}
                   icon={ArrowUpRight}
@@ -1257,222 +1309,248 @@ function Certifications() {
   );
 }
 
-/* ── ARTICLE CONTENTS ───────────────────────────────────── */
-function ContentsLinks() {
-  const sections = [
-    ...(CONFIG.experience.length
-      ? [{ id: "experience-heading", label: "Experience" }]
-      : []),
-    { id: "projects-heading", label: "Projects" },
-    { id: "skills-heading", label: "Skills & tools" },
-    { id: "education-heading", label: "Education" },
-    { id: "certifications-heading", label: "Certifications" },
+function Hero() {
+  const [profileOk, setProfileOk] = useState(true);
+  const [tagline, summary, ...bio] = CONFIG.personal.bio;
+  const stats = [
+    {
+      value: CONFIG.projects.length,
+      label: "Projects built",
+      Icon: FolderOpen,
+    },
+    {
+      value: CONFIG.projects.filter((project) => project.status === "Live")
+        .length,
+      label: "Live projects",
+      Icon: Globe,
+    },
+    { value: CERTIFICATIONS.length, label: "Certification", Icon: ShieldCheck },
   ];
   return (
-    <ol className="space-y-1 text-md leading-relaxed">
-      <li>
-        <a
-          href="#profile-top"
-          className={`block min-h-11 py-2 font-semibold text-gray-700  ${focus}`}
-        >
-          Overview
-        </a>
-      </li>
-      {sections.map((section, i) => (
-        <li key={section.id}>
-          <a
-            href={`#${section.id}`}
-            className={`flex  items-baseline px-2 py-1 bg-blue-200 border-l-4 border-blue-800   gap-2  text-gray-800  ${focus}`}
-          >
+    <header id="profile-top" className="min-w-0 scroll-mt-28">
+      <div className="grid min-w-0 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,240px)] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-14">
+        <div className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left">
+          <p className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold uppercase tracking-widest text-neutral-300 lg:justify-start">
             <span
               aria-hidden="true"
-              className="w-4 shrink-0 tabular-nums font-bold text-blue-800"
+              className="size-2 rounded-full bg-neutral-300"
+            />{" "}
+            Engineering &amp; technology
+          </p>
+          <h1 className="mt-5 max-w-full text-[clamp(2.5rem,8vw,5.5rem)] font-semibold leading-none header-font tracking-tighter text-[#ff9100] [overflow-wrap:anywhere]">
+            Kinshuk Jain<span className="text-neutral-400">.</span>
+          </h1>
+          <p className="mt-5 max-w-2xl text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-medium leading-tight tracking-tight text-stone-200">
+            {tagline}
+          </p>
+          <p className="mt-4 max-w-2xl text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
+            {summary}
+          </p>
+          <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm text-neutral-300 lg:justify-start">
+            <MapPin aria-hidden="true" className="size-4 shrink-0" />
+            {CONFIG.personal.location}
+          </p>
+          <div className="mt-6 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
+            <ActionButton
+              href="/myresumekinshuk.pdf"
+              icon={Download}
+              primary
+              download
             >
-              {i + 1}
-            </span>
-            <span className="min-w-0">{section.label}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-export default function Home() {
-  const [profileOk, setProfileOk] = useState(true);
-  const [tagline, ...bio] = CONFIG.personal.bio;
-  return (
-    <div className="min-h-screen bg-white text-[#202122] [color-scheme:light] selection:bg-[#dbeafe] selection:text-[#202122]">
-      <div className="mx-auto grid w-full max-w-[1080px] min-w-0 gap-x-10 px-4 pb-8 pt-7 sm:px-8 sm:pt-12 xl:grid-cols-[160px_minmax(0,760px)] xl:gap-x-12">
-        <aside className="hidden min-w-0 xl:block">
-          <nav
-            aria-label="Page contents"
-            className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto border-r border-[#eaecf0] pr-4"
+              Download resume
+            </ActionButton>
+            <ActionButton href="#projects-heading" icon={ArrowDown}>
+              Explore my work
+            </ActionButton>
+            <ActionButton href="/blogs" icon={BookOpen}>
+              Read my blogs
+            </ActionButton>
+          </div>
+          <ul
+            aria-label="Social profiles"
+            className="mt-5 grid w-full min-w-0 grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-center lg:justify-start"
           >
-            <h2 className="bg-blue-200  px-2 py-2 border-l-4 border-blue-800 text-sm font-bold">
-              Contents
-            </h2>
-            <ContentsLinks />
-          </nav>
-        </aside>
-        <main
-          id="profile-top"
-          className="mx-auto w-full min-w-0 max-w-[760px] scroll-mt-24 [overflow-wrap:anywhere]"
-        >
-          <header>
-            <p className="mb-2 text-sm text-[#54595d]">
-              Personal portfolio <span aria-hidden="true">/</span> Engineering
-              &amp; technology
-            </p>
-            <h1 className="border-b border-[#a2a9b1] pb-3 font-serif text-[clamp(2.25rem,6vw,3rem)] font-normal leading-tight text-[#202122]">
-              Kinshuk Jain
-            </h1>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[#eaecf0] pb-2">
-              <p className="flex min-w-0 items-center gap-1.5 text-sm leading-relaxed text-[#54595d]">
-                <MapPin aria-hidden="true" className="size-4 shrink-0" />
-                {CONFIG.personal.location}
-              </p>
-              <div
-                aria-label="Social profiles"
-                className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0"
-              >
-                {CONFIG.social.map(({ platform, url, icon: Icon }) => (
+            {CONFIG.social.map(({ platform, url, icon: Icon }) => {
+              const label =
+                Icon === Mail
+                  ? "Email"
+                  : Icon === Twitter
+                    ? "X"
+                    : platform === "Github"
+                      ? "GitHub"
+                      : "LinkedIn";
+              const external = !url.startsWith("mailto:");
+              return (
+                <li key={platform}>
                   <a
-                    key={platform}
                     href={url}
-                    target={url.startsWith("mailto:") ? undefined : "_blank"}
-                    rel={
-                      url.startsWith("mailto:")
-                        ? undefined
-                        : "noopener noreferrer"
-                    }
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
                     aria-label={platform}
-                    title={platform}
-                    className={`inline-flex min-h-11 items-center gap-1.5 text-sm text-[#2458a6] underline-offset-2 hover:underline ${focus}`}
+                    className={`${BUTTON_BASE} ${BUTTON_DARK} w-full sm:w-auto`}
                   >
                     <Icon
                       aria-hidden="true"
-                      className="size-4 shrink-0"
+                      className="size-5"
                       strokeWidth={1.8}
                     />
-                    <span>
-                      {Icon === Mail
-                        ? "Email"
-                        : Icon === Twitter
-                          ? "X"
-                          : platform === "Github"
-                            ? "GitHub"
-                            : "LinkedIn"}
-                    </span>
+                    {label}
                   </a>
-                ))}
-              </div>
-            </div>
-            <div className="mt-6 grid min-w-0 items-start gap-5 sm:grid-cols-[minmax(0,1fr)_176px] sm:gap-6">
-              <div className="min-w-0">
-                <p className="mb-3 text-[19px] font-bold leading-relaxed text-[#202122] sm:text-xl">
-                  {tagline}
-                </p>
-                <div className={`space-y-3 ${prose}`}>
-                  {bio.map((paragraph, i) => (
-                    <p key={i}>{paragraph}</p>
-                  ))}
-                </div>
-              </div>
-              <figure className="row-start-1 w-[144px] max-w-full border border-[#c8ccd1] bg-[#f8f9fa] p-1.5 sm:row-start-auto sm:w-full">
-                <div className="aspect-square w-full overflow-hidden bg-[#eaecf0]">
-                  {profileOk ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src="/profile.jpg"
-                      alt="Kinshuk Jain"
-                      fetchPriority="high"
-                      onError={() => setProfileOk(false)}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="grid h-full place-items-center text-[#72777d]">
-                      <UserRound
-                        aria-hidden="true"
-                        className="size-12"
-                        strokeWidth={1.5}
-                      />
-                    </div>
-                  )}
-                </div>
-                <figcaption className="px-1 pt-2 text-[13px] leading-snug text-[#54595d]">
-                  Kinshuk Jain
-                </figcaption>
-              </figure>
-            </div>
-            <div className="mt-5 flex flex-col gap-2 min-[440px]:flex-row min-[440px]:flex-wrap min-[440px]:[&>a]:w-auto min-[440px]:[&>a]:max-w-full">
-              <ActionButton
-                href="/myresumekinshuk.pdf"
-                icon={Download}
-                primary
-                download
-              >
-                Download resume
-              </ActionButton>
-              <ActionButton href="/blogs" icon={BookOpen}>
-                Read my blogs
-              </ActionButton>
-            </div>
-          </header>
-          <details className="mt-7 border-y border-[#c8ccd1] bg-[#f8f9fa] px-3 xl:hidden">
-            <summary
-              className={`min-h-11 cursor-pointer py-3 text-sm font-semibold text-[#202122] ${focus}`}
-            >
-              Contents
-            </summary>
-            <nav
-              aria-label="Page contents"
-              className="border-t border-[#eaecf0] pb-2"
-            >
-              <ContentsLinks />
-            </nav>
-          </details>
-          <div className="mt-9 space-y-10 sm:mt-12 sm:space-y-14 [&_h2]:scroll-mt-24">
-            <Experience />
-            <section aria-labelledby="projects-heading" className="min-w-0">
-              <SectionHeading
-                title="Projects"
-                id="projects-heading"
-                icon={FolderOpen}
-              />
-              <div className="divide-y divide-[#c8ccd1]">
-                {CONFIG.projects.map((project, index) => (
-                  <ProjectEntry
-                    key={project.title}
-                    project={project}
-                    index={index}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <figure className="row-start-1 mx-auto w-36 max-w-full sm:w-48 lg:row-start-auto lg:w-full">
+          <div className="rounded-full border border-white/15 bg-neutral-900/40 p-2 shadow-[0_10px_40px_rgba(0,0,0,0.6),inset_0_1px_2px_rgba(255,255,255,0.12),inset_0_-4px_12px_rgba(0,0,0,0.3)] lg:p-3">
+            <div className="aspect-square overflow-hidden rounded-full bg-neutral-900/20 lg:rounded-full">
+              {profileOk ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src="/profile.jpg"
+                  alt="Kinshuk Jain"
+                  fetchPriority="high"
+                  onError={() => setProfileOk(false)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="grid h-full place-items-center text-neutral-300">
+                  <UserRound
+                    aria-hidden="true"
+                    className="size-16"
+                    strokeWidth={1.3}
                   />
-                ))}
-              </div>
-            </section>
-            <section aria-labelledby="skills-heading" className="min-w-0">
-              <SectionHeading
-                title="Skills & tools"
-                id="skills-heading"
-                icon={Layers3}
-              />
-              <SkillsExplorer />
-            </section>
+                </div>
+              )}
+            </div>
+          </div>
+          <figcaption className="mt-4 text-center text-xs font-medium tracking-wide text-neutral-300">
+            Electrical Engineering graduate
+          </figcaption>
+        </figure>
+      </div>
+      <div
+        className={`${CARD_SURFACE} mt-8 grid grid-cols-1 divide-y divide-white/10 p-2 sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:mt-12`}
+      >
+        {stats.map(({ value, label, Icon }) => (
+          <div
+            key={label}
+            className="flex min-w-0 items-center gap-3 px-5 py-4 sm:flex-col sm:items-start sm:gap-2 sm:px-6 sm:py-6 lg:flex-row lg:items-center lg:gap-4"
+          >
+            <span className={`${ACCENT_ICON} size-11`}>
+              <Icon aria-hidden="true" className="size-5" strokeWidth={2.4} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-2xl font-semibold leading-none font-mono tabular-nums tracking-tight text-stone-50">
+                {String(value).padStart(2, "0")}
+              </p>
+              <p className="mt-1 text-sm text-neutral-300">{label}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mx-auto mt-8 max-w-3xl text-center sm:mt-10">
+        {bio.map((paragraph, i) => (
+          <p
+            key={i}
+            className="text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]"
+          >
+            {paragraph}
+          </p>
+        ))}
+      </div>
+    </header>
+  );
+}
+
+/* ── HOME ──────────────────────────────────────────────── */
+export default function Home() {
+  return (
+    <div className="relative isolate min-h-screen min-w-0 bg-black text-neutral-100 scheme-dark selection:bg-stone-100 selection:text-neutral-900">
+      {/* A fixed decorative layer avoids mobile background-attachment issues. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 bg-black bg-[url('/background.png')] bg-cover bg-center bg-no-repeat after:absolute after:inset-0 after:bg-black/25"
+      />
+      <main className="mx-auto w-full min-w-0 max-w-6xl px-3 pb-8 pt-8 sm:px-6 sm:pb-12 sm:pt-12 lg:px-8 lg:pt-20 xl:px-12">
+        <Hero />
+        <div className="mt-16 space-y-16 sm:mt-20 sm:space-y-20 lg:mt-24 lg:space-y-24">
+          <section aria-labelledby="projects-heading" className="min-w-0">
+            <SectionHeading
+              title="Selected projects"
+              id="projects-heading"
+              icon={FolderOpen}
+              eyebrow="Portfolio"
+              description="A collection of applications exploring cloud infrastructure, security and applied AI."
+            />
+            <div className="grid min-w-0 gap-4 sm:gap-6">
+              {CONFIG.projects.map((project, index) => (
+                <ProjectEntry
+                  key={project.title}
+                  project={project}
+                  index={index}
+                />
+              ))}
+            </div>
+          </section>
+          <Experience />
+          <section aria-labelledby="skills-heading" className="min-w-0">
+            <SectionHeading
+              title="Skills & tools"
+              id="skills-heading"
+              icon={Layers3}
+              eyebrow="Technology stack"
+              description="Explore the tools I use and see how they connect to my projects."
+            />
+            <SkillsExplorer />
+          </section>
+          <div className="grid min-w-0 items-stretch gap-14 lg:grid-cols-2 lg:gap-6">
             <Education />
             <Certifications />
           </div>
-          <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-[#a2a9b1] pt-5 text-sm leading-relaxed text-[#54595d] sm:mt-16">
-            <span>Kinshuk Jain © {new Date().getFullYear()}</span>
-            <a
-              href="#profile-top"
-              className={`min-h-11 py-2 text-[#2458a6] hover:underline ${focus}`}
+          <section
+            aria-labelledby="contact-heading"
+            className={`${CARD_SURFACE} px-4 py-9 text-center sm:px-8 sm:py-12`}
+          >
+            <span className={`${ACCENT_ICON} mx-auto size-12`}>
+              <Mail aria-hidden="true" className="size-6" strokeWidth={1.8} />
+            </span>
+            <h2
+              id="contact-heading"
+              className="mt-4 text-3xl font-semibold tracking-tighter text-stone-50 sm:text-4xl"
             >
-              Back to top
-            </a>
-            <span className="w-full text-xs">Hand-coded · No templates</span>
-          </footer>
-        </main>
-      </div>
+              Let&apos;s connect.
+            </h2>
+            <p className="mx-auto mt-3 max-w-lg text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
+              Get in touch to discuss my work, technology or new opportunities.
+            </p>
+            <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row sm:flex-wrap">
+              <ActionButton
+                href={`mailto:${CONFIG.personal.email}`}
+                icon={Mail}
+                primary
+              >
+                Send an email
+              </ActionButton>
+              <ActionButton href="/blogs" icon={ArrowRight}>
+                Explore my writing
+              </ActionButton>
+            </div>
+          </section>
+        </div>
+        <footer className="mt-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center border-t border-white/10 pt-6 text-sm text-neutral-300 sm:mt-14">
+          <div>
+            <p className="font-medium text-neutral-200">
+              Kinshuk Jain © {new Date().getFullYear()}
+            </p>
+            <p className="mt-1 text-xs">Hand-coded · No templates</p>
+          </div>
+          <a href="#profile-top" className={`${BUTTON_BASE} ${BUTTON_DARK}`}>
+            <ArrowUp aria-hidden="true" className="size-4" />
+            Back to top
+          </a>
+        </footer>
+      </main>
     </div>
   );
 }

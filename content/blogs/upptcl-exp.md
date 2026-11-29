@@ -1,5 +1,5 @@
 ---
-title: My Internship at UPPTCL
+title: This internship gave me exposure to real electrical engineering
 slug: upptcl-exp
 description: My two-month internship experience at UPPTCL, what I learned about power transmission, electrical substations, SCADA systems, and how electricity travels across the grid.
 ---

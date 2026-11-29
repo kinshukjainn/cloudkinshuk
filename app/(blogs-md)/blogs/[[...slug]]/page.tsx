@@ -92,12 +92,12 @@ const anchorHeading = (Tag: "h1" | "h2" | "h3" | "h4") =>
 
     const baseClass =
       Tag === "h1"
-        ? "mt-8 mb-4 scroll-mt-24  text-2xl sm:text-3xl font-normal leading-tight border-b border-[#a2a9b1] pb-1 text-[#202122]"
+        ? "mt-10 mb-4 scroll-mt-32 break-words border-b border-white/10 pb-3 text-2xl font-semibold leading-tight tracking-tight text-neutral-100 sm:text-3xl"
         : Tag === "h2"
-          ? "group relative mt-8 mb-3 scroll-mt-24  text-xl sm:text-2xl font-normal leading-tight border-b border-[#a2a9b1] pb-1 text-[#202122]"
+          ? "group relative mt-10 mb-4 scroll-mt-32 break-words border-b border-white/10 pb-2.5 text-xl font-semibold leading-tight tracking-tight text-neutral-100 sm:text-2xl"
           : Tag === "h3"
-            ? "group relative mt-6 mb-2 scroll-mt-24 font-sans text-lg font-bold text-[#202122]"
-            : "mt-5 mb-2 scroll-mt-24 font-sans text-base font-bold text-[#202122]";
+            ? "group relative mt-8 mb-3 scroll-mt-32 break-words text-lg font-semibold leading-snug text-neutral-100 sm:text-xl"
+            : "mt-6 mb-2 scroll-mt-32 break-words text-base font-semibold text-neutral-100 sm:text-lg";
 
     return createElement(
       Tag,
@@ -110,7 +110,7 @@ const anchorHeading = (Tag: "h1" | "h2" | "h3" | "h4") =>
         <a
           href={`#${id}`}
           aria-label={`Link to ${text}`}
-          className="absolute -left-5 hidden font-sans text-sm font-normal text-[#0645ad] opacity-0 transition-opacity duration-150 group-hover:opacity-100 hover:underline lg:block"
+          className="mr-2 inline-block rounded text-sm font-normal text-neutral-500 hover:text-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-100 sm:absolute sm:-left-5 sm:mr-0 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
         >
           #
         </a>
@@ -127,60 +127,71 @@ const components: Components = {
   h4: anchorHeading("h4"),
   h5: (p) => (
     <h5
-      className="mt-4 mb-2 scroll-mt-24 font-sans text-sm font-bold text-[#202122]"
+      className="mt-5 mb-2 scroll-mt-32 break-words text-base font-semibold text-neutral-100"
       {...omitNode(p)}
     />
   ),
   h6: (p) => (
     <h6
-      className="mt-4 mb-2 scroll-mt-24 font-sans text-sm font-bold italic text-[#202122]"
+      className="mt-5 mb-2 scroll-mt-32 break-words text-base font-semibold italic text-neutral-100"
       {...omitNode(p)}
     />
   ),
 
   p: (p) => (
     <p
-      className="my-3.5 break-words text-[14px] leading-[1.6] text-[#202122] sm:text-[15px]"
+      className="my-4 [overflow-wrap:anywhere] text-base leading-[1.8] text-neutral-200 sm:text-[17px]"
       {...omitNode(p)}
     />
   ),
   strong: (p) => (
-    <strong className="font-bold text-[#202122]" {...omitNode(p)} />
+    <strong className="font-semibold text-neutral-50" {...omitNode(p)} />
   ),
   em: (p) => <em className="italic" {...omitNode(p)} />,
-  del: (p) => <del className="text-[#202122] line-through" {...omitNode(p)} />,
+  del: (p) => (
+    <del className="text-neutral-400 line-through" {...omitNode(p)} />
+  ),
   a: (p) => (
     <a
-      className="text-[#0645ad] hover:text-[#0b0080] hover:underline focus-visible:outline-none"
+      className="rounded-sm text-orange-300 underline decoration-orange-300/40 underline-offset-4 [overflow-wrap:anywhere] hover:text-orange-200 hover:decoration-orange-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-100"
       {...omitNode(p)}
     />
   ),
 
   ul: (p) => (
     <ul
-      className="my-3.5 list-outside list-disc space-y-1 pl-6 text-[14px] leading-[1.6] text-[#202122] marker:text-[#202122] sm:pl-8 sm:text-[15px]"
+      className="my-4 list-outside list-disc space-y-2 pl-5 text-base leading-[1.8] text-neutral-200 marker:text-neutral-400 sm:pl-7 sm:text-[17px]"
       {...omitNode(p)}
     />
   ),
   ol: (p) => (
     <ol
-      className="my-3.5 list-outside list-decimal space-y-1 pl-6 text-[14px] leading-[1.6] text-[#202122] marker:text-[#202122] sm:pl-8 sm:text-[15px]"
+      className="my-4 list-outside list-decimal space-y-2 pl-5 text-base leading-[1.8] text-neutral-200 marker:text-neutral-400 sm:pl-7 sm:text-[17px]"
       {...omitNode(p)}
     />
   ),
-  li: (p) => <li className="pl-1 leading-[1.6]" {...omitNode(p)} />,
+  li: (p) => (
+    <li
+      className="pl-1 leading-[1.8] [overflow-wrap:anywhere]"
+      {...omitNode(p)}
+    />
+  ),
 
   blockquote: (p) => (
     <blockquote
-      className="my-4 border-l-4 border-[#c8ccd1] bg-[#f8f9fa] px-4 py-2 italic text-[#202122] sm:mx-6 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_p]:my-1.5"
+      className="my-6 rounded-r-2xl border-l-2 border-orange-400/60 bg-white/5 px-4 py-3 italic text-neutral-300 sm:px-5 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_p]:my-1.5"
       {...omitNode(p)}
     />
   ),
-  hr: () => <hr className="my-8 border-0 border-t border-[#a2a9b1]" />,
+  hr: () => <hr className="my-9 border-0 border-t border-white/10" />,
 
   pre: (p) => {
     const { children } = omitNode(p);
-    return <CodeBlock>{children}</CodeBlock>;
+    return (
+      <div className="my-6 min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-2xl [&_pre]:overflow-x-auto [&_pre_code]:rounded-none [&_pre_code]:border-0 [&_pre_code]:p-0 [&_pre_code]:bg-transparent [&_pre_code]:text-inherit [&_pre_code]:whitespace-pre [&_pre_code]:[overflow-wrap:normal]">
+        <CodeBlock>{children}</CodeBlock>
+      </div>
+    );
   },
   code: ({ className, children, ...rest }) => {
     const isBlock =
@@ -188,7 +199,7 @@ const components: Components = {
     if (isBlock) {
       return (
         <code
-          className={`font-mono text-[13px] ${className ?? ""}`}
+          className={`font-mono text-[13px] sm:text-sm ${className ?? ""}`}
           {...omitNode(rest)}
         >
           {children}
@@ -197,7 +208,7 @@ const components: Components = {
     }
     return (
       <code
-        className="break-words rounded-[2px] border border-[#eaecf0] bg-[#f8f9fa] px-1 py-0.5 font-mono text-[0.9em] text-[#202122]"
+        className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[0.88em] text-orange-200 [overflow-wrap:anywhere]"
         {...omitNode(rest)}
       >
         {children}
@@ -206,30 +217,30 @@ const components: Components = {
   },
 
   table: (p) => (
-    <div className="my-5 w-full overflow-x-auto">
+    <div className="my-6 w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-2xl border border-white/10 bg-neutral-950/50">
       <table
-        className="w-full min-w-[520px] border-collapse border border-[#a2a9b1] bg-white text-[14px] sm:text-[15px]"
+        className="w-full min-w-[480px] border-collapse text-sm leading-relaxed text-neutral-200 sm:text-[15px]"
         {...omitNode(p)}
       />
     </div>
   ),
-  thead: (p) => <thead className="bg-[#eaecf0]" {...omitNode(p)} />,
+  thead: (p) => <thead className="bg-white/10" {...omitNode(p)} />,
   tbody: (p) => <tbody {...omitNode(p)} />,
   tr: (p) => (
     <tr
-      className="border-b border-[#a2a9b1] even:bg-[#f8f9fa]"
+      className="border-b border-white/10 last:border-b-0 even:bg-white/[0.03]"
       {...omitNode(p)}
     />
   ),
   th: (p) => (
     <th
-      className="border border-[#a2a9b1] px-3 py-2 text-left font-bold text-[#202122]"
+      className="border-r border-white/10 px-4 py-3 text-left font-semibold text-neutral-100 last:border-r-0"
       {...omitNode(p)}
     />
   ),
   td: (p) => (
     <td
-      className="border border-[#a2a9b1] px-3 py-2 align-top text-[#202122]"
+      className="border-r border-white/10 px-4 py-3 align-top text-neutral-200 last:border-r-0 [overflow-wrap:anywhere]"
       {...omitNode(p)}
     />
   ),
@@ -237,19 +248,43 @@ const components: Components = {
   img: (p) => (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      className="my-6 h-auto max-w-full border border-[#c8ccd1] bg-[#f8f9fa] p-1"
+      className="mx-auto my-6 block h-auto max-w-full rounded-xl border border-white/10 bg-neutral-950/40 sm:rounded-2xl"
       alt=""
+      loading="lazy"
+      decoding="async"
       {...omitNode(p)}
     />
   ),
 
   input: (p) => (
     <input
-      className="mr-2 h-3.5 w-3.5 translate-y-[2px] accent-[#3366cc]"
+      className="mr-2 size-4 translate-y-0.5 accent-orange-400"
       {...omitNode(p)}
     />
   ),
 };
+
+/* ── Table of contents ──────────────────────────────────── */
+function ContentsLinks({ headings }: { headings: Heading[] }) {
+  return (
+    <ul className="min-w-0 space-y-1 text-sm">
+      {headings.map((heading, index) => (
+        <li key={`${heading.id}-${index}`} className="min-w-0">
+          <a
+            href={`#${heading.id}`}
+            className={`block rounded-xl px-3 py-2.5 leading-relaxed text-neutral-300 [overflow-wrap:anywhere] hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-100 ${
+              heading.level === 3
+                ? "ml-3 text-[13px] text-neutral-400"
+                : "font-medium"
+            }`}
+          >
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /* ── PAGE ──────────────────────────────────────────────── */
 export default async function DocPage({ params }: Props) {
@@ -279,30 +314,58 @@ export default async function DocPage({ params }: Props) {
   const headings = extractHeadings(doc.content);
   const hasToc = headings.length > 0;
 
-  const wordCount = doc.content.trim().split(/\s+/).length;
+  const wordCount = doc.content.trim().split(/\s+/).filter(Boolean).length;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
 
   const article = (
-    <article className="min-w-0 w-full max-w-[820px] bg-white">
-      <header className="mb-6">
+    <article className="mx-auto w-full min-w-0 max-w-[820px]">
+      <header className="mb-8 border-b border-white/10 pb-6 sm:mb-10 sm:pb-8">
+        <p className="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-400 sm:text-sm">
+          <span>Blog post</span>
+          <span
+            aria-hidden="true"
+            className="size-1 rounded-full bg-neutral-500"
+          />
+          <span>{readTime} min read</span>
+        </p>
+
         {doc.meta.title && (
-          <h1 className="break-words border-b border-[#a2a9b1] pb-1.5  text-2xl font-serif font-normal leading-tight text-[#202122] sm:text-3xl md:text-[2.1rem]">
+          <h1 className="text-[clamp(1.9rem,5vw,2.8rem)] font-semibold leading-[1.15] tracking-tight text-neutral-50 [overflow-wrap:anywhere]">
             {doc.meta.title}
           </h1>
         )}
 
-        <p className="mt-1.5 text-[12px] text-[#54595d] sm:text-[13px]">
-          Blog post · {readTime} min read
-        </p>
-
         {doc.meta.description && (
-          <p className="mt-4 text-[14px] italic leading-[1.6] text-[#54595d] sm:text-[15px]">
+          <p className="mt-4 text-base leading-relaxed text-neutral-300 [overflow-wrap:anywhere] sm:text-lg sm:leading-relaxed">
             {doc.meta.description}
           </p>
         )}
       </header>
 
-      <div className="[&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+      {hasToc && (
+        <details className="group mb-8 rounded-2xl border border-white/10 bg-neutral-900/40 px-3 py-1 lg:hidden sm:px-4">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-2 text-sm font-semibold text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-100 [&::-webkit-details-marker]:hidden">
+            On this page
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-4 shrink-0 text-neutral-400 group-open:rotate-180"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <div className="border-t border-white/10 py-2">
+            <ContentsLinks headings={headings} />
+          </div>
+        </details>
+      )}
+
+      <div className="min-w-0 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
         {createElement(
           Markdown,
           {
@@ -317,40 +380,35 @@ export default async function DocPage({ params }: Props) {
   );
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[#202122] selection:bg-[#3366cc] selection:text-white">
-      <main className="mx-auto w-full max-w-[1140px] px-4 py-6 sm:px-8 sm:py-10">
-        {/* Back link */}
-        <nav className="mb-6 border-b border-[#eaecf0] pb-2.5">
+    <div className="relative isolate min-h-screen min-w-0 bg-black text-neutral-100 antialiased scheme-dark selection:bg-stone-100 selection:text-neutral-900">
+      {/* Match the homepage and blog index background exactly. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 bg-black bg-[url('/background.png')] bg-cover bg-center bg-no-repeat after:absolute after:inset-0 after:bg-black/25"
+      />
+
+      <main className="mx-auto w-full min-w-0 max-w-[1140px] px-4 py-6 sm:px-8 sm:py-10 lg:py-12">
+        <nav aria-label="Blog navigation" className="mb-7 sm:mb-9">
           <Link
-            className="inline-flex items-center gap-1.5 text-[13px] bg-blue-800 py-1 px-1 font-medium text-white hover:underline focus-visible:outline-none"
             href="/blogs"
+            className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold leading-snug text-neutral-100 shadow-[0_4px_16px_rgba(0,0,0,0.4),inset_0_1px_2px_rgba(255,255,255,0.08),inset_0_-3px_6px_rgba(0,0,0,0.25)] transition-colors duration-150 hover:border-white/25 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-100 motion-reduce:transition-none"
           >
-            <IoArrowBack aria-hidden="true" className="h-3.5 w-3.5" />
+            <IoArrowBack aria-hidden="true" className="size-4 shrink-0" />
             <span>Back to all articles</span>
           </Link>
         </nav>
 
         {hasToc ? (
-          <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
-            <aside aria-label="Table of contents" className="hidden lg:block">
-              <div className="sticky top-10 max-h-[calc(100vh-5rem)] overflow-y-auto border-r border-[#eaecf0] pr-4">
-                <p className="mb-2 border-b border-[#eaecf0] pb-1 text-[13px] font-bold text-[#202122]">
+          <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,210px)_minmax(0,1fr)] xl:gap-12">
+            <aside
+              aria-label="Table of contents"
+              className="hidden min-w-0 lg:sticky lg:top-32 lg:block"
+            >
+              <div className="max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-y-contain rounded-2xl border border-white/10 bg-neutral-900/40 p-3 shadow-[0_6px_24px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.06)]">
+                <p className="mb-2 border-b border-white/10 px-3 pb-3 pt-2 text-xs font-semibold uppercase tracking-wider text-neutral-400">
                   On this page
                 </p>
-                <ul className="space-y-1.5 text-[13px]">
-                  {headings.map((h) => (
-                    <li key={h.id}>
-                      <a
-                        href={`#${h.id}`}
-                        className={`block leading-snug text-[#0645ad] hover:underline ${
-                          h.level === 3 ? "pl-3 text-[12px]" : ""
-                        }`}
-                      >
-                        {h.text}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <ContentsLinks headings={headings} />
               </div>
             </aside>
 
@@ -361,10 +419,10 @@ export default async function DocPage({ params }: Props) {
         )}
       </main>
 
-      <footer className="mx-auto mt-16 w-full max-w-[1140px] border-t border-[#a2a9b1] px-4 py-6 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[12px] text-[#54595d]">
-          <span>kinshuk jain © {new Date().getFullYear()}</span>
-          <span>hand-coded · no templates</span>
+      <footer className="mx-auto mt-10 w-full min-w-0 max-w-[1140px] px-4 pb-8 sm:mt-14 sm:px-8">
+        <div className="flex flex-col gap-2 border-t border-white/10 pt-5 text-center text-xs leading-relaxed text-neutral-400 sm:flex-row sm:items-center sm:justify-between sm:text-left sm:text-sm">
+          <span>Kinshuk Jain © {new Date().getFullYear()}</span>
+          <span>Hand-coded · No templates</span>
         </div>
       </footer>
     </div>

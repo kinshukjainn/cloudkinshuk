@@ -150,7 +150,7 @@
 
 body {
   background-color: white;
-  font-family: var(--font-segoeui), sans-serif;
+  font-family: var(--font-inter), sans-serif;
 }
 
 .headerheading {
@@ -158,7 +158,7 @@ body {
 }
 
 .header-font {
-  font-family: var(--font-source-serif), sans-serif;
+  font-family: var(--font-cabin-sketch), sans-serif;
 }
 
 .monofont {

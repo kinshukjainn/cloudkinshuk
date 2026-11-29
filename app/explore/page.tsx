@@ -38,7 +38,6 @@ const RANDOM_CONFIG = {
   },
   watchBanner: {
     image: "/randomprofile.png",
-    fallbackGradient: true,
     subtitle: "Personal Watchlist & Archive",
   },
   watchlist: [
@@ -157,14 +156,52 @@ const RANDOM_CONFIG = {
 
 /* ── SHARED COMPONENTS ──────────────────────────────────── */
 
-function SectionHeading({ title, id }: { title: string; id: string }) {
+/* Shared Tailwind classes — no custom CSS variables. */
+const focus =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-100";
+
+const surface =
+  "min-w-0 rounded-[28px] border border-white/10 bg-neutral-900/40 backdrop-blur-xs shadow-[0_10px_40px_rgba(0,0,0,0.6),0_2px_8px_rgba(0,0,0,0.4),inset_0_1px_2px_rgba(255,255,255,0.08),inset_0_-4px_12px_rgba(0,0,0,0.3)] sm:rounded-[40px] lg:rounded-[48px]";
+
+const buttonBase = `inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-center text-sm font-semibold leading-snug transition-colors duration-150 motion-reduce:transition-none ${focus}`;
+
+const darkButton =
+  "border-white/15 bg-white/5 text-neutral-100 shadow-[0_4px_16px_rgba(0,0,0,0.5),0_2px_4px_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(255,255,255,0.12),inset_0_-3px_6px_rgba(0,0,0,0.35)] hover:border-white/30 hover:bg-white/10";
+
+const lightButton =
+  "border-white/30 bg-stone-100 text-neutral-900 shadow-[0_4px_16px_rgba(0,0,0,0.4),inset_0_2px_4px_rgba(255,255,255,0.8),inset_0_-3px_6px_rgba(0,0,0,0.12)] hover:bg-white";
+
+const iconSurface =
+  "grid shrink-0 place-items-center rounded-full border border-orange-300/25 bg-orange-400/10 text-orange-300 shadow-[0_4px_12px_rgba(0,0,0,0.35),inset_0_1px_2px_rgba(255,255,255,0.12),inset_0_-3px_6px_rgba(0,0,0,0.25)]";
+
+function SectionHeading({
+  title,
+  id,
+  icon: Icon,
+  eyebrow,
+  paired = false,
+}: {
+  title: string;
+  id: string;
+  icon: React.ElementType;
+  eyebrow: string;
+  paired?: boolean;
+}) {
   return (
-    <h2
-      id={id}
-      className="header-font mb-8 text-center text-[clamp(1.85rem,3.2vw,2.5rem)] font-semibold leading-tight tracking-[-0.035em] text-zinc-100 sm:mb-12"
+    <div
+      className={`mb-5 text-center sm:mb-8 ${paired ? "lg:flex lg:min-h-[112px] lg:flex-col lg:justify-end" : ""}`}
     >
-      {title}
-    </h2>
+      <p className="mb-3 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-widest text-neutral-300">
+        <Icon aria-hidden="true" className="size-4 shrink-0 text-orange-300" />
+        {eyebrow}
+      </p>
+      <h2
+        id={id}
+        className="header-font scroll-mt-32 text-[clamp(1.75rem,4vw,2.5rem)] font-semibold leading-tight tracking-tight text-stone-50 [overflow-wrap:anywhere]"
+      >
+        {title}
+      </h2>
+    </div>
   );
 }
 
@@ -182,7 +219,7 @@ function ActionLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-2xl border border-[#3b3a37] bg-[#20201e] px-4 py-2 text-center text-sm font-bold leading-snug text-zinc-100 transition-colors hover:border-[#68635a] hover:bg-[#2a2926] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
+      className={`${buttonBase} ${darkButton} w-full`}
     >
       <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.5} />
       <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
@@ -202,19 +239,21 @@ function ResourceRow({
   action?: string;
 }) {
   return (
-    <article className="grid min-w-0 gap-4 py-5 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_172px] sm:items-center sm:gap-6 sm:py-6">
+    <article className="grid min-w-0 gap-4 py-5 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,172px)] sm:items-center lg:grid-cols-1">
       <div className="flex min-w-0 items-start gap-3">
-        <ChevronsRight
-          aria-hidden="true"
-          className="mt-0.5 size-5 shrink-0 text-[#e9b978]"
-          strokeWidth={2}
-        />
+        <span className={`${iconSurface} size-10`}>
+          <ChevronsRight
+            aria-hidden="true"
+            className="size-5"
+            strokeWidth={2}
+          />
+        </span>
         <div className="min-w-0">
-          <h3 className="text-lg font-semibold leading-snug tracking-tight text-zinc-100 [overflow-wrap:anywhere]">
+          <h3 className="text-lg font-semibold leading-snug tracking-tight text-neutral-100 [overflow-wrap:anywhere]">
             {title}
           </h3>
           {description && (
-            <p className="mt-2 max-w-[72ch] text-[15px] leading-[1.75] text-zinc-300 sm:text-base">
+            <p className="mt-2 max-w-[72ch] text-[15px] leading-[1.75] text-neutral-300 sm:text-base">
               {description}
             </p>
           )}
@@ -228,7 +267,7 @@ function ResourceRow({
 /* ── GITHUB ACTIVITY ────────────────────────────────────── */
 
 const levelColors: Record<ContributionDay["level"], string> = {
-  0: "bg-[#30302d]",
+  0: "bg-neutral-800",
   1: "bg-green-900",
   2: "bg-green-700",
   3: "bg-green-500",
@@ -253,25 +292,32 @@ function groupIntoWeeks(days: ContributionDay[]): ContributionWeek[] {
 }
 
 function GitHubCommitsGraph({ username }: { username: string }) {
-  const [days, setDays] = useState<ContributionDay[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [selectedDay, setSelectedDay] = useState<ContributionDay | null>(null);
-  const [hoveredDay, setHoveredDay] = useState<ContributionDay | null>(null);
+  const requestKey = `${username}:${attempt}`;
+  const [result, setResult] = useState<{
+    key: string;
+    days: ContributionDay[];
+    total: number;
+    error: boolean;
+  } | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [hoveredDate, setHoveredDate] = useState<string | null>(null);
   const cellRefs = useRef(new Map<string, HTMLButtonElement>());
+
+  const loading = result?.key !== requestKey;
+  const days = !loading && result ? result.days : [];
+  const total = !loading && result ? result.total : 0;
+  const error = !loading && result ? result.error : false;
+  const selectedDay =
+    days.find((day) => day.date === selectedDate) ??
+    days[days.length - 1] ??
+    null;
+  const hoveredDay = days.find((day) => day.date === hoveredDate) ?? null;
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function fetchContributions() {
-      setLoading(true);
-      setError(false);
-      setDays([]);
-      setSelectedDay(null);
-      setHoveredDay(null);
-
       try {
         const res = await fetch(
           `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`,
@@ -279,30 +325,37 @@ function GitHubCommitsGraph({ username }: { username: string }) {
         );
         if (!res.ok) throw new Error("Failed to load GitHub activity");
         const data = await res.json();
-        if (controller.signal.aborted) return;
         if (!Array.isArray(data.contributions)) {
           throw new Error("Invalid contribution data");
         }
-
         const contributions: ContributionDay[] = [...data.contributions].sort(
           (a, b) => a.date.localeCompare(b.date),
         );
-        setDays(contributions);
-        setTotal(
-          data.total?.lastYear ??
+        if (controller.signal.aborted) return;
+        setResult({
+          key: requestKey,
+          days: contributions,
+          total:
+            data.total?.lastYear ??
             contributions.reduce((sum, day) => sum + day.count, 0),
-        );
-        setSelectedDay(contributions[contributions.length - 1] ?? null);
+          error: false,
+        });
       } catch {
-        if (!controller.signal.aborted) setError(true);
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setResult({ key: requestKey, days: [], total: 0, error: true });
+        }
       }
     }
 
-    fetchContributions();
+    void fetchContributions();
     return () => controller.abort();
-  }, [username, attempt]);
+  }, [username, requestKey]);
+
+  function retry() {
+    setSelectedDate(null);
+    setHoveredDate(null);
+    setAttempt((value) => value + 1);
+  }
 
   const weeks = groupIntoWeeks(days);
   const inspectedDay = hoveredDay ?? selectedDay;
@@ -338,20 +391,20 @@ function GitHubCommitsGraph({ username }: { username: string }) {
     event.preventDefault();
     const nextDay = days[nextIndex];
     if (nextDay) {
-      setHoveredDay(null);
-      setSelectedDay(nextDay);
+      setHoveredDate(null);
+      setSelectedDate(nextDay.date);
       cellRefs.current.get(nextDay.date)?.focus();
     }
   }
 
   return (
-    <div className="min-w-0 rounded-2xl border border-[#30302d] bg-[#181816] p-4 sm:p-6 lg:p-8">
-      <div className="flex min-w-0 flex-col gap-3 border-b border-[#30302d] pb-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className={`${surface} p-4 sm:p-6 lg:p-8`}>
+      <div className="flex min-w-0 flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h3 className="flex min-w-0 items-center gap-2.5 text-lg font-semibold text-zinc-100">
+          <h3 className="flex min-w-0 items-center gap-2.5 text-lg font-semibold text-neutral-100">
             <GitCommit
               aria-hidden="true"
-              className="size-5 shrink-0 text-[#e9b978]"
+              className="size-5 shrink-0 text-orange-300"
             />
             <span className="min-w-0 [overflow-wrap:anywhere]">
               @{username}
@@ -359,7 +412,7 @@ function GitHubCommitsGraph({ username }: { username: string }) {
           </h3>
           <p
             aria-live="polite"
-            className="mt-1 text-sm leading-relaxed text-zinc-300 sm:text-base"
+            className="mt-1 text-sm leading-relaxed text-neutral-300 sm:text-base"
           >
             {loading
               ? "Loading GitHub activity…"
@@ -368,10 +421,10 @@ function GitHubCommitsGraph({ username }: { username: string }) {
                 : `${total.toLocaleString()} contributions in the last year`}
           </p>
         </div>
-        <div className="flex min-h-6 flex-wrap items-center gap-2 text-sm leading-relaxed text-zinc-400">
+        <div className="flex min-h-6 flex-wrap items-center gap-2 text-sm leading-relaxed text-neutral-400">
           {!loading && !error && days.length > 0 && inspectedDay && (
             <span aria-live="polite">
-              <strong className="font-semibold text-zinc-200">
+              <strong className="font-semibold text-neutral-200">
                 {inspectedDay.count} contributions
               </strong>{" "}
               on {inspectedDay.date}
@@ -383,44 +436,44 @@ function GitHubCommitsGraph({ username }: { username: string }) {
       {loading ? (
         <div
           role="status"
-          className="grid min-h-44 place-items-center py-6 text-sm text-zinc-400"
+          className="grid min-h-44 place-items-center py-6 text-sm text-neutral-400"
         >
           <span className="flex items-center gap-3">
             <RefreshCw
               aria-hidden="true"
-              className="size-5 text-[#e9b978] motion-safe:animate-spin"
+              className="size-5 shrink-0 text-orange-300"
             />
             Fetching contributions…
           </span>
         </div>
       ) : error ? (
         <div className="flex min-h-44 flex-col items-center justify-center gap-4 py-6 text-center">
-          <p className="text-sm leading-relaxed text-zinc-300">
+          <p className="text-sm leading-relaxed text-neutral-300">
             The contribution graph could not be loaded. Please try again.
           </p>
           <button
             type="button"
-            onClick={() => setAttempt((value) => value + 1)}
-            className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#3b3a37] bg-[#20201e] px-5 text-sm font-bold text-zinc-100 transition-colors hover:bg-[#2a2926] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
+            onClick={retry}
+            className={`${buttonBase} ${darkButton} cursor-pointer`}
           >
             <RefreshCw aria-hidden="true" className="size-4" /> Try again
           </button>
         </div>
       ) : days.length === 0 ? (
-        <p className="py-12 text-center text-sm text-zinc-300">
+        <p className="py-12 text-center text-sm text-neutral-300">
           No contribution data was returned.
         </p>
       ) : (
         <>
-          <div className="mt-5 min-w-0 overflow-x-auto overscroll-x-contain pb-3">
+          <div className="mt-5 min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-2xl border border-white/10 bg-black/35 p-3 shadow-[inset_0_2px_10px_rgba(0,0,0,0.5)] sm:p-4">
             <div
-              className="flex w-max min-w-full gap-1 py-1"
+              className="flex w-max gap-1 p-1"
               role="group"
               aria-label="Daily GitHub contributions; use arrow keys to navigate"
             >
               <div
                 aria-hidden="true"
-                className="grid shrink-0 auto-rows-fr grid-rows-7 gap-1 pr-1 text-xs text-zinc-400"
+                className="grid shrink-0 grid-rows-[repeat(7,14px)] items-center gap-1 pr-2 text-[10px] leading-none text-neutral-400"
               >
                 <span /> <span>Mon</span> <span /> <span>Wed</span> <span />{" "}
                 <span>Fri</span> <span />
@@ -428,7 +481,7 @@ function GitHubCommitsGraph({ username }: { username: string }) {
               {weeks.map((week, weekIndex) => (
                 <div
                   key={weekIndex}
-                  className="flex min-w-3.5 flex-1 flex-col gap-1 sm:min-w-4"
+                  className="flex w-3.5 shrink-0 flex-col gap-1"
                 >
                   {week.map((day, dayIndex) =>
                     day ? (
@@ -440,14 +493,14 @@ function GitHubCommitsGraph({ username }: { username: string }) {
                         }}
                         type="button"
                         tabIndex={selectedDay?.date === day.date ? 0 : -1}
-                        onMouseEnter={() => setHoveredDay(day)}
-                        onMouseLeave={() => setHoveredDay(null)}
-                        onFocus={() => setSelectedDay(day)}
-                        onClick={() => setSelectedDay(day)}
+                        onMouseEnter={() => setHoveredDate(day.date)}
+                        onMouseLeave={() => setHoveredDate(null)}
+                        onFocus={() => setSelectedDate(day.date)}
+                        onClick={() => setSelectedDate(day.date)}
                         onKeyDown={(event) => handleGraphKey(event, day)}
                         aria-label={`${day.count} contributions on ${day.date}`}
                         title={`${day.count} contributions on ${day.date}`}
-                        className={`aspect-square w-full cursor-pointer rounded-sm transition-colors hover:ring-1 hover:ring-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-300 ${levelColors[day.level] ?? levelColors[0]}`}
+                        className={`aspect-square w-full cursor-pointer rounded-[4px] hover:ring-1 hover:ring-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-300 ${levelColors[day.level] ?? levelColors[0]} ${selectedDay?.date === day.date ? "ring-1 ring-white/80" : ""}`}
                       />
                     ) : (
                       <span
@@ -461,7 +514,7 @@ function GitHubCommitsGraph({ username }: { username: string }) {
               ))}
             </div>
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-xs leading-relaxed text-neutral-400 sm:text-sm">
             <span>
               Hover or tap a day to view activity. Scroll on smaller screens.
             </span>
@@ -483,7 +536,7 @@ function GitHubCommitsGraph({ username }: { username: string }) {
         </>
       )}
 
-      <div className="mt-6 border-t border-[#30302d] pt-5 sm:max-w-none">
+      <div className="mt-6 border-t border-white/10 pt-5 sm:max-w-none">
         <div className="w-full sm:max-w-60">
           <ActionLink href={`https://github.com/${username}`}>
             View GitHub profile
@@ -544,159 +597,197 @@ export default function RandomStuffPage() {
         );
 
   return (
-    <div className="min-h-screen bg-[#10100f] text-zinc-200 antialiased selection:bg-[#e9b978] selection:text-[#17130d]">
-      {/* Same gradient, content width and typography as the homepage. */}
-      <div className="bg-linear-to-b from-green-900 to-[#10100f]">
-        <header className="mx-auto grid w-full max-w-[1160px] min-w-0 items-center gap-8 px-4 py-10 sm:gap-10 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-12 lg:px-10 lg:py-20">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 text-sm font-medium text-zinc-300">
-              <span
-                aria-hidden="true"
-                className="size-2 shrink-0 rounded-full bg-emerald-400"
-              />
-              Off-the-clock &amp; logs
-            </div>
-            <h1 className="header-font mt-4 text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-[1.06] tracking-[-0.05em] text-zinc-50 [overflow-wrap:anywhere]">
-              Random Stuff..
-            </h1>
-            <p className="mt-6 max-w-[72ch] text-[15px] leading-[1.75] text-zinc-300 sm:text-base">
-              A corner of the internet for things outside my resume — daily
-              commit streaks, where to ping me on Discord, and a running log of
-              every anime, series, and movie I have watched.
+    <div className="relative isolate min-h-screen min-w-0 bg-black text-neutral-100 antialiased scheme-dark selection:bg-stone-100 selection:text-neutral-900">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 bg-black bg-[url('/background.png')] bg-cover bg-center bg-no-repeat after:absolute after:inset-0 after:bg-black/25"
+      />
+      <header className="mx-auto grid w-full max-w-6xl min-w-0 items-center gap-7 px-3 pb-5 pt-10 sm:gap-10 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-10 lg:px-8 lg:pt-20 xl:px-12">
+        <div className="min-w-0 text-center lg:text-left">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-neutral-300">
+            <span
+              aria-hidden="true"
+              className="size-2 shrink-0 rounded-full bg-emerald-400"
+            />
+            Off-the-clock &amp; logs
+          </div>
+          <h1 className="header-font mt-4 text-[clamp(2.5rem,7vw,5rem)] font-semibold leading-none tracking-tighter text-[#ff9100] [overflow-wrap:anywhere]">
+            Random Stuff<span className="text-neutral-400">.</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-[64ch] text-base leading-relaxed text-neutral-300 sm:text-lg lg:mx-0">
+            A corner of the internet for things outside my resume — daily commit
+            streaks, where to ping me on Discord, and a running log of every
+            anime, series, and movie I have watched.
+          </p>
+        </div>
+
+        <aside
+          aria-label="Discord"
+          className={`${surface} mx-auto w-full max-w-lg p-5 sm:p-6 lg:max-w-none`}
+        >
+          <p className="text-sm font-medium text-neutral-400">Discord</p>
+          <div className="mt-3 flex min-w-0 items-center gap-2">
+            <Hash
+              aria-hidden="true"
+              className="size-5 shrink-0 text-orange-300"
+              strokeWidth={2.3}
+            />
+            <h2 className="min-w-0 text-xl font-semibold leading-snug tracking-tight text-neutral-100 [overflow-wrap:anywhere]">
+              {RANDOM_CONFIG.discord.displayTag}
+            </h2>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-neutral-300 [overflow-wrap:anywhere]">
+            ID:{" "}
+            <span className="select-all font-medium text-neutral-200">
+              {RANDOM_CONFIG.discord.username}
+            </span>
+          </p>
+          <div className="mt-5 grid min-w-0 grid-cols-1 gap-2.5 min-[380px]:grid-cols-2">
+            <button
+              type="button"
+              onClick={handleCopyDiscord}
+              className={`${buttonBase} ${lightButton} w-full cursor-pointer`}
+            >
+              {copyStatus === "copied" ? (
+                <Check aria-hidden="true" className="size-5 shrink-0" />
+              ) : (
+                <Copy aria-hidden="true" className="size-5 shrink-0" />
+              )}
+              {copyStatus === "copied" ? "Copied!" : "Copy ID"}
+            </button>
+            <ActionLink href={RANDOM_CONFIG.discord.inviteOrProfileUrl}>
+              Discord
+            </ActionLink>
+          </div>
+          <p role="status" className="sr-only">
+            {copyStatus === "copied" ? "Discord ID copied." : ""}
+          </p>
+          {copyStatus === "failed" && (
+            <p
+              role="status"
+              className="mt-3 text-sm leading-relaxed text-neutral-300"
+            >
+              Copy unavailable. Select the ID above to copy it manually.
             </p>
+          )}
+        </aside>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl min-w-0 px-3 pb-10 pt-10 sm:px-6 sm:pt-14 lg:px-8 xl:px-12">
+        <div className="space-y-14 sm:space-y-20 lg:space-y-24">
+          <div className="grid min-w-0 items-stretch gap-8 lg:grid-cols-2 lg:gap-5">
+            <section
+              aria-labelledby="articles-heading"
+              className="flex min-w-0 flex-col"
+            >
+              <SectionHeading
+                title="Blogs & Articles I Follow"
+                id="articles-heading"
+                icon={BookOpen}
+                eyebrow="Favourite reads"
+                paired
+              />
+              <div
+                className={`${surface} flex flex-1 flex-col p-4 sm:p-6 lg:p-7`}
+              >
+                <div className="flex items-center gap-2.5 border-b border-white/10 pb-4 text-sm font-medium text-neutral-400">
+                  <BookOpen
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-orange-300"
+                  />
+                  Favourite reads
+                </div>
+                <div className="mt-5 divide-y divide-white/10">
+                  <ResourceRow
+                    title="WhatsApp (Beta Version) Blogs for Android"
+                    href="https://wabetainfo.com/"
+                  />
+                  <ResourceRow
+                    title="Amazon Web Services Documentation & Blogs"
+                    href="https://aws.amazon.com/blogs/"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section
+              aria-labelledby="spotify-heading"
+              className="flex min-w-0 flex-col"
+            >
+              <SectionHeading
+                title="Spotify Playlist"
+                id="spotify-heading"
+                icon={Music2}
+                eyebrow="On repeat"
+                paired
+              />
+              <div
+                className={`${surface} flex flex-1 flex-col p-4 sm:p-6 lg:p-7`}
+              >
+                <div className="flex items-center gap-2.5 border-b border-white/10 pb-4 text-sm font-medium text-neutral-400">
+                  <Music2
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-orange-300"
+                  />
+                  Public playlist
+                </div>
+                <div className="mt-5">
+                  <ResourceRow
+                    title="Doodle dev"
+                    description="A playlist I put together with songs I can listen to on repeat without getting bored, whether I’m relaxing or working in VS Code."
+                    href="https://open.spotify.com/playlist/09MVJaYJ7dRtdabwvPQSVs?si=9b4ab54c8b2d49fa&pt=58ee1a6ad8ddb9a8bddf60e5ce72dc9f"
+                    action="Open Spotify"
+                  />
+                </div>
+              </div>
+            </section>
           </div>
 
-          <aside
-            aria-label="Discord"
-            className="w-full min-w-0 rounded-2xl border border-[#30302d] bg-[#181816] p-5 sm:max-w-md sm:p-6 lg:max-w-none"
-          >
-            <p className="text-sm font-medium text-zinc-400">Discord</p>
-            <div className="mt-3 flex min-w-0 items-center gap-2">
-              <Hash
-                aria-hidden="true"
-                className="size-5 shrink-0 text-[#e9b978]"
-                strokeWidth={2.3}
-              />
-              <h2 className="min-w-0 text-xl font-semibold leading-snug tracking-tight text-zinc-100 [overflow-wrap:anywhere]">
-                {RANDOM_CONFIG.discord.displayTag}
-              </h2>
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-300 [overflow-wrap:anywhere]">
-              ID:{" "}
-              <span className="select-all font-medium text-zinc-200">
-                {RANDOM_CONFIG.discord.username}
-              </span>
-            </p>
-            <div className="mt-5 grid min-w-0 grid-cols-1 gap-2.5 min-[380px]:grid-cols-2">
-              <button
-                type="button"
-                onClick={handleCopyDiscord}
-                className="inline-flex min-h-12 w-full min-w-0 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#e9b978] px-4 py-2 text-center text-sm font-bold leading-snug text-[#17130d] transition-colors hover:bg-[#f5cc96] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
-              >
-                {copyStatus === "copied" ? (
-                  <Check aria-hidden="true" className="size-5 shrink-0" />
-                ) : (
-                  <Copy aria-hidden="true" className="size-5 shrink-0" />
-                )}
-                {copyStatus === "copied" ? "Copied!" : "Copy ID"}
-              </button>
-              <ActionLink href={RANDOM_CONFIG.discord.inviteOrProfileUrl}>
-                Discord
-              </ActionLink>
-            </div>
-            <p role="status" className="sr-only">
-              {copyStatus === "copied" ? "Discord ID copied." : ""}
-            </p>
-            {copyStatus === "failed" && (
-              <p
-                role="status"
-                className="mt-3 text-sm leading-relaxed text-zinc-300"
-              >
-                Copy unavailable. Select the ID above to copy it manually.
-              </p>
-            )}
-          </aside>
-        </header>
-      </div>
-
-      <main className="mx-auto w-full max-w-[1160px] min-w-0 px-4 pb-10 pt-12 sm:px-8 sm:pt-16 lg:px-10">
-        <div className="space-y-16 sm:space-y-24">
-          <section aria-labelledby="articles-heading" className="min-w-0">
-            <SectionHeading
-              title="Blogs & Articles I Follow"
-              id="articles-heading"
-            />
-            <div className="flex items-center gap-2.5 border-b border-[#30302d] pb-4 text-sm font-medium text-zinc-400">
-              <BookOpen
-                aria-hidden="true"
-                className="size-5 shrink-0 text-[#e9b978]"
-              />
-              Favourite reads
-            </div>
-            <div className="mt-5 divide-y divide-[#30302d]">
-              <ResourceRow
-                title="WhatsApp (Beta Version) Blogs for Android"
-                href="https://wabetainfo.com/"
-              />
-              <ResourceRow
-                title="Amazon Web Services Documentation & Blogs"
-                href="https://aws.amazon.com/blogs/"
-              />
-            </div>
-          </section>
-
-          <section aria-labelledby="spotify-heading" className="min-w-0">
-            <SectionHeading title="Spotify Playlist" id="spotify-heading" />
-            <div className="flex items-center gap-2.5 border-b border-[#30302d] pb-4 text-sm font-medium text-zinc-400">
-              <Music2
-                aria-hidden="true"
-                className="size-5 shrink-0 text-[#e9b978]"
-              />
-              Public playlist
-            </div>
-            <div className="mt-5">
-              <ResourceRow
-                title="Doodle dev"
-                description="A playlist I put together with songs I can listen to on repeat without getting bored, whether I’m relaxing or working in VS Code."
-                href="https://open.spotify.com/playlist/09MVJaYJ7dRtdabwvPQSVs?si=9b4ab54c8b2d49fa&pt=58ee1a6ad8ddb9a8bddf60e5ce72dc9f"
-                action="Open Spotify"
-              />
-            </div>
-          </section>
-
           <section aria-labelledby="github-heading" className="min-w-0">
-            <SectionHeading title="GitHub Activity" id="github-heading" />
+            <SectionHeading
+              title="GitHub Activity"
+              id="github-heading"
+              icon={GitCommit}
+              eyebrow="Development log"
+            />
             <GitHubCommitsGraph username={RANDOM_CONFIG.githubUsername} />
           </section>
 
           <section aria-labelledby="watchlist-heading" className="min-w-0">
-            <SectionHeading title="Watchlist Archive" id="watchlist-heading" />
-            <div className="grid min-w-0 items-stretch gap-6 md:grid-cols-2 lg:gap-10">
+            <SectionHeading
+              title="Watchlist Archive"
+              id="watchlist-heading"
+              icon={Film}
+              eyebrow="Off the clock"
+            />
+            <div
+              className={`${surface} grid min-w-0 items-stretch gap-5 p-4 sm:p-6 md:grid-cols-2 lg:gap-7 lg:p-8`}
+            >
               <div className="flex min-w-0 flex-col">
-                <div className="flex items-center gap-2.5 text-sm font-medium text-zinc-400">
+                <div className="flex items-center gap-2.5 text-sm font-medium text-neutral-400">
                   <Film
                     aria-hidden="true"
-                    className="size-5 shrink-0 text-[#e9b978]"
+                    className="size-5 shrink-0 text-orange-300"
                   />
                   Anime, movies &amp; series
                 </div>
-                <h3 className="mt-3 header-font  text-2xl font-semibold leading-snug tracking-tight text-zinc-100">
+                <h3 className="mt-3 header-font text-2xl font-semibold leading-snug tracking-tight text-neutral-100">
                   My Recommendations to Watch
                 </h3>
-                <p className="mt-3   max-w-[72ch] text-[15px] leading-[1.75] text-zinc-300 sm:text-base">
+                <p className="mt-3 max-w-[72ch] text-[15px] leading-[1.75] text-neutral-300 sm:text-base">
                   A curated collection of movies and shows that I believe
                   everyone should watch at least once.
                 </p>
-                <dl className="my-6 grid grid-cols-3 gap-2 border-y border-[#30302d] py-5 text-center sm:gap-4">
+                <dl className="my-6 grid grid-cols-3 gap-2 border-y border-white/10 py-5 text-center sm:gap-4">
                   {(["Anime", "Series", "Movie"] as const).map((category) => (
                     <div
                       key={category}
                       className="flex min-w-0 flex-col-reverse gap-1"
                     >
-                      <dt className="text-sm text-zinc-400">
+                      <dt className="text-sm text-neutral-400">
                         {category === "Movie" ? "Movies" : category}
                       </dt>
-                      <dd className="text-2xl font-semibold tabular-nums text-zinc-100 sm:text-3xl">
+                      <dd className="text-2xl font-semibold tabular-nums text-neutral-100 sm:text-3xl">
                         {counts[category]}
                       </dd>
                     </div>
@@ -707,7 +798,7 @@ export default function RandomStuffPage() {
                   aria-expanded={watchMenuOpen}
                   aria-controls={watchlistId}
                   onClick={() => setWatchMenuOpen((previous) => !previous)}
-                  className="mt-auto inline-flex min-h-12 w-full min-w-0 cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[#e9b978] px-4 py-3 text-left text-sm font-bold leading-snug text-[#17130d] transition-colors hover:bg-[#f5cc96] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 sm:px-5"
+                  className={`${buttonBase} ${lightButton} mt-auto w-full cursor-pointer`}
                 >
                   <span>
                     {watchMenuOpen ? "Hide watchlist" : "View watchlist"} (
@@ -725,7 +816,7 @@ export default function RandomStuffPage() {
               </div>
 
               {/* Keep the original banner; text has a dark backing for readability. */}
-              <div className="relative isolate flex min-h-64 min-w-0 flex-col justify-end overflow-hidden rounded-3xl border border-[#30302d] bg-[#20201e] sm:min-h-72">
+              <div className="relative isolate flex min-h-64 min-w-0 flex-col justify-end overflow-hidden rounded-[24px] border border-white/10 bg-neutral-900 shadow-[0_8px_24px_rgba(0,0,0,0.5)] sm:min-h-72 sm:rounded-[32px]">
                 {bannerOk ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -739,10 +830,10 @@ export default function RandomStuffPage() {
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 -z-10 grid place-items-center bg-[#181816]"
+                    className="absolute inset-0 -z-10 grid place-items-center bg-neutral-900"
                   >
                     <Film
-                      className="size-16 text-zinc-600"
+                      className="size-16 text-neutral-600"
                       strokeWidth={1.25}
                     />
                   </div>
@@ -751,14 +842,14 @@ export default function RandomStuffPage() {
                   aria-hidden="true"
                   className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/60 to-black/10"
                 />
-                <div className="bg-black/60 p-5 sm:p-6">
-                  <p className="text-sm font-medium text-zinc-200">
+                <div className="bg-black/65 p-5 backdrop-blur-md sm:p-6">
+                  <p className="text-sm font-medium text-neutral-200">
                     {RANDOM_CONFIG.watchBanner.subtitle}
                   </p>
-                  <h3 className="header-font mt-2 text-2xl font-semibold leading-tight tracking-tight text-zinc-50 sm:text-3xl">
+                  <h3 className="header-font mt-2 text-2xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-3xl">
                     {counts.All} titles logged
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-200">
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-200">
                     {counts.Anime} anime · {counts.Series} series ·{" "}
                     {counts.Movie} movies
                   </p>
@@ -769,7 +860,7 @@ export default function RandomStuffPage() {
             <div
               id={watchlistId}
               hidden={!watchMenuOpen}
-              className="mt-8 min-w-0 border-t border-[#30302d] pt-6 sm:mt-10 sm:pt-8"
+              className={`${surface} mt-4 p-4 sm:mt-6 sm:p-6 lg:p-8`}
             >
               <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div
@@ -783,7 +874,7 @@ export default function RandomStuffPage() {
                       type="button"
                       aria-pressed={selectedFilter === filter}
                       onClick={() => setSelectedFilter(filter)}
-                      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 ${selectedFilter === filter ? "bg-[#e9b978] text-[#17130d]" : "bg-[#242422] text-zinc-200 hover:bg-[#34332f]"}`}
+                      className={`${buttonBase} cursor-pointer ${selectedFilter === filter ? lightButton : darkButton}`}
                     >
                       {filter === "Movie" ? "Movies" : filter} ({counts[filter]}
                       )
@@ -792,23 +883,26 @@ export default function RandomStuffPage() {
                 </div>
                 <p
                   aria-live="polite"
-                  className="shrink-0 text-sm text-zinc-400"
+                  className="shrink-0 text-sm text-neutral-400"
                 >
                   Showing {filteredWatchlist.length} entries
                 </p>
               </div>
-              <ul className="mt-5 divide-y divide-[#30302d]">
+              <ul className="mt-5 grid min-w-0 gap-2 sm:grid-cols-2">
                 {filteredWatchlist.map((item, index) => (
                   <li
                     key={`${item.title}-${index}`}
-                    className="flex min-w-0 items-start gap-3 py-3 text-base leading-relaxed text-zinc-200"
+                    className="flex min-w-0 flex-wrap items-center gap-2.5 rounded-[20px] border border-white/10 bg-white/5 px-3 py-3 text-sm leading-relaxed text-neutral-100 shadow-[0_3px_10px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.06)] sm:px-4 sm:text-base"
                   >
                     <span
                       aria-hidden="true"
-                      className="mt-2.5 size-1.5 shrink-0 rounded-full bg-[#e9b978]"
+                      className="size-1.5 shrink-0 rounded-full bg-orange-300"
                     />
-                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       {item.title}
+                    </span>
+                    <span className="ml-auto shrink-0 rounded-full bg-black/30 px-2.5 py-1 text-xs font-medium text-neutral-300">
+                      {item.category}
                     </span>
                   </li>
                 ))}
@@ -817,7 +911,7 @@ export default function RandomStuffPage() {
           </section>
         </div>
 
-        <footer className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-[#30302d] pt-6 text-sm leading-relaxed text-zinc-400 sm:mt-24">
+        <footer className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-sm leading-relaxed text-neutral-400 sm:mt-24">
           <span>Kinshuk Jain © {new Date().getFullYear()}</span>
           <span>Hand-coded · No templates</span>
         </footer>

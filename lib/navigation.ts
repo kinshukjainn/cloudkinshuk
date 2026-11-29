@@ -6,7 +6,8 @@ export const navigation: NavSection[] = [
     title: "Blogs",
     items: [
       {
-        title: "MY internship at UPPTCL",
+        title:
+          "This internship gave me exposure to real electrical engineering",
         slug: "upptcl-exp",
       },
       {

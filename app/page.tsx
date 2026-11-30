@@ -103,8 +103,18 @@ const CONFIG = {
   },
   // Add a new object here for each job, internship or promotion.
   // Use a unique id. Set endDate to null for a current position.
-  // The timeline automatically sorts entries by start date (newest first).
+  // Use YYYY-MM for all dates. Current roles appear first, newest first.
+  // Optional details can be omitted until you have something to share.
   experience: [
+    // {
+    //   id: "thales-company",
+    //   role: "Client Service Engineer-I",
+    //   company: "Thales",
+    //   employmentType: "Full-time",
+    //   startDate: "2026-11",
+    //   endDate: null,
+    //   // Add description, highlights, skills and links when available.
+    // },
     {
       id: "upptcl-internship",
       role: "Electrical Engineering Intern",
@@ -131,7 +141,7 @@ const CONFIG = {
         { label: "Read internship experience", href: "/blogs/upptcl-exp" },
       ],
     },
-  ] as ExperienceEntry[],
+  ] satisfies ExperienceEntry[],
   social: [
     {
       platform: "Github",
@@ -1054,73 +1064,119 @@ const experienceDateFormatter = new Intl.DateTimeFormat("en-GB", {
 });
 
 function formatExperienceDate(value: string) {
-  // UTC keeps month labels consistent between server and browser.
   const date = new Date(`${value}-01T00:00:00Z`);
   return Number.isNaN(date.getTime())
     ? value
     : experienceDateFormatter.format(date);
 }
 
+// The same source of truth powers the hero and career timeline.
+function getExperienceEntries(): ExperienceEntry[] {
+  return [...CONFIG.experience].sort((a, b) => {
+    const currentFirst =
+      Number(b.endDate === null) - Number(a.endDate === null);
+    return currentFirst || b.startDate.localeCompare(a.startDate);
+  });
+}
+
 function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
   const current = entry.endDate === null;
   const titleId = useId();
+  const isInternship = entry.employmentType.toLowerCase() === "internship";
+  const status = current
+    ? "Current position"
+    : isInternship
+      ? "Completed internship"
+      : "Previous position";
+  const hasFullName =
+    entry.companyFullName &&
+    entry.companyFullName.trim().toLowerCase() !==
+      entry.company.trim().toLowerCase();
+  const links = (entry.links ?? []).filter(
+    (link) => link.label.trim() && link.href.trim() && link.href !== "#",
+  );
+
   return (
-    <li className="group relative min-w-0 pb-5 pl-4 last:pb-0 sm:pl-7">
+    <li className="group relative min-w-0 pb-5 pl-5 last:pb-0 sm:pb-6 sm:pl-8">
       <span
         aria-hidden="true"
         className="absolute bottom-0 left-0 top-8 w-px bg-white/15 group-last:hidden"
       />
       <span
         aria-hidden="true"
-        className={`absolute -left-1.5 top-8 size-3 rounded-full ring-4 ring-neutral-900 ${current ? "bg-[#ff9100]" : "bg-neutral-500"}`}
+        className={`absolute -left-1.5 top-8 size-3 rounded-full ring-4 ring-neutral-900 ${
+          current ? "bg-emerald-400" : "bg-neutral-500"
+        }`}
       />
+
       <article
+        id={`experience-${entry.id}`}
         aria-labelledby={titleId}
-        className={`${CARD_SURFACE} scroll-mt-28 p-4 sm:p-6 lg:p-8`}
+        className={`${CARD_SURFACE} scroll-mt-28 p-4 sm:p-6 lg:p-8 ${
+          current ? "ring-1 ring-emerald-400/25" : ""
+        }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <span className="rounded-full bg-orange-400/15 px-3 py-1.5 text-xs font-semibold text-orange-200 shadow-[inset_0_1px_2px_rgba(255,255,255,0.12),0_2px_8px_rgba(0,0,0,0.3)]">
-            {entry.employmentType}
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-green-200">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+          <span
+            className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
+              current
+                ? "bg-emerald-400/10 text-emerald-200"
+                : "bg-white/5 text-neutral-300"
+            }`}
+          >
             {current ? (
               <span
                 aria-hidden="true"
-                className="size-2 rounded-full bg-green-300"
-              />
+                className="relative flex size-2 shrink-0"
+              >
+                <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-60 motion-safe:animate-ping" />
+                <span className="relative size-2 rounded-full bg-emerald-400" />
+              </span>
             ) : (
-              <CheckCircle2 aria-hidden="true" className="size-4" />
+              <CheckCircle2 aria-hidden="true" className="size-3.5 shrink-0" />
             )}
-            {current
-              ? "Current role"
-              : entry.employmentType.toLowerCase() === "internship"
-                ? "Completed internship"
-                : "Previous role"}
+            {status}
+          </span>
+          <span className="max-w-full rounded-full bg-white/5 px-3 py-1.5 text-xs font-medium text-neutral-200 [overflow-wrap:anywhere]">
+            {entry.employmentType}
           </span>
         </div>
-        <h3
-          id={titleId}
-          className="mt-4 text-xl font-semibold leading-snug tracking-tight text-stone-50 [overflow-wrap:anywhere] sm:text-2xl"
-        >
-          {entry.role}
-        </h3>
-        <p className="mt-1 text-base font-medium text-neutral-200 [overflow-wrap:anywhere]">
-          {entry.company}
-        </p>
-        {entry.companyFullName && (
-          <p className="mt-1 text-sm leading-relaxed text-neutral-300 [overflow-wrap:anywhere]">
-            {entry.companyFullName}
-          </p>
-        )}
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-neutral-300">
+
+        <div className="mt-5 flex min-w-0 items-start gap-3 sm:gap-4">
+          <span className={`${ACCENT_ICON} size-11 sm:size-14`}>
+            <BriefcaseBusiness
+              aria-hidden="true"
+              className="size-5 sm:size-6"
+              strokeWidth={1.8}
+            />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3
+              id={titleId}
+              className="text-xl font-semibold leading-snug tracking-tight text-stone-50 [overflow-wrap:anywhere] sm:text-2xl lg:text-3xl"
+            >
+              {entry.role}
+            </h3>
+            <p className="mt-1.5 text-base font-medium text-orange-200 [overflow-wrap:anywhere] sm:text-lg">
+              {entry.company}
+            </p>
+            {hasFullName && (
+              <p className="mt-1 text-sm leading-relaxed text-neutral-300 [overflow-wrap:anywhere]">
+                {entry.companyFullName}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-4 flex min-w-0 flex-col gap-2 text-sm text-neutral-300 sm:flex-row sm:flex-wrap sm:gap-x-5">
           <span className="inline-flex flex-wrap items-center gap-1.5">
             <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
             <time dateTime={entry.startDate}>
               {formatExperienceDate(entry.startDate)}
             </time>
-            <span aria-hidden="true">–</span>
+            <span>–</span>
             {entry.endDate === null ? (
-              "Present"
+              <span className="font-medium text-emerald-200">Present</span>
             ) : (
               <time dateTime={entry.endDate}>
                 {formatExperienceDate(entry.endDate)}
@@ -1128,12 +1184,15 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
             )}
           </span>
           {entry.location && (
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex min-w-0 items-center gap-1.5">
               <MapPin aria-hidden="true" className="size-4 shrink-0" />
-              {entry.location}
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {entry.location}
+              </span>
             </span>
           )}
         </div>
+
         {entry.description && (
           <p className="mt-5 text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
             {entry.description}
@@ -1144,7 +1203,7 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
             <h4 className="mt-5 text-sm font-semibold text-neutral-100">
               {entry.highlightsTitle ?? "Key responsibilities & contributions"}
             </h4>
-            <ul className="mt-2.5 list-disc space-y-2 pl-5 marker:text-neutral-300 text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
+            <ul className="mt-2.5 list-disc space-y-2 pl-5 text-base leading-loose text-neutral-300 marker:text-neutral-400 [overflow-wrap:anywhere]">
               {entry.highlights.map((highlight, index) => (
                 <li key={index}>{highlight}</li>
               ))}
@@ -1156,9 +1215,9 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
             <Tags items={entry.skills} logos={false} />
           </div>
         )}
-        {!!entry.links?.length && (
+        {links.length > 0 && (
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-            {entry.links.map((link, index) => (
+            {links.map((link, index) => (
               <ActionButton
                 key={`${link.href}-${index}`}
                 href={link.href}
@@ -1177,10 +1236,9 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
 }
 
 function Experience() {
-  const entries = [...CONFIG.experience].sort((a, b) =>
-    b.startDate.localeCompare(a.startDate),
-  );
+  const entries = getExperienceEntries();
   if (!entries.length) return null;
+
   return (
     <section aria-labelledby="experience-heading" className="min-w-0">
       <SectionHeading
@@ -1188,6 +1246,7 @@ function Experience() {
         id="experience-heading"
         icon={BriefcaseBusiness}
         eyebrow="Career journey"
+        description="Professional experience, internships and career milestones."
       />
       <ol className="ml-2 min-w-0">
         {entries.map((entry) => (
@@ -1312,6 +1371,9 @@ function Certifications() {
 function Hero() {
   const [profileOk, setProfileOk] = useState(true);
   const [tagline, summary, ...bio] = CONFIG.personal.bio;
+  const currentRole = getExperienceEntries().find(
+    (entry) => entry.endDate === null,
+  );
   const stats = [
     {
       value: CONFIG.projects.length,
@@ -1346,6 +1408,35 @@ function Hero() {
           <p className="mt-4 max-w-2xl text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
             {summary}
           </p>
+          {currentRole && (
+            <a
+              href={`#experience-${currentRole.id}`}
+              className="mt-5 inline-flex w-fit min-w-0 max-w-full items-center gap-3 rounded-3xl border border-white/10 bg-white/5 px-4 py-3 text-left transition-colors hover:bg-white/10 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-100 sm:rounded-full"
+            >
+              <span
+                aria-hidden="true"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-400/10 text-emerald-300"
+              >
+                <BriefcaseBusiness className="size-4" strokeWidth={1.8} />
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-200">
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 shrink-0 rounded-full bg-emerald-400"
+                  />
+                  Currently working at {currentRole.company}
+                </span>
+                <span className="mt-0.5 block text-sm font-semibold text-stone-100 [overflow-wrap:anywhere]">
+                  {currentRole.role}
+                </span>
+              </span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="ml-1 size-4 shrink-0 text-neutral-400"
+              />
+            </a>
+          )}
           <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm text-neutral-300 lg:justify-start">
             <MapPin aria-hidden="true" className="size-4 shrink-0" />
             {CONFIG.personal.location}

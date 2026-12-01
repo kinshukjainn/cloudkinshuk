@@ -38,7 +38,7 @@ const RANDOM_CONFIG = {
   },
   watchBanner: {
     image: "/randomprofile.png",
-    subtitle: "Personal Watchlist & Archive",
+    subtitle: "Personal Watchlist Recomendations",
   },
   watchlist: [
     // Anime
@@ -267,11 +267,11 @@ function ResourceRow({
 /* ── GITHUB ACTIVITY ────────────────────────────────────── */
 
 const levelColors: Record<ContributionDay["level"], string> = {
-  0: "bg-neutral-800",
-  1: "bg-green-900",
-  2: "bg-green-700",
-  3: "bg-green-500",
-  4: "bg-emerald-300",
+  0: "bg-green-800",
+  1: "bg-blue-900",
+  2: "bg-[#ff9100]",
+  3: "bg-white",
+  4: "bg-gray-500",
 };
 
 type ContributionWeek = (ContributionDay | null)[];
@@ -500,7 +500,7 @@ function GitHubCommitsGraph({ username }: { username: string }) {
                         onKeyDown={(event) => handleGraphKey(event, day)}
                         aria-label={`${day.count} contributions on ${day.date}`}
                         title={`${day.count} contributions on ${day.date}`}
-                        className={`aspect-square w-full cursor-pointer rounded-[4px] hover:ring-1 hover:ring-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-300 ${levelColors[day.level] ?? levelColors[0]} ${selectedDay?.date === day.date ? "ring-1 ring-white/80" : ""}`}
+                        className={`aspect-square w-full cursor-pointer rounded-[6px] hover:ring-1 hover:ring-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-300 ${levelColors[day.level] ?? levelColors[0]} ${selectedDay?.date === day.date ? "ring-1 ring-white/80" : ""}`}
                       />
                     ) : (
                       <span
@@ -527,7 +527,7 @@ function GitHubCommitsGraph({ username }: { username: string }) {
                 <span
                   key={level}
                   aria-hidden="true"
-                  className={`size-3.5 rounded-sm ${levelColors[level]}`}
+                  className={`size-3.5 rounded-md ${levelColors[level]}`}
                 />
               ))}
               <span>More</span>
@@ -825,7 +825,7 @@ export default function RandomStuffPage() {
                     loading="lazy"
                     decoding="async"
                     onError={() => setBannerOk(false)}
-                    className="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+                    className="absolute inset-0 -z-10 h-max w-full object-cover object-center"
                   />
                 ) : (
                   <div
@@ -842,15 +842,15 @@ export default function RandomStuffPage() {
                   aria-hidden="true"
                   className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/60 to-black/10"
                 />
-                <div className="bg-black/65 p-5 backdrop-blur-md sm:p-6">
+                <div className="bg-black/25 p-5 backdrop-blur-xs border border-gray-400/10 rounded-3xl shadow-md shadow-white/20  mr-2 ml-2 mb-2  sm:p-6">
                   <p className="text-sm font-medium text-neutral-200">
                     {RANDOM_CONFIG.watchBanner.subtitle}
                   </p>
-                  <h3 className="header-font mt-2 text-2xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-3xl">
+                  <h3 className=" mt-2 text-2xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-2xl">
                     {counts.All} titles logged
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-neutral-200">
-                    {counts.Anime} anime · {counts.Series} series ·{" "}
+                    {counts.Anime} anime | {counts.Series} series |{" "}
                     {counts.Movie} movies
                   </p>
                 </div>
@@ -892,16 +892,16 @@ export default function RandomStuffPage() {
                 {filteredWatchlist.map((item, index) => (
                   <li
                     key={`${item.title}-${index}`}
-                    className="flex min-w-0 flex-wrap items-center gap-2.5 rounded-[20px] border border-white/10 bg-white/5 px-3 py-3 text-sm leading-relaxed text-neutral-100 shadow-[0_3px_10px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.06)] sm:px-4 sm:text-base"
+                    className="flex min-w-0 flex-wrap items-center gap-2.5 rounded-[30px] border border-white/10 bg-white/5 px-3 py-3 text-sm leading-relaxed text-neutral-100 shadow-[0_3px_10px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.06)] sm:px-4 sm:text-base"
                   >
                     <span
                       aria-hidden="true"
-                      className="size-1.5 shrink-0 rounded-full bg-orange-300"
+                      className="size-2 shrink-0 rounded-full bg-orange-300"
                     />
                     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       {item.title}
                     </span>
-                    <span className="ml-auto shrink-0 rounded-full bg-black/30 px-2.5 py-1 text-xs font-medium text-neutral-300">
+                    <span className="ml-auto shrink-0 rounded-full bg-[#ff9100] px-2.5 py-1 text-xs font-semibold text-black">
                       {item.category}
                     </span>
                   </li>

@@ -2,6 +2,7 @@
 
 import React, { useId, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import {
   MapPin,
   Download,
@@ -477,26 +478,48 @@ function techVisual(name: string): TechVisual {
   if (key === "vscode") return visuals.vscode;
   if (key === "plotlyjs") return visuals.plotly;
   if (key.includes("cloud")) return { Icon: Cloud, color: "text-blue-300" };
-  return { Icon: Code2, color: "text-neutral-300" };
+  return { Icon: Code2, color: "text-neutral-200" };
 }
 
 /* ── SHARED COMPONENTS ─────────────────────────────────── */
 
 // Shared static Tailwind utilities (no custom CSS or CSS variables).
 const BUTTON_BASE =
-  "inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-center text-sm font-semibold leading-snug transition-[background-color,border-color,box-shadow,color] duration-200 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-100";
+  "group inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-center text-sm font-semibold leading-snug transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8ccff]";
 const BUTTON_DARK =
-  "border border-white/15 bg-white/5 text-neutral-100 shadow-[0_4px_16px_rgba(0,0,0,0.5),0_2px_4px_rgba(0,0,0,0.3),inset_0_1px_2px_rgba(255,255,255,0.12),inset_0_-3px_6px_rgba(0,0,0,0.35)] hover:border-white/30 hover:bg-white/10";
-const BUTTON_LIGHT =
-  "border border-white/30 bg-stone-100 text-neutral-900 shadow-[0_4px_16px_rgba(0,0,0,0.4),inset_0_2px_4px_rgba(255,255,255,0.8),inset_0_-3px_6px_rgba(0,0,0,0.12)] hover:bg-white";
-const CARD_SURFACE =
-  "min-w-0 rounded-[28px] border border-white/10 bg-neutral-900/40 backdrop-blur-xs shadow-[0_10px_40px_rgba(0,0,0,0.6),0_2px_8px_rgba(0,0,0,0.4),inset_0_1px_2px_rgba(255,255,255,0.08),inset_0_-4px_12px_rgba(0,0,0,0.3)] sm:rounded-[40px] lg:rounded-[64px]";
-const SMALL_SURFACE =
-  "min-w-0 rounded-3xl border border-white/10 bg-neutral-900/45 shadow-[0_4px_16px_rgba(0,0,0,0.4),inset_0_1px_2px_rgba(255,255,255,0.08),inset_0_-3px_8px_rgba(0,0,0,0.25)]";
+  "border border-white/10 bg-transparent text-neutral-100 hover:border-white/20 hover:bg-white/5 active:bg-white/10";
+const BUTTON_PRIMARY =
+  "border border-[#285c92] bg-[#164777] text-white hover:bg-[#205b96] active:bg-[#12385e]";
+// Backgrounds belong to reading surfaces, not the image galleries or outer sections.
+const CARD_SURFACE = "min-w-0 rounded-xl border border-white/10 bg-[#101010]";
+const SMALL_SURFACE = "min-w-0 rounded-xl";
 const ICON_BUTTON =
-  "grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-neutral-100 shadow-[0_4px_16px_rgba(0,0,0,0.5),inset_0_1px_2px_rgba(255,255,255,0.12),inset_0_-3px_6px_rgba(0,0,0,0.35)] transition-colors hover:border-white/30 hover:bg-white/10 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-100";
-const ACCENT_ICON =
-  "grid shrink-0 place-items-center rounded-full border border-orange-300/30 bg-orange-400/15 text-orange-300 shadow-[0_4px_16px_rgba(0,0,0,0.4),inset_0_1px_2px_rgba(255,255,255,0.12),inset_0_-3px_6px_rgba(0,0,0,0.25)]";
+  "grid size-11 shrink-0 place-items-center rounded-lg text-neutral-100 transition-colors hover:bg-white/10 active:bg-white/5 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8ccff]";
+const ACCENT_ICON = "grid shrink-0 place-items-center text-[#a8ccff]";
+const TEXT_LINK =
+  "group inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-md px-1 py-2 text-sm font-semibold leading-snug text-[#b1d5ff] transition-colors hover:text-white hover:underline underline-offset-4 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8ccff]";
+const LINK_ARROW =
+  "size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none";
+
+// Small, one-time transitions. No looping effects or scroll-linked movement.
+const revealVariants: Variants = {
+  hidden: { opacity: 0.96, y: 5 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.28, ease: "easeOut" },
+  },
+};
+
+function useReveal() {
+  const reducedMotion = useReducedMotion();
+  return {
+    variants: revealVariants,
+    initial: reducedMotion ? (false as const) : "hidden",
+    whileInView: "visible",
+    viewport: { once: true, amount: "some" as const },
+  };
+}
 
 function TechnologyIcon({ name }: { name: string }) {
   const [failed, setFailed] = useState(false);
@@ -504,7 +527,7 @@ function TechnologyIcon({ name }: { name: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`grid size-7 shrink-0 place-items-center rounded-full ${light && logo && !failed ? "bg-neutral-100" : "bg-transparent"}`}
+      className={`grid size-6 shrink-0 place-items-center rounded-md ${light && logo && !failed ? "bg-neutral-100" : "bg-transparent"}`}
     >
       {logo && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -515,7 +538,7 @@ function TechnologyIcon({ name }: { name: string }) {
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className={`size-5 object-contain ${mono ? "brightness-0 invert" : ""}`}
+          className={`size-4 object-contain ${mono ? "brightness-0 invert" : ""}`}
         />
       ) : (
         <Icon className={`size-4 ${color}`} strokeWidth={1.8} />
@@ -539,17 +562,29 @@ function ActionButton({
   external?: boolean;
   download?: boolean;
 }) {
-  const buttonClassName = `${BUTTON_BASE} ${primary ? BUTTON_LIGHT : BUTTON_DARK} w-full sm:w-auto`;
+  const buttonClassName = primary
+    ? `${BUTTON_BASE} ${BUTTON_PRIMARY} w-full sm:w-auto`
+    : `${TEXT_LINK} w-fit`;
+  const TrailingIcon = external
+    ? ArrowUpRight
+    : href.startsWith("#")
+      ? ArrowDown
+      : ArrowRight;
   const content = (
     <>
-      <Icon aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
-      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
-      {external && (
-        <ArrowUpRight
+      {Icon !== TrailingIcon && (
+        <Icon
           aria-hidden="true"
-          className="size-3.5 shrink-0 opacity-60"
+          className="size-4 shrink-0"
+          strokeWidth={1.8}
         />
       )}
+      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
+      <TrailingIcon
+        aria-hidden="true"
+        className={LINK_ARROW}
+        strokeWidth={1.8}
+      />
     </>
   );
   return external ||
@@ -586,19 +621,19 @@ function SectionHeading({
   description?: string;
 }) {
   return (
-    <div className="mx-auto mb-7 max-w-2xl text-center sm:mb-10">
-      <div className="mb-3 flex flex-wrap items-center  justify-center gap-2 text-xs font-semibold uppercase tracking-widest text-neutral-300">
+    <div className="mb-4 min-w-0 sm:mb-5">
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-medium text-[#b8c7e9]">
         <Icon aria-hidden="true" className="size-4" strokeWidth={1.8} />{" "}
         {eyebrow}
       </div>
       <h2
         id={id}
-        className="scroll-mt-28 text-4xl font-bold leading-tight tracking-tighter header-font text-stone-50 sm:text-5xl lg:text-6xl"
+        className="scroll-mt-28 text-2xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-3xl"
       >
         {title}
       </h2>
       {description && (
-        <p className="mx-auto mt-3 max-w-xl text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
+        <p className="mt-2 max-w-2xl text-sm leading-[1.7] text-neutral-200 [overflow-wrap:anywhere] sm:text-base">
           {description}
         </p>
       )}
@@ -612,7 +647,7 @@ function Tags({ items, logos = true }: { items: string[]; logos?: boolean }) {
       {items.map((item) => (
         <li
           key={item}
-          className={`inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-white/5 text-xs font-medium leading-relaxed text-neutral-200 shadow-[inset_0_1px_2px_rgba(255,255,255,0.08),0_2px_5px_rgba(0,0,0,0.25)] [overflow-wrap:anywhere] sm:text-sm ${logos ? "py-1 px-2.5" : "px-3 py-1.5"}`}
+          className={`inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-[#1c1c1c] text-xs font-medium leading-[1.7] text-neutral-200 [overflow-wrap:anywhere] ${logos ? "py-0.5 px-2" : "px-3 py-1"}`}
         >
           {logos && <TechnologyIcon name={item} />}
           <span className="min-w-0">{item}</span>
@@ -627,6 +662,7 @@ function ProjectBanner({ images, title }: { images: string[]; title: string }) {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState<string[]>([]);
   const galleryId = useId();
+  const reducedMotion = useReducedMotion();
   const total = images.length;
   if (!total) return null;
   const prev = () => setIndex((i) => (i - 1 + total) % total);
@@ -649,16 +685,18 @@ function ProjectBanner({ images, title }: { images: string[]; title: string }) {
     >
       <div
         id={galleryId}
-        className="aspect-video overflow-hidden bg-neutral-950"
+        className="aspect-video overflow-hidden rounded-xl bg-black/30"
       >
         {failed.includes(images[index]) ? (
-          <div className="grid h-full place-content-center justify-items-center gap-2 text-sm text-neutral-300">
-            <Code2 aria-hidden="true" className="size-7" />
+          <div className="grid h-full place-content-center justify-items-center gap-2 text-sm text-neutral-200">
+            <Code2 aria-hidden="true" className="size-5" />
             Preview unavailable
           </div>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <motion.img
+            initial={reducedMotion ? false : { opacity: 0.6 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: reducedMotion ? 0 : 0.18 }}
             key={images[index]}
             src={images[index]}
             alt={`${title} screenshot ${index + 1}`}
@@ -675,10 +713,10 @@ function ProjectBanner({ images, title }: { images: string[]; title: string }) {
           />
         )}
       </div>
-      <figcaption className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 px-3 py-2 sm:px-4">
+      <figcaption className="flex min-w-0 flex-wrap items-center justify-between gap-1 px-1 py-2">
         <span
           aria-live="polite"
-          className="text-xs font-medium tabular-nums text-neutral-300"
+          className="text-xs font-medium tabular-nums text-neutral-200"
         >
           Preview {index + 1} / {total}
         </span>
@@ -701,10 +739,10 @@ function ProjectBanner({ images, title }: { images: string[]; title: string }) {
                 aria-current={i === index ? "true" : undefined}
                 aria-controls={galleryId}
                 onClick={() => setIndex(i)}
-                className="grid size-11 place-items-center rounded-full hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-100"
+                className="grid size-11 place-items-center rounded-md hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#91c8ff]"
               >
                 <span
-                  className={`h-1.5 rounded-full transition-all motion-reduce:transition-none ${i === index ? "w-5 bg-stone-100" : "w-2 bg-neutral-500"}`}
+                  className={`h-1.5 rounded-full transition-all motion-reduce:transition-none ${i === index ? "w-4 bg-[#8dbdff]" : "w-2 bg-neutral-500"}`}
                 />
               </button>
             ))}
@@ -741,86 +779,82 @@ function ProjectEntry({ project, index }: { project: Project; index: number }) {
   const Icon = PROJECT_ICONS[index] ?? FolderOpen;
   const titleId = useId();
   const live = project.status === "Live";
+  const reveal = useReveal();
   return (
-    <article
+    <motion.article
+      {...reveal}
       id={projectId(project)}
       aria-labelledby={titleId}
-      className={`${CARD_SURFACE} scroll-mt-28 p-4 sm:p-6 lg:p-8`}
+      className={`grid min-w-0 scroll-mt-28 items-start gap-4 border-b border-white/10 pb-6 last:border-b-0 last:pb-0 sm:gap-5 ${project.images.length ? "lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]" : ""}`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <span className={`${ACCENT_ICON} size-12 sm:size-14`}>
-            <Icon
-              aria-hidden="true"
-              className="size-6 sm:size-7"
-              strokeWidth={2}
-            />
-          </span>
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-neutral-300">
-              {project.type}
-            </p>
-            <p className="mt-0.5 text-sm font-medium text-neutral-200">
-              {project.year}
-            </p>
+      <div className={`${CARD_SURFACE} p-4 sm:p-5 lg:p-6`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <span className={`${ACCENT_ICON} size-10 sm:size-11`}>
+              <Icon aria-hidden="true" className="size-5" strokeWidth={2} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-neutral-200">
+                {project.type}
+              </p>
+              <p className="mt-0.5 text-sm font-medium text-neutral-200">
+                {project.year}
+              </p>
+            </div>
           </div>
-        </div>
-        <span
-          className={`inline-flex max-w-full shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold shadow-[inset_0_1px_2px_rgba(255,255,255,0.12),0_2px_8px_rgba(0,0,0,0.3)] ${live ? "bg-emerald-400/15 text-emerald-200" : "bg-white/10 text-neutral-200"}`}
-        >
           <span
-            aria-hidden="true"
-            className={`size-2 rounded-full ${live ? "bg-green-300" : "bg-neutral-400"}`}
-          />
-          {project.status}
-        </span>
-      </div>
-      <div
-        className={`mt-5 grid min-w-0 items-start gap-6 ${project.images.length ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8" : ""}`}
-      >
-        <div className="min-w-0">
+            className={`inline-flex max-w-full shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${live ? "bg-emerald-400/15 text-emerald-200" : "bg-[#1c1c1c] text-neutral-200"}`}
+          >
+            <span
+              aria-hidden="true"
+              className={`size-2 rounded-full ${live ? "bg-green-300" : "bg-neutral-400"}`}
+            />
+            {project.status}
+          </span>
+        </div>
+        <div className="mt-4 min-w-0">
           <h3
             id={titleId}
-            className="text-2xl font-semibold leading-tight tracking-tight text-stone-50 [overflow-wrap:anywhere] sm:text-3xl"
+            className="text-xl font-semibold leading-tight tracking-tight text-neutral-50 [overflow-wrap:anywhere] sm:text-2xl"
           >
             {project.title}
           </h3>
           <div
-            className={`mt-3 space-y-3 text-base leading-loose text-neutral-300 [overflow-wrap:anywhere] ${project.images.length ? "" : "max-w-3xl"}`}
+            className={`mt-3 space-y-3 text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere] ${project.images.length ? "" : "max-w-3xl"}`}
           >
             {project.description.map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
             ))}
           </div>
         </div>
-        {project.images.length > 0 && (
-          <ProjectBanner images={project.images} title={project.title} />
-        )}
-      </div>
-      <div className="mt-6 border-t border-white/10 pt-5">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-neutral-300">
-          Built with
-        </p>
-        <Tags items={project.technologies} />
-        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-          {project.links.live && (
-            <ActionButton
-              href={project.links.live}
-              icon={ExternalLink}
-              primary
-              external
-            >
-              Open project
-            </ActionButton>
-          )}
-          {project.links.repo && (
-            <ActionButton href={project.links.repo} icon={Github} external>
-              Source code
-            </ActionButton>
-          )}
+        <div className="mt-5 border-t border-white/10 pt-4">
+          <p className="mb-2 text-xs font-semibold text-neutral-200">
+            Built with
+          </p>
+          <Tags items={project.technologies} />
+          <div className="mt-5 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            {project.links.live && (
+              <ActionButton
+                href={project.links.live}
+                icon={ExternalLink}
+                primary
+                external
+              >
+                Open project
+              </ActionButton>
+            )}
+            {project.links.repo && (
+              <ActionButton href={project.links.repo} icon={Github} external>
+                Source code
+              </ActionButton>
+            )}
+          </div>
         </div>
       </div>
-    </article>
+      {project.images.length > 0 && (
+        <ProjectBanner images={project.images} title={project.title} />
+      )}
+    </motion.article>
   );
 }
 
@@ -883,6 +917,7 @@ function SkillsExplorer() {
   const [selected, setSelected] = useState<SkillGroup | "all">("all");
   const [search, setSearch] = useState("");
   const searchId = useId();
+  const reveal = useReveal();
   const groups = GROUPS.map((group) => ({
     ...group,
     skills: CONFIG.skills[group.key],
@@ -901,17 +936,17 @@ function SkillsExplorer() {
   const count = results.reduce((sum, group) => sum + group.skills.length, 0);
   return (
     <div className="min-w-0">
-      <div className={`${CARD_SURFACE} p-4 sm:p-6 lg:p-8`}>
+      <div className={`${CARD_SURFACE} p-4 sm:p-5 lg:p-6`}>
         <label
           htmlFor={searchId}
           className="mb-2.5 block text-sm font-semibold text-neutral-100"
         >
           Find a technology
         </label>
-        <div className="flex min-w-0 items-center gap-2 rounded-full border border-white/15 bg-neutral-950/80 px-3 py-1 shadow-[0_4px_16px_rgba(0,0,0,0.4),inset_0_2px_8px_rgba(0,0,0,0.6)] focus-within:border-white/40 focus-within:ring-2 focus-within:ring-white/20 sm:gap-3 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 rounded-md border border-[#555555] bg-[#0a0a0a] px-3 focus-within:border-[#91c8ff] focus-within:ring-1 focus-within:ring-[#91c8ff]">
           <Search
             aria-hidden="true"
-            className="size-5 shrink-0 text-neutral-300"
+            className="size-5 shrink-0 text-neutral-200"
           />
           <input
             id={searchId}
@@ -919,7 +954,7 @@ function SkillsExplorer() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search by name or purpose…"
-            className="min-h-11 min-w-0 w-full flex-1 bg-transparent text-base text-neutral-100 outline-none placeholder:text-neutral-400 [&::-webkit-search-cancel-button]:hidden"
+            className="min-h-12 min-w-0 w-full flex-1 bg-transparent text-base text-neutral-100 outline-none placeholder:text-neutral-300 [&::-webkit-search-cancel-button]:hidden"
           />
           {search && (
             <button
@@ -935,13 +970,13 @@ function SkillsExplorer() {
         <div
           role="group"
           aria-label="Technology filters"
-          className="mt-4 grid min-w-0 grid-cols-1 gap-2 min-[380px]:grid-cols-2 sm:flex sm:flex-wrap"
+          className="mt-3 grid min-w-0 grid-cols-1 gap-2 min-[360px]:grid-cols-2 md:flex md:flex-wrap"
         >
           <button
             type="button"
             aria-pressed={selected === "all"}
             onClick={() => setSelected("all")}
-            className={`${BUTTON_BASE} ${selected === "all" ? BUTTON_LIGHT : BUTTON_DARK} w-full sm:w-auto`}
+            className={`${BUTTON_BASE} ${selected === "all" ? "border border-[#546e9c] bg-[#202d48] text-[#e0e5ff]" : BUTTON_DARK}`}
           >
             <Layers3
               aria-hidden="true"
@@ -956,7 +991,7 @@ function SkillsExplorer() {
               type="button"
               aria-pressed={selected === key}
               onClick={() => setSelected(key)}
-              className={`${BUTTON_BASE} ${selected === key ? BUTTON_LIGHT : BUTTON_DARK} w-full sm:w-auto`}
+              className={`${BUTTON_BASE} ${selected === key ? "border border-[#546e9c] bg-[#202d48] text-[#e0e5ff]" : BUTTON_DARK}`}
             >
               <Icon aria-hidden="true" className="size-4 shrink-0" />
               <span className="min-w-0 [overflow-wrap:anywhere]">
@@ -965,7 +1000,7 @@ function SkillsExplorer() {
             </button>
           ))}
         </div>
-        <div className="mt-5 flex flex-wrap justify-between gap-2 border-t border-white/10 pt-4 text-sm text-neutral-300">
+        <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-white/10 pt-3 text-xs text-neutral-200">
           <span>Technology index</span>
           <span role="status" className="tabular-nums">
             {count} of {total} technologies
@@ -977,7 +1012,7 @@ function SkillsExplorer() {
           <p className="text-lg font-medium text-neutral-100">
             No matching technologies.
           </p>
-          <p className="mt-2 text-sm text-neutral-300">
+          <p className="mt-2 text-sm text-neutral-200">
             Try another keyword or category.
           </p>
           <button
@@ -992,52 +1027,52 @@ function SkillsExplorer() {
           </button>
         </div>
       ) : (
-        <div className="mt-7 space-y-8">
+        <div className="mt-5 space-y-5">
           {results.map((group) => (
-            <section key={group.key} className="min-w-0">
+            <motion.section key={group.key} {...reveal} className="min-w-0">
               <h3 className="mb-3 flex min-w-0 items-center gap-2.5 text-base font-semibold text-neutral-100 sm:text-lg">
                 <group.Icon
                   aria-hidden="true"
-                  className="size-5 shrink-0 text-neutral-300"
+                  className="size-5 shrink-0 text-neutral-200"
                 />
                 <span className="min-w-0 [overflow-wrap:anywhere]">
                   {group.key}
                 </span>
-                <span className="ml-auto text-xs font-normal tabular-nums text-neutral-300">
+                <span className="ml-auto text-xs font-normal tabular-nums text-neutral-200">
                   {group.skills.length}
                 </span>
               </h3>
-              <dl className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <dl className="grid min-w-0 grid-cols-1 items-stretch gap-2.5 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
                 {group.skills.map((skill) => {
                   const references = projectReferences(skill);
                   return (
                     <div
                       key={skill}
-                      className={`${SMALL_SURFACE} flex h-full flex-col p-4 transition-colors hover:border-white/20 motion-reduce:transition-none sm:p-5`}
+                      className={`${CARD_SURFACE} flex flex-col p-4 transition-colors hover:border-white/20 motion-reduce:transition-none sm:p-5`}
                     >
-                      <dt className="flex min-w-0 items-center gap-2.5 text-sm font-semibold leading-relaxed text-neutral-100">
+                      <dt className="flex min-w-0 items-center gap-2.5 text-sm font-semibold leading-[1.7] text-neutral-100">
                         <TechnologyIcon name={skill} />
                         <span className="min-w-0 [overflow-wrap:anywhere]">
                           {skill}
                         </span>
                       </dt>
-                      <dd className="mt-2.5 flex flex-1 flex-col text-sm leading-relaxed text-neutral-300 [overflow-wrap:anywhere]">
+                      <dd className="mt-1.5 flex flex-1 flex-col text-sm leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
                         {SKILL_PURPOSE[skill] ?? ""}
                         {references.length > 0 && (
                           <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
-                            <span className="text-xs text-neutral-300">
+                            <span className="text-xs text-neutral-200">
                               Used in
                             </span>
                             {references.map((project) => (
                               <a
                                 key={project.id}
                                 href={`#${project.id}`}
-                                className={`${BUTTON_BASE} ${BUTTON_DARK}`}
+                                className={TEXT_LINK}
                               >
                                 {project.name}
                                 <ArrowUpRight
                                   aria-hidden="true"
-                                  className="size-3"
+                                  className={LINK_ARROW}
                                 />
                               </a>
                             ))}
@@ -1048,7 +1083,7 @@ function SkillsExplorer() {
                   );
                 })}
               </dl>
-            </section>
+            </motion.section>
           ))}
         </div>
       )}
@@ -1082,6 +1117,7 @@ function getExperienceEntries(): ExperienceEntry[] {
 function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
   const current = entry.endDate === null;
   const titleId = useId();
+  const reveal = useReveal();
   const isInternship = entry.employmentType.toLowerCase() === "internship";
   const status = current
     ? "Current position"
@@ -1104,15 +1140,16 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
       />
       <span
         aria-hidden="true"
-        className={`absolute -left-1.5 top-8 size-3 rounded-full ring-4 ring-neutral-900 ${
+        className={`absolute -left-1.5 top-8 size-3 rounded-full ring-4 ring-[#101010] ${
           current ? "bg-emerald-400" : "bg-neutral-500"
         }`}
       />
 
-      <article
+      <motion.article
+        {...reveal}
         id={`experience-${entry.id}`}
         aria-labelledby={titleId}
-        className={`${CARD_SURFACE} scroll-mt-28 p-4 sm:p-6 lg:p-8 ${
+        className={`${CARD_SURFACE} scroll-mt-28 p-4 sm:p-5 lg:p-6 ${
           current ? "ring-1 ring-emerald-400/25" : ""
         }`}
       >
@@ -1121,7 +1158,7 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
             className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
               current
                 ? "bg-emerald-400/10 text-emerald-200"
-                : "bg-white/5 text-neutral-300"
+                : "bg-white/5 text-neutral-200"
             }`}
           >
             {current ? (
@@ -1129,7 +1166,6 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
                 aria-hidden="true"
                 className="relative flex size-2 shrink-0"
               >
-                <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-60 motion-safe:animate-ping" />
                 <span className="relative size-2 rounded-full bg-emerald-400" />
               </span>
             ) : (
@@ -1143,32 +1179,32 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
         </div>
 
         <div className="mt-5 flex min-w-0 items-start gap-3 sm:gap-4">
-          <span className={`${ACCENT_ICON} size-11 sm:size-14`}>
+          <span className={`${ACCENT_ICON} size-10 sm:size-11`}>
             <BriefcaseBusiness
               aria-hidden="true"
-              className="size-5 sm:size-6"
+              className="size-5"
               strokeWidth={1.8}
             />
           </span>
           <div className="min-w-0 flex-1">
             <h3
               id={titleId}
-              className="text-xl font-semibold leading-snug tracking-tight text-stone-50 [overflow-wrap:anywhere] sm:text-2xl lg:text-3xl"
+              className="text-xl font-semibold leading-snug tracking-tight text-neutral-50 [overflow-wrap:anywhere] sm:text-2xl"
             >
               {entry.role}
             </h3>
-            <p className="mt-1.5 text-base font-medium text-orange-200 [overflow-wrap:anywhere] sm:text-lg">
+            <p className="mt-1.5 text-base font-medium text-[#a8ccff] [overflow-wrap:anywhere] sm:text-lg">
               {entry.company}
             </p>
             {hasFullName && (
-              <p className="mt-1 text-sm leading-relaxed text-neutral-300 [overflow-wrap:anywhere]">
+              <p className="mt-1 text-sm leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
                 {entry.companyFullName}
               </p>
             )}
           </div>
         </div>
 
-        <div className="mt-4 flex min-w-0 flex-col gap-2 text-sm text-neutral-300 sm:flex-row sm:flex-wrap sm:gap-x-5">
+        <div className="mt-4 flex min-w-0 flex-col gap-2 text-sm text-neutral-200 sm:flex-row sm:flex-wrap sm:gap-x-5">
           <span className="inline-flex flex-wrap items-center gap-1.5">
             <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
             <time dateTime={entry.startDate}>
@@ -1194,7 +1230,7 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
         </div>
 
         {entry.description && (
-          <p className="mt-5 text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
+          <p className="mt-5 text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
             {entry.description}
           </p>
         )}
@@ -1203,7 +1239,7 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
             <h4 className="mt-5 text-sm font-semibold text-neutral-100">
               {entry.highlightsTitle ?? "Key responsibilities & contributions"}
             </h4>
-            <ul className="mt-2.5 list-disc space-y-2 pl-5 text-base leading-loose text-neutral-300 marker:text-neutral-400 [overflow-wrap:anywhere]">
+            <ul className="mt-2.5 list-disc space-y-2 pl-5 text-base leading-[1.7] text-neutral-200 marker:text-neutral-300 [overflow-wrap:anywhere]">
               {entry.highlights.map((highlight, index) => (
                 <li key={index}>{highlight}</li>
               ))}
@@ -1230,7 +1266,7 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
             ))}
           </div>
         )}
-      </article>
+      </motion.article>
     </li>
   );
 }
@@ -1260,6 +1296,7 @@ function Experience() {
 /* ── EDUCATION & CERTIFICATIONS ────────────────────────── */
 function Education() {
   const edu = CONFIG.education;
+  const reveal = useReveal();
   return (
     <section
       aria-labelledby="education-heading"
@@ -1271,23 +1308,24 @@ function Education() {
         icon={GraduationCap}
         eyebrow="Academic background"
       />
-      <article
-        className={`${CARD_SURFACE} flex flex-1 flex-col p-4 sm:p-6 lg:p-8`}
+      <motion.article
+        {...reveal}
+        className={`${CARD_SURFACE} flex flex-1 flex-col p-4 sm:p-5 lg:p-6`}
       >
-        <span className={`${ACCENT_ICON} size-14`}>
+        <span className={`${ACCENT_ICON} size-11`}>
           <GraduationCap
             aria-hidden="true"
-            className="size-7"
+            className="size-5"
             strokeWidth={1.7}
           />
         </span>
-        <h3 className="mt-5 text-xl font-semibold leading-tight tracking-tight text-stone-50 [overflow-wrap:anywhere] sm:text-2xl">
+        <h3 className="mt-5 text-xl font-semibold leading-tight tracking-tight text-neutral-50 [overflow-wrap:anywhere] sm:text-2xl">
           {edu.institution}
         </h3>
         <p className="mt-2 text-base font-medium text-neutral-200">
           {edu.degree} in {edu.field}
         </p>
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-neutral-300">
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-neutral-200">
           <span className="inline-flex items-center gap-1.5">
             <MapPin aria-hidden="true" className="size-4 shrink-0" />
             {edu.location}
@@ -1297,7 +1335,7 @@ function Education() {
             {edu.period}
           </span>
         </div>
-        <p className="mt-4 text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
+        <p className="mt-4 text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
           {edu.description}
         </p>
         <div className="mt-auto flex flex-col gap-2.5 pt-6 sm:flex-row sm:flex-wrap">
@@ -1308,12 +1346,13 @@ function Education() {
             DigiLocker verified PDC
           </ActionButton>
         </div>
-      </article>
+      </motion.article>
     </section>
   );
 }
 
 function Certifications() {
+  const reveal = useReveal();
   return (
     <section
       aria-labelledby="certifications-heading"
@@ -1327,9 +1366,10 @@ function Certifications() {
       />
       <div className="flex flex-1 flex-col gap-4">
         {CERTIFICATIONS.map((cert) => (
-          <article
+          <motion.article
+            {...reveal}
             key={cert.verifyUrl}
-            className={`${CARD_SURFACE} flex flex-1 flex-col items-start gap-4 p-4 sm:p-6 lg:p-8`}
+            className="flex min-w-0 flex-1 flex-col items-start gap-3"
           >
             {cert.logo && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -1338,20 +1378,22 @@ function Certifications() {
                 alt={`${cert.issuer} certification badge`}
                 loading="lazy"
                 decoding="async"
-                className="size-20 shrink-0 rounded-2xl bg-neutral-100 object-contain p-1 sm:size-24"
+                className="size-20 shrink-0 rounded-lg object-contain sm:size-24"
               />
             )}
-            <div className="flex w-full min-w-0 flex-1 flex-col">
-              <h3 className="text-xl font-semibold leading-tight tracking-tight text-stone-50 [overflow-wrap:anywhere] sm:text-2xl">
+            <div
+              className={`${CARD_SURFACE} flex w-full flex-1 flex-col p-4 sm:p-5 lg:p-6`}
+            >
+              <h3 className="text-xl font-semibold leading-tight tracking-tight text-neutral-50 [overflow-wrap:anywhere] sm:text-2xl">
                 {cert.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-300">
+              <p className="mt-2 text-sm leading-[1.7] text-neutral-200">
                 {cert.issuer} · Issued {cert.issued}
               </p>
               <div className="mt-4">
                 <Tags items={cert.skills} logos={false} />
               </div>
-              <div className="mt-auto pt-6">
+              <div className="mt-auto pt-5">
                 <ActionButton
                   href={cert.verifyUrl}
                   icon={ArrowUpRight}
@@ -1361,7 +1403,7 @@ function Certifications() {
                 </ActionButton>
               </div>
             </div>
-          </article>
+          </motion.article>
         ))}
       </div>
     </section>
@@ -1369,6 +1411,7 @@ function Certifications() {
 }
 
 function Hero() {
+  const reducedMotion = useReducedMotion();
   const [profileOk, setProfileOk] = useState(true);
   const [tagline, summary, ...bio] = CONFIG.personal.bio;
   const currentRole = getExperienceEntries().find(
@@ -1389,29 +1432,35 @@ function Hero() {
     { value: CERTIFICATIONS.length, label: "Certification", Icon: ShieldCheck },
   ];
   return (
-    <header id="profile-top" className="min-w-0 scroll-mt-28">
-      <div className="grid min-w-0 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,240px)] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-14">
-        <div className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left">
-          <p className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold uppercase tracking-widest text-neutral-300 lg:justify-start">
+    <motion.header
+      id="profile-top"
+      className="min-w-0 scroll-mt-28"
+      initial={reducedMotion ? false : { opacity: 0.96, y: 5 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reducedMotion ? 0 : 0.3, ease: "easeOut" }}
+    >
+      <div className="grid min-w-0 items-center gap-6 md:grid-cols-[minmax(0,1fr)_160px] md:gap-8 lg:grid-cols-[minmax(0,1fr)_200px]">
+        <div className="flex min-w-0 flex-col items-center text-center md:items-start md:text-left">
+          <p className="flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-[#b8c7e9] md:justify-start">
             <span
               aria-hidden="true"
-              className="size-2 rounded-full bg-neutral-300"
+              className="size-2 rounded-full bg-[#91b6ee]"
             />{" "}
             Engineering &amp; technology
           </p>
-          <h1 className="mt-5 max-w-full text-[clamp(2.5rem,8vw,5.5rem)] font-semibold leading-none header-font tracking-tighter text-[#ff9100] [overflow-wrap:anywhere]">
-            Kinshuk Jain<span className="text-neutral-400">.</span>
+          <h1 className="mt-3 max-w-full text-[clamp(2rem,6vw,3.75rem)] font-semibold leading-tight tracking-tight text-neutral-50 [overflow-wrap:anywhere]">
+            Kinshuk Jain<span className="text-neutral-300">.</span>
           </h1>
-          <p className="mt-5 max-w-2xl text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-medium leading-tight tracking-tight text-stone-200">
+          <p className="mt-3 max-w-2xl text-lg font-medium leading-snug text-[#c0d9f7] sm:text-xl lg:text-2xl">
             {tagline}
           </p>
-          <p className="mt-4 max-w-2xl text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
+          <p className="mt-3 max-w-2xl text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
             {summary}
           </p>
           {currentRole && (
             <a
               href={`#experience-${currentRole.id}`}
-              className="mt-5 inline-flex w-fit min-w-0 max-w-full items-center gap-3 rounded-3xl border border-white/10 bg-white/5 px-4 py-3 text-left transition-colors hover:bg-white/10 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-100 sm:rounded-full"
+              className="mt-5 inline-flex w-fit min-w-0 max-w-full items-center gap-3 rounded-lg border border-white/10 bg-[#101010] px-3 py-2.5 text-left transition-colors hover:bg-white/10 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#91c8ff]"
             >
               <span
                 aria-hidden="true"
@@ -1427,21 +1476,21 @@ function Hero() {
                   />
                   Currently working at {currentRole.company}
                 </span>
-                <span className="mt-0.5 block text-sm font-semibold text-stone-100 [overflow-wrap:anywhere]">
+                <span className="mt-0.5 block text-sm font-semibold text-neutral-100 [overflow-wrap:anywhere]">
                   {currentRole.role}
                 </span>
               </span>
               <ArrowUpRight
                 aria-hidden="true"
-                className="ml-1 size-4 shrink-0 text-neutral-400"
+                className="ml-1 size-4 shrink-0 text-neutral-300"
               />
             </a>
           )}
-          <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm text-neutral-300 lg:justify-start">
+          <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm text-neutral-200 md:justify-start">
             <MapPin aria-hidden="true" className="size-4 shrink-0" />
             {CONFIG.personal.location}
           </p>
-          <div className="mt-6 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
+          <div className="mt-6 flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center md:justify-start">
             <ActionButton
               href="/myresumekinshuk.pdf"
               icon={Download}
@@ -1459,7 +1508,7 @@ function Hero() {
           </div>
           <ul
             aria-label="Social profiles"
-            className="mt-5 grid w-full min-w-0 grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-center lg:justify-start"
+            className="mt-5 grid w-full min-w-0 grid-cols-1 gap-1 min-[340px]:grid-cols-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-center md:justify-start"
           >
             {CONFIG.social.map(({ platform, url, icon: Icon }) => {
               const label =
@@ -1478,7 +1527,7 @@ function Hero() {
                     target={external ? "_blank" : undefined}
                     rel={external ? "noopener noreferrer" : undefined}
                     aria-label={platform}
-                    className={`${BUTTON_BASE} ${BUTTON_DARK} w-full sm:w-auto`}
+                    className={`${TEXT_LINK} justify-center md:justify-start`}
                   >
                     <Icon
                       aria-hidden="true"
@@ -1486,15 +1535,20 @@ function Hero() {
                       strokeWidth={1.8}
                     />
                     {label}
+                    {external ? (
+                      <ArrowUpRight aria-hidden="true" className={LINK_ARROW} />
+                    ) : (
+                      <ArrowRight aria-hidden="true" className={LINK_ARROW} />
+                    )}
                   </a>
                 </li>
               );
             })}
           </ul>
         </div>
-        <figure className="row-start-1 mx-auto w-36 max-w-full sm:w-48 lg:row-start-auto lg:w-full">
-          <div className="rounded-full border border-white/15 bg-neutral-900/40 p-2 shadow-[0_10px_40px_rgba(0,0,0,0.6),inset_0_1px_2px_rgba(255,255,255,0.12),inset_0_-4px_12px_rgba(0,0,0,0.3)] lg:p-3">
-            <div className="aspect-square overflow-hidden rounded-full bg-neutral-900/20 lg:rounded-full">
+        <figure className="row-start-1 mx-auto w-32 max-w-full sm:w-36 md:row-start-auto md:w-full">
+          <div className="rounded-full border border-white/15 p-1">
+            <div className="aspect-square overflow-hidden rounded-full bg-black/20">
               {profileOk ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -1505,7 +1559,7 @@ function Hero() {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="grid h-full place-items-center text-neutral-300">
+                <div className="grid h-full place-items-center text-neutral-200">
                   <UserRound
                     aria-hidden="true"
                     className="size-16"
@@ -1515,57 +1569,58 @@ function Hero() {
               )}
             </div>
           </div>
-          <figcaption className="mt-4 text-center text-xs font-medium tracking-wide text-neutral-300">
+          <figcaption className="mt-3 text-center text-xs font-medium text-neutral-200">
             Electrical Engineering graduate
           </figcaption>
         </figure>
       </div>
       <div
-        className={`${CARD_SURFACE} mt-8 grid grid-cols-1 divide-y divide-white/10 p-2 sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:mt-12`}
+        className={`${CARD_SURFACE} mt-6 grid grid-cols-1 divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0`}
       >
         {stats.map(({ value, label, Icon }) => (
           <div
             key={label}
-            className="flex min-w-0 items-center gap-3 px-5 py-4 sm:flex-col sm:items-start sm:gap-2 sm:px-6 sm:py-6 lg:flex-row lg:items-center lg:gap-4"
+            className="flex min-w-0 items-center gap-3 px-4 py-3 sm:px-4 sm:py-4"
           >
             <span className={`${ACCENT_ICON} size-11`}>
               <Icon aria-hidden="true" className="size-5" strokeWidth={2.4} />
             </span>
             <div className="min-w-0">
-              <p className="text-2xl font-semibold leading-none font-mono tabular-nums tracking-tight text-stone-50">
+              <p className="text-xl font-semibold leading-none tabular-nums tracking-tight text-neutral-50">
                 {String(value).padStart(2, "0")}
               </p>
-              <p className="mt-1 text-sm text-neutral-300">{label}</p>
+              <p className="mt-1 text-sm text-neutral-200">{label}</p>
             </div>
           </div>
         ))}
       </div>
-      <div className="mx-auto mt-8 max-w-3xl text-center sm:mt-10">
+      <div className="mt-5 max-w-3xl text-center md:text-left">
         {bio.map((paragraph, i) => (
           <p
             key={i}
-            className="text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]"
+            className="text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]"
           >
             {paragraph}
           </p>
         ))}
       </div>
-    </header>
+    </motion.header>
   );
 }
 
 /* ── HOME ──────────────────────────────────────────────── */
 export default function Home() {
+  const reveal = useReveal();
   return (
-    <div className="relative isolate min-h-screen min-w-0 bg-black text-neutral-100 scheme-dark selection:bg-stone-100 selection:text-neutral-900">
+    <div className="relative isolate min-h-screen min-w-0 bg-black text-neutral-100 scheme-dark  selection:bg-[#355b89] selection:text-white">
       {/* A fixed decorative layer avoids mobile background-attachment issues. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 bg-black bg-[url('/background.png')] bg-cover bg-center bg-no-repeat after:absolute after:inset-0 after:bg-black/25"
+        className="pointer-events-none fixed inset-0 -z-10 bg-black bg-[url('/background.png')] bg-cover bg-center bg-no-repeat after:absolute after:inset-0 after:bg-black/70"
       />
-      <main className="mx-auto w-full min-w-0 max-w-6xl px-3 pb-8 pt-8 sm:px-6 sm:pb-12 sm:pt-12 lg:px-8 lg:pt-20 xl:px-12">
+      <main className="mx-auto w-full min-w-0 max-w-[1120px] px-4 pb-10 pt-7 sm:px-6 sm:pb-12 sm:pt-10 lg:px-8 lg:pt-14">
         <Hero />
-        <div className="mt-16 space-y-16 sm:mt-20 sm:space-y-20 lg:mt-24 lg:space-y-24">
+        <div className="mt-12 space-y-12 sm:mt-14 sm:space-y-14 lg:mt-16 lg:space-y-16">
           <section aria-labelledby="projects-heading" className="min-w-0">
             <SectionHeading
               title="Selected projects"
@@ -1574,7 +1629,7 @@ export default function Home() {
               eyebrow="Portfolio"
               description="A collection of applications exploring cloud infrastructure, security and applied AI."
             />
-            <div className="grid min-w-0 gap-4 sm:gap-6">
+            <div className="grid min-w-0 gap-3 sm:gap-4">
               {CONFIG.projects.map((project, index) => (
                 <ProjectEntry
                   key={project.title}
@@ -1595,27 +1650,28 @@ export default function Home() {
             />
             <SkillsExplorer />
           </section>
-          <div className="grid min-w-0 items-stretch gap-14 lg:grid-cols-2 lg:gap-6">
+          <div className="grid min-w-0 items-stretch gap-10 lg:grid-cols-2 lg:gap-6">
             <Education />
             <Certifications />
           </div>
-          <section
+          <motion.section
+            {...reveal}
             aria-labelledby="contact-heading"
-            className={`${CARD_SURFACE} px-4 py-9 text-center sm:px-8 sm:py-12`}
+            className={`${CARD_SURFACE} px-4 py-6 text-center sm:px-6 sm:py-8`}
           >
             <span className={`${ACCENT_ICON} mx-auto size-12`}>
               <Mail aria-hidden="true" className="size-6" strokeWidth={1.8} />
             </span>
             <h2
               id="contact-heading"
-              className="mt-4 text-3xl font-semibold tracking-tighter text-stone-50 sm:text-4xl"
+              className="mt-3 text-2xl font-semibold tracking-tight text-neutral-50 sm:text-3xl"
             >
               Let&apos;s connect.
             </h2>
-            <p className="mx-auto mt-3 max-w-lg text-base leading-loose text-neutral-300 [overflow-wrap:anywhere]">
+            <p className="mx-auto mt-3 max-w-lg text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
               Get in touch to discuss my work, technology or new opportunities.
             </p>
-            <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row sm:flex-wrap">
+            <div className="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row sm:flex-wrap">
               <ActionButton
                 href={`mailto:${CONFIG.personal.email}`}
                 icon={Mail}
@@ -1627,18 +1683,18 @@ export default function Home() {
                 Explore my writing
               </ActionButton>
             </div>
-          </section>
+          </motion.section>
         </div>
-        <footer className="mt-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center border-t border-white/10 pt-6 text-sm text-neutral-300 sm:mt-14">
+        <footer className="mt-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center border-t border-white/10 pt-6 text-sm text-neutral-200 sm:mt-14">
           <div>
             <p className="font-medium text-neutral-200">
               Kinshuk Jain © {new Date().getFullYear()}
             </p>
             <p className="mt-1 text-xs">Hand-coded · No templates</p>
           </div>
-          <a href="#profile-top" className={`${BUTTON_BASE} ${BUTTON_DARK}`}>
-            <ArrowUp aria-hidden="true" className="size-4" />
+          <a href="#profile-top" className={TEXT_LINK}>
             Back to top
+            <ArrowUp aria-hidden="true" className={LINK_ARROW} />
           </a>
         </footer>
       </main>

@@ -102,20 +102,17 @@ const CONFIG = {
       "I have completed my graduation in Electrical Engineering, where I learned how systems work, how they fail, and how they evolve. Alongside that, I have been exploring cloud technologies, building small projects that could someday scale, experimenting with infrastructure, and understanding how technology connects people.",
     ],
   },
-  // Add a new object here for each job, internship or promotion.
-  // Use a unique id. Set endDate to null for a current position.
-  // Use YYYY-MM for all dates. Current roles appear first, newest first.
-  // Optional details can be omitted until you have something to share.
+  
   experience: [
-    // {
-    //   id: "thales-company",
-    //   role: "Client Service Engineer-I",
-    //   company: "Thales",
-    //   employmentType: "Full-time",
-    //   startDate: "2026-11",
-    //   endDate: null,
-    //   // Add description, highlights, skills and links when available.
-    // },
+    {
+      id: "teamlease-thales",
+      role: "Client Service Engineer-I",
+      company: "Teamlease (Working for Thales)",
+      employmentType: "Working as Contractor in Thales",
+      startDate: "2026-11",
+      endDate: null,
+      // Add description, highlights, skills and links when available.
+    },
     {
       id: "upptcl-internship",
       role: "Electrical Engineering Intern",

@@ -1170,7 +1170,7 @@ function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
             )}
             {status}
           </span>
-          <span className="max-w-full rounded-full bg-white/5 px-3 py-1.5 text-xs font-medium text-neutral-200 [overflow-wrap:anywhere]">
+          <span className="max-w-full rounded-full bg-[#ff9100] px-3 py-1.5 text-sm font-semibold text-black [overflow-wrap:anywhere]">
             {entry.employmentType}
           </span>
         </div>

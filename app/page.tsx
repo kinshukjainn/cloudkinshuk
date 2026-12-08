@@ -940,7 +940,7 @@ function SkillsExplorer() {
         >
           Find a technology
         </label>
-        <div className="flex min-w-0 items-center gap-2 rounded-md border border-[#555555] bg-[#0a0a0a] px-3 focus-within:border-[#91c8ff] focus-within:ring-1 focus-within:ring-[#91c8ff]">
+        <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-[#555555] bg-[#0a0a0a] px-3 focus-within:border-[#91c8ff] focus-within:ring-1 focus-within:ring-[#91c8ff]">
           <Search
             aria-hidden="true"
             className="size-5 shrink-0 text-neutral-200"

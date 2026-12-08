@@ -482,7 +482,7 @@ function techVisual(name: string): TechVisual {
 
 // Shared static Tailwind utilities (no custom CSS or CSS variables).
 const BUTTON_BASE =
-  "group inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-center text-sm font-semibold leading-snug transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8ccff]";
+  "group inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-2xl px-3.5 py-2.5 text-center text-sm font-semibold leading-snug transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8ccff]";
 const BUTTON_DARK =
   "border border-white/10 bg-transparent text-neutral-100 hover:border-white/20 hover:bg-white/5 active:bg-white/10";
 const BUTTON_PRIMARY =

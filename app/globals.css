@@ -149,8 +149,8 @@
 }
 
 body {
-  background-color: white;
-  font-family: var(--font-inter), sans-serif;
+  background-color: #0d121c;
+  font-family: var(--font-ibm-plex-sans), sans-serif;
 }
 
 .headerheading {

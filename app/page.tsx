@@ -1,12 +1,11 @@
 "use client";
 
 import React, { useId, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
 import {
   MapPin,
   Download,
-  BookOpen,
   Github,
   Linkedin,
   Mail,
@@ -36,10 +35,12 @@ import {
   FolderOpen,
   CalendarDays,
   CheckCircle2,
+  Check,
   Layers3,
   ArrowDown,
   ArrowUp,
   ArrowRight,
+  Sparkles,
 } from "lucide-react";
 
 /* ── TYPES ──────────────────────────────────────────────── */
@@ -102,7 +103,7 @@ const CONFIG = {
       "I have completed my graduation in Electrical Engineering, where I learned how systems work, how they fail, and how they evolve. Alongside that, I have been exploring cloud technologies, building small projects that could someday scale, experimenting with infrastructure, and understanding how technology connects people.",
     ],
   },
-  
+
   experience: [
     {
       id: "teamlease-thales",
@@ -111,7 +112,19 @@ const CONFIG = {
       employmentType: "Working as Contractor in Thales",
       startDate: "2026-11",
       endDate: null,
-      // Add description, highlights, skills and links when available.
+      description:
+        "Gained practical exposure to HSM's , PKI , digital signatures , certficates SSL , Cryptography , encryption and decryption ",
+      highlightsTitle: "Expierience",
+      highlights: ["Expierence is comming soon"],
+      skills: [
+        "HSM",
+        "Cryptography",
+        "Encryption/Decryption",
+        "PKI",
+        "Digital Signature",
+        "SSL Certificate",
+        "TSL Handshake",
+      ],
     },
     {
       id: "upptcl-internship",
@@ -289,6 +302,50 @@ const CERTIFICATIONS: Certification[] = [
       "https://www.credly.com/badges/f42e01a4-b2d6-4069-8038-db78a81c81b5/public_url",
   },
 ];
+
+/* ── DESIGN TOKENS ─────────────────────────────────────────
+   Palette modelled on nodejs.org (dark): deep navy surfaces, Node green
+   accents and high-contrast text. Every text colour here passes WCAG AA
+   on the page background.
+     page      #0d121c   card   #111824   code   #0a0e15
+     border    #232b38   strong #2f3846
+     heading   #ffffff   body   #c9d1d9   muted  #9aa4b2
+     green-600 #417e38 (buttons)  green-400 #84ba64 (links)  green-300 #99cc7d */
+const CONTAINER = "mx-auto w-full min-w-0 max-w-6xl px-4 sm:px-6 lg:px-8";
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84ba64]";
+const LINK = `inline-flex items-center gap-1 rounded-sm font-medium text-[#84ba64] underline-offset-4 transition-colors hover:text-[#99cc7d] hover:underline ${FOCUS}`;
+
+// Honeycomb pattern used behind the hero and contact block (static, no animation).
+const HEX_PATTERN = `url("data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='41.569' height='72' viewBox='0 0 41.569 72'><path d='M20.785 0L41.569 12V36L20.785 48L0 36V12ZM20.785 48V72' fill='none' stroke='rgba(255,255,255,0.07)' stroke-width='1'/></svg>",
+)}")`;
+
+function HexBackdrop({ at = "65% 45%" }: { at?: string }) {
+  const mask = `radial-gradient(ellipse 60% 60% at ${at}, #000 15%, transparent 72%)`;
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+    >
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: HEX_PATTERN,
+          backgroundSize: "41.569px 72px",
+          maskImage: mask,
+          WebkitMaskImage: mask,
+        }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `radial-gradient(ellipse 42% 48% at ${at}, rgba(95,160,78,0.17), transparent 70%)`,
+        }}
+      />
+    </div>
+  );
+}
 
 /* ── TECHNOLOGY LOGOS ────────────────────────────────────── */
 // Brand artwork comes from the public Devicon, Simple Icons and AWS Labs GitHub repositories.
@@ -478,110 +535,311 @@ function techVisual(name: string): TechVisual {
   return { Icon: Code2, color: "text-neutral-200" };
 }
 
-/* ── SHARED COMPONENTS ─────────────────────────────────── */
+/* ── CODE PANEL (nodejs.org-style tabbed snippet) ─────────── */
+type Lang = "ts" | "sh";
+type CodeFile = { label: string; language: string; lang: Lang; code: string };
+type TokenKind =
+  | "plain"
+  | "comment"
+  | "keyword"
+  | "string"
+  | "number"
+  | "fn"
+  | "prop"
+  | "punct"
+  | "prompt"
+  | "command"
+  | "flag";
 
-// Shared static Tailwind utilities (no custom CSS or CSS variables).
-const BUTTON_BASE =
-  "group inline-flex min-h-11 min-w-0 max-w-full items-center justify-center gap-2 rounded-2xl px-3.5 py-2.5 text-center text-sm font-semibold leading-snug transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8ccff]";
-const BUTTON_DARK =
-  "border border-white/10 bg-transparent text-neutral-100 hover:border-white/20 hover:bg-white/5 active:bg-white/10";
-const BUTTON_PRIMARY =
-  "border border-[#285c92] bg-[#164777] text-white hover:bg-[#205b96] active:bg-[#12385e]";
-// Backgrounds belong to reading surfaces, not the image galleries or outer sections.
-const CARD_SURFACE = "min-w-0 rounded-xl border border-white/10 bg-[#101010]";
-const SMALL_SURFACE = "min-w-0 rounded-xl";
-const ICON_BUTTON =
-  "grid size-11 shrink-0 place-items-center rounded-lg text-neutral-100 transition-colors hover:bg-white/10 active:bg-white/5 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8ccff]";
-const ACCENT_ICON = "grid shrink-0 place-items-center text-[#a8ccff]";
-const TEXT_LINK =
-  "group inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-md px-1 py-2 text-sm font-semibold leading-snug text-[#b1d5ff] transition-colors hover:text-white hover:underline underline-offset-4 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a8ccff]";
-const LINK_ARROW =
-  "size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none";
-
-// Small, one-time transitions. No looping effects or scroll-linked movement.
-const revealVariants: Variants = {
-  hidden: { opacity: 0.96, y: 5 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.28, ease: "easeOut" },
-  },
+const TOKEN_CLASS: Record<TokenKind, string> = {
+  plain: "text-[#d5dce6]",
+  comment: "text-[#7f8ba0]",
+  keyword: "text-[#b4a7f5]",
+  string: "text-[#a8d89a]",
+  number: "text-[#f5b97a]",
+  fn: "text-[#7dc8f5]",
+  prop: "text-[#e6edf3]",
+  punct: "text-[#8b96a8]",
+  prompt: "text-[#84ba64]",
+  command: "text-[#7dc8f5]",
+  flag: "text-[#f5b97a]",
 };
+const TS_KEYWORDS = new Set([
+  "import",
+  "from",
+  "export",
+  "const",
+  "let",
+  "return",
+  "new",
+  "await",
+  "async",
+  "function",
+  "type",
+  "true",
+  "false",
+  "null",
+]);
 
-function useReveal() {
-  const reducedMotion = useReducedMotion();
-  return {
-    variants: revealVariants,
-    initial: reducedMotion ? (false as const) : "hidden",
-    whileInView: "visible",
-    viewport: { once: true, amount: "some" as const },
-  };
+function tokenize(
+  line: string,
+  lang: Lang,
+): { text: string; kind: TokenKind }[] {
+  if (lang === "sh") {
+    if (line.trimStart().startsWith("#"))
+      return [{ text: line, kind: "comment" }];
+    const match = line.match(/^(\s*)\$(\s+)(\S+)(.*)$/);
+    if (!match) return [{ text: line, kind: "plain" }];
+    const rest = match[4]
+      .split(/(\s+)/)
+      .filter(Boolean)
+      .map((text) => ({
+        text,
+        kind: (text.startsWith("-")
+          ? "flag"
+          : /^["']/.test(text)
+            ? "string"
+            : "plain") as TokenKind,
+      }));
+    return [
+      { text: match[1], kind: "plain" },
+      { text: "$", kind: "prompt" },
+      { text: match[2], kind: "plain" },
+      { text: match[3], kind: "command" },
+      ...rest,
+    ];
+  }
+  const tokens: { text: string; kind: TokenKind }[] = [];
+  const pattern =
+    /(\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|(\s+)|([\s\S])/g;
+  let m: RegExpExecArray | null;
+  while ((m = pattern.exec(line))) {
+    const [text, comment, string, number, word, space] = m;
+    if (comment) tokens.push({ text, kind: "comment" });
+    else if (string) tokens.push({ text, kind: "string" });
+    else if (number) tokens.push({ text, kind: "number" });
+    else if (word) {
+      const next = line.slice(pattern.lastIndex).match(/^\s*(\S)/)?.[1];
+      const kind: TokenKind = TS_KEYWORDS.has(word)
+        ? "keyword"
+        : next === ":"
+          ? "prop"
+          : next === "("
+            ? "fn"
+            : "plain";
+      tokens.push({ text, kind });
+    } else if (space) tokens.push({ text, kind: "plain" });
+    else tokens.push({ text, kind: "punct" });
+  }
+  return tokens;
 }
 
+function CodePanel({
+  files,
+  label,
+  minLines = 0,
+}: {
+  files: CodeFile[];
+  label: string;
+  minLines?: number;
+}) {
+  const [active, setActive] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const baseId = useId();
+  const file = files[active] ?? files[0];
+  const lines = file.code.split("\n");
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(file.code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <div className="min-w-0 overflow-hidden rounded-lg border border-[#2a3341] bg-[#0a0e15] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]">
+      {files.length > 1 && (
+        <div
+          role="tablist"
+          aria-label={label}
+          className="flex gap-6 overflow-x-auto border-b border-[#232b38] px-4 [scrollbar-width:none]"
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+            event.preventDefault();
+            const step = event.key === "ArrowRight" ? 1 : -1;
+            const next = (active + step + files.length) % files.length;
+            setActive(next);
+            document.getElementById(`${baseId}-tab-${next}`)?.focus();
+          }}
+        >
+          {files.map((item, i) => {
+            const selected = i === active;
+            return (
+              <button
+                key={item.label}
+                id={`${baseId}-tab-${i}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`${baseId}-panel`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setActive(i)}
+                className={`relative shrink-0 rounded-sm py-3 text-sm font-semibold transition-colors ${FOCUS} ${
+                  selected
+                    ? "text-[#84ba64]"
+                    : "text-[#e6edf3] hover:text-white"
+                }`}
+              >
+                {item.label}
+                {selected && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[#84ba64]"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div
+        id={`${baseId}-panel`}
+        role={files.length > 1 ? "tabpanel" : undefined}
+        aria-labelledby={
+          files.length > 1 ? `${baseId}-tab-${active}` : undefined
+        }
+        tabIndex={0}
+        className={`overflow-x-auto py-4 ${FOCUS} focus-visible:outline-offset-[-2px]`}
+        style={{
+          minHeight: minLines ? `calc(${minLines} * 1.5rem + 2rem)` : undefined,
+        }}
+      >
+        <pre className="font-mono text-[13px] leading-6">
+          <code className="block min-w-max">
+            {lines.map((line, i) => (
+              <span key={i} className="flex">
+                <span
+                  aria-hidden="true"
+                  className="w-12 shrink-0 select-none pr-4 text-right text-[#4f5b6d]"
+                >
+                  {i + 1}
+                </span>
+                <span className="whitespace-pre pr-6">
+                  {tokenize(line, file.lang).map((token, j) => (
+                    <span key={j} className={TOKEN_CLASS[token.kind]}>
+                      {token.text}
+                    </span>
+                  ))}
+                  {line === "" && " "}
+                </span>
+              </span>
+            ))}
+          </code>
+        </pre>
+      </div>
+      <div className="flex items-center justify-between gap-3 border-t border-[#232b38] px-4 py-2.5">
+        <span className="text-sm text-[#c9d1d9]">{file.language}</span>
+        <button
+          type="button"
+          onClick={copy}
+          className={`inline-flex items-center gap-1.5 rounded-md border border-[#2f3846] bg-[#161d28] px-2.5 py-1.5 text-xs font-medium text-[#e6edf3] transition-colors hover:border-[#3d4757] hover:bg-[#1c2532] ${FOCUS}`}
+        >
+          {copied ? (
+            <Check aria-hidden="true" className="size-3.5 text-[#84ba64]" />
+          ) : (
+            <Code2 aria-hidden="true" className="size-3.5" />
+          )}
+          <span aria-live="polite">
+            {copied ? "Copied" : "Copy to clipboard"}
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ── SHARED COMPONENTS ─────────────────────────────────── */
 function TechnologyIcon({ name }: { name: string }) {
   const [failed, setFailed] = useState(false);
   const { logo, Icon, color, light, mono } = techVisual(name);
   return (
     <span
       aria-hidden="true"
-      className={`grid size-6 shrink-0 place-items-center rounded-md ${light && logo && !failed ? "bg-neutral-100" : "bg-transparent"}`}
+      className={`grid size-5 shrink-0 place-items-center rounded ${light && logo && !failed ? "bg-neutral-100" : "bg-transparent"}`}
     >
       {logo && !failed ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        // Remote SVG/PNG brand marks are served as-is, so no remotePatterns config is needed.
+        <Image
           src={logo}
           alt=""
-          loading="lazy"
-          decoding="async"
+          width={16}
+          height={16}
+          unoptimized
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className={`size-4 object-contain ${mono ? "brightness-0 invert" : ""}`}
+          className={`size-3.5 object-contain ${mono ? "brightness-0 invert" : ""}`}
         />
       ) : (
-        <Icon className={`size-4 ${color}`} strokeWidth={1.8} />
+        <Icon className={`size-3.5 ${color}`} strokeWidth={2} />
       )}
     </span>
   );
 }
 
+type ButtonVariant = "glow" | "solid" | "outline" | "link";
+const BUTTON_STYLES: Record<ButtonVariant, string> = {
+  // The "Get Node.js®" button: tinted green with a soft glow.
+  glow: "min-h-12 justify-center rounded-md border border-[#3e7a35] bg-[linear-gradient(180deg,rgba(95,160,78,0.28),rgba(65,126,56,0.14))] px-5 py-3 font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_40px_-12px_rgba(95,160,78,0.6)] hover:border-[#5fa04e] hover:bg-[linear-gradient(180deg,rgba(95,160,78,0.38),rgba(65,126,56,0.2))]",
+  // The "Windows Installer (.msi)" download button.
+  solid:
+    "min-h-11 justify-center rounded-md bg-[#417e38] px-4 py-2.5 font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:bg-[#4b9141]",
+  outline:
+    "min-h-11 justify-center rounded-md border border-[#2f3846] bg-[#0d121c]/70 px-4 py-2.5 font-semibold text-white hover:border-[#4a5566] hover:bg-[#151c27]",
+  link: "min-h-11 px-0.5 py-2 font-medium text-[#84ba64] underline-offset-4 hover:text-[#99cc7d] hover:underline",
+};
+
 function ActionButton({
   href,
   children,
   icon: Icon,
-  primary = false,
+  variant = "link",
   external = false,
   download = false,
+  className = "",
 }: {
   href: string;
   children: React.ReactNode;
-  icon: React.ElementType;
-  primary?: boolean;
+  icon?: React.ElementType;
+  variant?: ButtonVariant;
   external?: boolean;
   download?: boolean;
+  className?: string;
 }) {
-  const buttonClassName = primary
-    ? `${BUTTON_BASE} ${BUTTON_PRIMARY} w-full sm:w-auto`
-    : `${TEXT_LINK} w-fit`;
+  const classes = `group inline-flex min-w-0 max-w-full items-center gap-2 text-sm leading-snug transition-colors duration-150 motion-reduce:transition-none ${FOCUS} ${BUTTON_STYLES[variant]} ${className}`;
   const TrailingIcon = external
     ? ArrowUpRight
-    : href.startsWith("#")
-      ? ArrowDown
-      : ArrowRight;
+    : download
+      ? null
+      : href.startsWith("#")
+        ? ArrowDown
+        : ArrowRight;
   const content = (
     <>
-      {Icon !== TrailingIcon && (
-        <Icon
+      {Icon && Icon !== TrailingIcon && (
+        <Icon aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
+      )}
+      <span className="min-w-0 break-words">{children}</span>
+      {TrailingIcon && (
+        <TrailingIcon
           aria-hidden="true"
-          className="size-4 shrink-0"
-          strokeWidth={1.8}
+          className="size-4 shrink-0 opacity-80 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none"
+          strokeWidth={2}
         />
       )}
-      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
-      <TrailingIcon
-        aria-hidden="true"
-        className={LINK_ARROW}
-        strokeWidth={1.8}
-      />
+      {external && <span className="sr-only">(opens in a new tab)</span>}
     </>
   );
   return external ||
@@ -590,7 +848,7 @@ function ActionButton({
     href.startsWith("#") ? (
     <a
       href={href}
-      className={buttonClassName}
+      className={classes}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       download={download || undefined}
@@ -598,7 +856,7 @@ function ActionButton({
       {content}
     </a>
   ) : (
-    <Link href={href} className={buttonClassName}>
+    <Link href={href} className={classes}>
       {content}
     </Link>
   );
@@ -618,19 +876,19 @@ function SectionHeading({
   description?: string;
 }) {
   return (
-    <div className="mb-4 min-w-0 sm:mb-5">
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-medium text-[#b8c7e9]">
-        <Icon aria-hidden="true" className="size-4" strokeWidth={1.8} />{" "}
+    <div className="mb-10 max-w-3xl min-w-0">
+      <p className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#84ba64]">
+        <Icon aria-hidden="true" className="size-3.5" strokeWidth={2.2} />
         {eyebrow}
-      </div>
+      </p>
       <h2
         id={id}
-        className="scroll-mt-28 text-2xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-3xl"
+        className="mt-3 scroll-mt-24 text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl"
       >
         {title}
       </h2>
       {description && (
-        <p className="mt-2 max-w-2xl text-sm leading-[1.7] text-neutral-200 [overflow-wrap:anywhere] sm:text-base">
+        <p className="mt-3 text-base leading-7 text-[#aab4c3] sm:text-lg sm:leading-8">
           {description}
         </p>
       )}
@@ -644,7 +902,7 @@ function Tags({ items, logos = true }: { items: string[]; logos?: boolean }) {
       {items.map((item) => (
         <li
           key={item}
-          className={`inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-[#1c1c1c] text-xs font-medium leading-[1.7] text-neutral-200 [overflow-wrap:anywhere] ${logos ? "py-0.5 px-2" : "px-3 py-1"}`}
+          className={`inline-flex min-w-0 max-w-full items-center gap-1.5 break-words rounded-md border border-[#262f3d] bg-[#111824] text-[13px] font-medium leading-relaxed text-[#d5dce6] ${logos ? "py-1 pl-1.5 pr-2.5" : "px-2.5 py-1"}`}
         >
           {logos && <TechnologyIcon name={item} />}
           <span className="min-w-0">{item}</span>
@@ -654,109 +912,49 @@ function Tags({ items, logos = true }: { items: string[]; logos?: boolean }) {
   );
 }
 
-/* ── PROJECTS ──────────────────────────────────────────── */
-function ProjectBanner({ images, title }: { images: string[]; title: string }) {
-  const [index, setIndex] = useState(0);
-  const [failed, setFailed] = useState<string[]>([]);
-  const galleryId = useId();
-  const reducedMotion = useReducedMotion();
-  const total = images.length;
-  if (!total) return null;
-  const prev = () => setIndex((i) => (i - 1 + total) % total);
-  const next = () => setIndex((i) => (i + 1) % total);
+// Select-style chip, echoing the "v26.15.0 LTS / Windows / fnm" selectors on nodejs.org.
+function Chip({
+  children,
+  tone = "neutral",
+}: {
+  children: React.ReactNode;
+  tone?: "neutral" | "green" | "blue";
+}) {
+  const tones = {
+    neutral: "border-[#2f3846] bg-[#0a0e15] text-white",
+    green: "border-[#3e7a35] bg-[#417e38]/20 text-[#c2e4b0]",
+    blue: "border-[#245b8f] bg-[#0b4a80]/30 text-[#a9d2f7]",
+  };
   return (
-    <figure
-      aria-label={`${title} screenshots`}
-      className={`${SMALL_SURFACE} w-full overflow-hidden`}
-      onKeyDown={(event) => {
-        if (total < 2) return;
-        if (event.key === "ArrowLeft") {
-          event.preventDefault();
-          prev();
-        }
-        if (event.key === "ArrowRight") {
-          event.preventDefault();
-          next();
-        }
-      }}
+    <span
+      className={`inline-flex max-w-full items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-medium ${tones[tone]}`}
     >
-      <div
-        id={galleryId}
-        className="aspect-video overflow-hidden rounded-xl bg-black/30"
-      >
-        {failed.includes(images[index]) ? (
-          <div className="grid h-full place-content-center justify-items-center gap-2 text-sm text-neutral-200">
-            <Code2 aria-hidden="true" className="size-5" />
-            Preview unavailable
-          </div>
-        ) : (
-          <motion.img
-            initial={reducedMotion ? false : { opacity: 0.6 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: reducedMotion ? 0 : 0.18 }}
-            key={images[index]}
-            src={images[index]}
-            alt={`${title} screenshot ${index + 1}`}
-            loading="lazy"
-            decoding="async"
-            onError={() =>
-              setFailed((items) =>
-                items.includes(images[index])
-                  ? items
-                  : [...items, images[index]],
-              )
-            }
-            className="h-full w-full object-contain"
-          />
-        )}
-      </div>
-      <figcaption className="flex min-w-0 flex-wrap items-center justify-between gap-1 px-1 py-2">
-        <span
-          aria-live="polite"
-          className="text-xs font-medium tabular-nums text-neutral-200"
-        >
-          Preview {index + 1} / {total}
-        </span>
-        {total > 1 && (
-          <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-0.5 sm:gap-1">
-            <button
-              type="button"
-              aria-label="Previous screenshot"
-              aria-controls={galleryId}
-              onClick={prev}
-              className={ICON_BUTTON}
-            >
-              <ChevronLeft aria-hidden="true" className="size-5" />
-            </button>
-            {images.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Show screenshot ${i + 1}`}
-                aria-current={i === index ? "true" : undefined}
-                aria-controls={galleryId}
-                onClick={() => setIndex(i)}
-                className="grid size-11 place-items-center rounded-md hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#91c8ff]"
-              >
-                <span
-                  className={`h-1.5 rounded-full transition-all motion-reduce:transition-none ${i === index ? "w-4 bg-[#8dbdff]" : "w-2 bg-neutral-500"}`}
-                />
-              </button>
-            ))}
-            <button
-              type="button"
-              aria-label="Next screenshot"
-              aria-controls={galleryId}
-              onClick={next}
-              className={ICON_BUTTON}
-            >
-              <ChevronRight aria-hidden="true" className="size-5" />
-            </button>
-          </div>
-        )}
-      </figcaption>
-    </figure>
+      {children}
+    </span>
   );
+}
+
+/* ── DATA HELPERS ──────────────────────────────────────── */
+const experienceDateFormatter = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatExperienceDate(value: string) {
+  const date = new Date(`${value}-01T00:00:00Z`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : experienceDateFormatter.format(date);
+}
+
+// The same source of truth powers the hero, the code panel and the career timeline.
+function getExperienceEntries(): ExperienceEntry[] {
+  return [...CONFIG.experience].sort((a, b) => {
+    const currentFirst =
+      Number(b.endDate === null) - Number(a.endDate === null);
+    return currentFirst || b.startDate.localeCompare(a.startDate);
+  });
 }
 
 function projectName(project: Project) {
@@ -770,88 +968,837 @@ function projectId(project: Project) {
       .replace(/^-|-$/g, "") || "project"
   );
 }
+
+const GROUPS = [
+  {
+    key: "Cloud & DevOps",
+    label: "Cloud & DevOps",
+    alias: "cloud",
+    Icon: Cloud,
+  },
+  {
+    key: "Frontend & Build",
+    label: "Frontend",
+    alias: "frontend",
+    Icon: Code2,
+  },
+  {
+    key: "Database & Authentication",
+    label: "Data & Auth",
+    alias: "data",
+    Icon: Database,
+  },
+  { key: "AI Tools I use", label: "AI tools", alias: "ai", Icon: BrainCircuit },
+  {
+    key: "Version Control & Tools",
+    label: "Developer tools",
+    alias: "tools",
+    Icon: Terminal,
+  },
+] as const;
+type SkillGroup = (typeof GROUPS)[number]["key"];
+
+function heroSnippets(): CodeFile[] {
+  const current = getExperienceEntries().find(
+    (entry) => entry.endDate === null,
+  );
+  const edu = CONFIG.education;
+  const q = (value: string) => JSON.stringify(value);
+  const shortName = (skill: string) =>
+    skill.replace(/\s*\(.*?\)\s*/g, "").trim();
+  const github = CONFIG.social.find((s) => s.url.includes("github"))?.url;
+  const linkedin = CONFIG.social.find((s) => s.url.includes("linkedin"))?.url;
+  const x = CONFIG.social.find((s) => s.url.includes("x.com"))?.url;
+
+  return [
+    {
+      label: "About me",
+      language: "TypeScript",
+      lang: "ts",
+      code: [
+        "// whoami.ts",
+        'import { engineer } from "@kinshuk/profile";',
+        "",
+        "const kinshuk = engineer({",
+        `  name: "Kinshuk Jain",`,
+        current ? `  role: ${q(current.role)},` : null,
+        current ? `  company: ${q(current.company)},` : null,
+        `  location: ${q(CONFIG.personal.location)},`,
+        `  degree: ${q(`B.Tech, ${edu.field}`)},`,
+        '  focus: ["cloud", "security", "full-stack"],',
+        "});",
+        "",
+        "// building secure, cloud-native systems",
+        "kinshuk.ship();",
+      ]
+        .filter((line): line is string => line !== null)
+        .join("\n"),
+    },
+    {
+      label: "Experience",
+      language: "TypeScript",
+      lang: "ts",
+      code: [
+        "// experience.ts (newest first)",
+        "export const experience = [",
+        ...getExperienceEntries().flatMap((entry) => [
+          "  {",
+          `    role: ${q(entry.role)},`,
+          `    company: ${q(entry.company)},`,
+          `    period: ${q(`${formatExperienceDate(entry.startDate)} – ${entry.endDate ? formatExperienceDate(entry.endDate) : "Present"}`)},`,
+          "  },",
+        ]),
+        "];",
+      ].join("\n"),
+    },
+    {
+      label: "Tech stack",
+      language: "TypeScript",
+      lang: "ts",
+      code: [
+        "// stack.ts",
+        "export const stack = {",
+        ...GROUPS.map(({ key, alias }) => {
+          const skills = CONFIG.skills[key];
+          const shown = skills
+            .slice(0, 3)
+            .map((s) => q(shortName(s)))
+            .join(", ");
+          const more =
+            skills.length > 3 ? ` // +${skills.length - 3} more` : "";
+          return `  ${alias}: [${shown}],${more}`;
+        }),
+        "};",
+        "",
+        "// the full, searchable list is further down",
+      ].join("\n"),
+    },
+    {
+      label: "Projects",
+      language: "TypeScript",
+      lang: "ts",
+      code: [
+        "// projects.ts",
+        "export const projects = [",
+        ...CONFIG.projects.map(
+          (p) =>
+            `  { name: ${q(projectName(p))}, status: ${q(p.status)}, year: ${q(p.year)} },`,
+        ),
+        "];",
+        "",
+        `// ${CONFIG.projects.filter((p) => p.status === "Live").length} of ${CONFIG.projects.length} are live right now`,
+      ].join("\n"),
+    },
+    {
+      label: "Contact",
+      language: "Shell",
+      lang: "sh",
+      code: [
+        "# Say hello",
+        `$ mail ${CONFIG.personal.email}`,
+        "",
+        "# Follow the work",
+        github ? `$ open ${github}` : null,
+        linkedin ? `$ open ${linkedin}` : null,
+        x ? `$ open ${x}` : null,
+        "",
+        "# Grab the resume",
+        "$ curl -O /myresumekinshuk.pdf",
+      ]
+        .filter((line): line is string => line !== null)
+        .join("\n"),
+    },
+  ];
+}
+
+function projectSnippet(project: Project): CodeFile {
+  const q = (value: string) => JSON.stringify(value);
+  const stackLines: string[] = [];
+  for (let i = 0; i < project.technologies.length; i += 3) {
+    stackLines.push(
+      `    ${project.technologies
+        .slice(i, i + 3)
+        .map(q)
+        .join(", ")},`,
+    );
+  }
+  return {
+    label: `${projectId(project)}.config.ts`,
+    language: "TypeScript",
+    lang: "ts",
+    code: [
+      `// ${projectId(project)}.config.ts`,
+      "export const project = {",
+      `  name: ${q(projectName(project))},`,
+      `  type: ${q(project.type)},`,
+      `  status: ${q(project.status)},`,
+      `  year: ${q(project.year)},`,
+      "  stack: [",
+      ...stackLines,
+      "  ],",
+      project.links.repo ? `  repo: ${q(project.links.repo)},` : null,
+      "};",
+    ]
+      .filter((line): line is string => line !== null)
+      .join("\n"),
+  };
+}
+
+/* ── HERO ──────────────────────────────────────────────── */
+function Hero() {
+  const [profileOk, setProfileOk] = useState(true);
+  const [tagline, summary] = CONFIG.personal.bio;
+  const currentRole = getExperienceEntries().find(
+    (entry) => entry.endDate === null,
+  );
+  const liveCount = CONFIG.projects.filter((p) => p.status === "Live").length;
+
+  return (
+    <header id="profile-top" className="relative isolate scroll-mt-24">
+      <HexBackdrop />
+      <div className={`${CONTAINER} pb-16 pt-6 sm:pb-20 sm:pt-8 lg:pb-28`}>
+        {currentRole && (
+          <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-[#417e38] px-3 py-2 text-sm leading-relaxed text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+            <span className="rounded bg-[#2b5525] px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider">
+              Now
+            </span>
+            <span className="min-w-0">
+              Working as{" "}
+              <strong className="font-semibold">{currentRole.role}</strong> at{" "}
+              {currentRole.company}.
+            </span>
+            <a
+              href={`#experience-${currentRole.id}`}
+              className={`rounded-sm font-semibold underline underline-offset-4 hover:no-underline ${FOCUS} focus-visible:outline-white`}
+            >
+              View role
+            </a>
+          </p>
+        )}
+
+        <div className="mt-12 grid min-w-0 items-center gap-12 sm:mt-16 lg:mt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          <div className="min-w-0">
+            <div className="flex items-center gap-3">
+              <div className="relative size-14 shrink-0 overflow-hidden rounded-full bg-[#1c2532] ring-1 ring-[#2f3846] ring-offset-2 ring-offset-[#0d121c]">
+                {profileOk ? (
+                  <Image
+                    src="/profile.jpg"
+                    alt="Kinshuk Jain"
+                    fill
+                    sizes="56px"
+                    loading="eager"
+                    fetchPriority="high"
+                    onError={() => setProfileOk(false)}
+                    className="object-cover"
+                  />
+                ) : (
+                  <span className="grid h-full place-items-center text-[#9aa4b2]">
+                    <UserRound
+                      aria-hidden="true"
+                      className="size-7"
+                      strokeWidth={1.5}
+                    />
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-white">
+                  Electrical Engineering graduate
+                </p>
+                <p className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-[#9aa4b2]">
+                  <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
+                  {CONFIG.personal.location}
+                </p>
+              </div>
+            </div>
+
+            <h1 className="mt-8 text-5xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl">
+              Kinshuk Jain
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-8 text-[#e6edf3] sm:text-xl sm:leading-9">
+              {tagline} <span className="text-[#c9d1d9]">{summary}</span>
+            </p>
+
+            <div className="mt-9 grid max-w-md gap-3">
+              <ActionButton
+                href="/myresumekinshuk.pdf"
+                icon={Download}
+                variant="glow"
+                download
+                className="text-base"
+              >
+                Download resume
+              </ActionButton>
+              <a
+                href="#projects-heading"
+                className={`flex flex-col items-center justify-center rounded-md border border-[#2f3846] bg-[#0d121c]/70 px-4 py-3 text-center transition-colors hover:border-[#4a5566] hover:bg-[#151c27] ${FOCUS}`}
+              >
+                <span className="text-base font-semibold text-white">
+                  Explore my work
+                </span>
+                <span className="mt-0.5 text-xs font-medium text-[#aab4c3]">
+                  {CONFIG.projects.length} projects · {liveCount} live in
+                  production
+                </span>
+              </a>
+            </div>
+
+            <div className="mt-7 max-w-md">
+              <ul
+                aria-label="Social profiles"
+                className="flex flex-wrap justify-center gap-2.5"
+              >
+                {CONFIG.social.map(({ platform, url, icon: Icon }) => {
+                  const label =
+                    Icon === Mail
+                      ? "Email"
+                      : Icon === Twitter
+                        ? "X"
+                        : platform === "Github"
+                          ? "GitHub"
+                          : "LinkedIn";
+                  const external = !url.startsWith("mailto:");
+                  return (
+                    <li key={platform}>
+                      <a
+                        href={url}
+                        title={label}
+                        aria-label={
+                          external ? `${label} (opens in a new tab)` : label
+                        }
+                        target={external ? "_blank" : undefined}
+                        rel={external ? "noopener noreferrer" : undefined}
+                        className={`grid size-11 place-items-center rounded-md border border-[#2a3341] bg-[#0d121c] text-[#d5dce6] transition-colors hover:border-[#3e7a35] hover:bg-[#121a14] hover:text-white ${FOCUS}`}
+                      >
+                        <Icon
+                          aria-hidden="true"
+                          className="size-[18px]"
+                          strokeWidth={1.8}
+                        />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-3 text-center text-sm leading-relaxed text-[#9aa4b2]">
+                Find me on GitHub, LinkedIn and X, or{" "}
+                <a href={`mailto:${CONFIG.personal.email}`} className={LINK}>
+                  send an email
+                </a>
+                .
+              </p>
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <CodePanel
+              files={heroSnippets()}
+              label="Profile snippets"
+              minLines={14}
+            />
+            <p className="mt-5 text-center text-sm leading-relaxed text-[#c9d1d9]">
+              Learn more about how I build things in my{" "}
+              <Link href="/blogs" className={LINK}>
+                blog posts
+              </Link>
+              .
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* ── ABOUT ─────────────────────────────────────────────── */
+function About() {
+  const [, , ...bio] = CONFIG.personal.bio;
+  const stats = [
+    {
+      value: CONFIG.projects.length,
+      label: "Projects built",
+      Icon: FolderOpen,
+    },
+    {
+      value: CONFIG.projects.filter((p) => p.status === "Live").length,
+      label: "Live in production",
+      Icon: Globe,
+    },
+    {
+      value: CERTIFICATIONS.length,
+      label: CERTIFICATIONS.length === 1 ? "Certification" : "Certifications",
+      Icon: ShieldCheck,
+    },
+  ];
+  return (
+    <section
+      aria-labelledby="about-heading"
+      className="border-t border-[#1f2733] py-16 sm:py-20"
+    >
+      <div className="grid min-w-0 gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+        <div className="min-w-0">
+          <SectionHeading
+            title="Engineering, from circuits to the cloud"
+            id="about-heading"
+            icon={Sparkles}
+            eyebrow="About"
+          />
+          <div className="-mt-4 space-y-4">
+            {bio.map((paragraph, i) => (
+              <p
+                key={i}
+                className="text-base leading-8 text-[#c9d1d9] sm:text-lg sm:leading-8"
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </div>
+        <ul className="grid min-w-0 grid-cols-1 gap-3 self-end sm:grid-cols-3 lg:grid-cols-1">
+          {stats.map(({ value, label, Icon }) => (
+            <li
+              key={label}
+              className="flex items-center gap-4 rounded-lg border border-[#232b38] bg-[#111824] px-5 py-4"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-md border border-[#3e7a35] bg-[#417e38]/15 text-[#99cc7d]">
+                <Icon aria-hidden="true" className="size-5" strokeWidth={2} />
+              </span>
+              <div className="min-w-0">
+                <p className="font-mono text-2xl font-semibold leading-none tabular-nums text-white">
+                  {String(value).padStart(2, "0")}
+                </p>
+                <p className="mt-1.5 text-sm text-[#aab4c3]">{label}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ── PROJECTS ──────────────────────────────────────────── */
+function fileName(path: string) {
+  return path.split("/").pop() || path;
+}
+
+function ProjectPreview({
+  images,
+  title,
+  host,
+}: {
+  images: string[];
+  title: string;
+  host: string | null;
+}) {
+  const [index, setIndex] = useState(0);
+  const [failed, setFailed] = useState<string[]>([]);
+  const baseId = useId();
+  const total = images.length;
+  if (!total) return null;
+  const current = images[index];
+  const go = (step: number) => setIndex((i) => (i + step + total) % total);
+
+  return (
+    <figure
+      aria-label={`${title} screenshots`}
+      className="min-w-0 overflow-hidden rounded-lg border border-[#2a3341] bg-[#0a0e15] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]"
+      onKeyDown={(event) => {
+        if (total < 2) return;
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          go(-1);
+        }
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          go(1);
+        }
+      }}
+    >
+      <div
+        role="tablist"
+        aria-label={`${title} screenshots`}
+        className="flex gap-6 overflow-x-auto border-b border-[#232b38] px-4 [scrollbar-width:none]"
+      >
+        {images.map((image, i) => {
+          const selected = i === index;
+          return (
+            <button
+              key={image}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={`${baseId}-panel`}
+              onClick={() => setIndex(i)}
+              className={`relative shrink-0 rounded-sm py-3 text-sm font-semibold transition-colors ${FOCUS} ${
+                selected ? "text-[#84ba64]" : "text-[#e6edf3] hover:text-white"
+              }`}
+            >
+              {fileName(image)}
+              {selected && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[#84ba64]"
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <div
+        id={`${baseId}-panel`}
+        role="tabpanel"
+        className="relative aspect-video bg-[#0a0e15]"
+      >
+        {failed.includes(current) ? (
+          <div className="grid h-full place-content-center justify-items-center gap-2 text-sm text-[#9aa4b2]">
+            <Code2 aria-hidden="true" className="size-5" />
+            Preview unavailable
+          </div>
+        ) : (
+          <Image
+            key={current}
+            src={current}
+            alt={`${title} screenshot ${index + 1}`}
+            fill
+            sizes="(min-width: 1152px) 540px, (min-width: 1024px) 46vw, 100vw"
+            onError={() =>
+              setFailed((items) =>
+                items.includes(current) ? items : [...items, current],
+              )
+            }
+            className="object-contain"
+          />
+        )}
+      </div>
+      <figcaption className="flex min-w-0 items-center justify-between gap-3 border-t border-[#232b38] px-4 py-2">
+        <span className="min-w-0 truncate text-sm text-[#c9d1d9]">
+          {host ?? "Screenshots"}
+        </span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span
+            aria-live="polite"
+            className="mr-1 font-mono text-xs tabular-nums text-[#9aa4b2]"
+          >
+            {index + 1} / {total}
+          </span>
+          {total > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous screenshot"
+                aria-controls={`${baseId}-panel`}
+                onClick={() => go(-1)}
+                className={`grid size-9 place-items-center rounded-md border border-[#2f3846] bg-[#161d28] text-[#e6edf3] transition-colors hover:bg-[#1c2532] ${FOCUS}`}
+              >
+                <ChevronLeft aria-hidden="true" className="size-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next screenshot"
+                aria-controls={`${baseId}-panel`}
+                onClick={() => go(1)}
+                className={`grid size-9 place-items-center rounded-md border border-[#2f3846] bg-[#161d28] text-[#e6edf3] transition-colors hover:bg-[#1c2532] ${FOCUS}`}
+              >
+                <ChevronRight aria-hidden="true" className="size-4" />
+              </button>
+            </>
+          )}
+        </div>
+      </figcaption>
+    </figure>
+  );
+}
+
 const PROJECT_ICONS = [HardDrive, BrainCircuit, ShieldCheck];
 
 function ProjectEntry({ project, index }: { project: Project; index: number }) {
   const Icon = PROJECT_ICONS[index] ?? FolderOpen;
   const titleId = useId();
   const live = project.status === "Live";
-  const reveal = useReveal();
+  const host = project.links.live ? new URL(project.links.live).host : null;
+
   return (
-    <motion.article
-      {...reveal}
+    <article
       id={projectId(project)}
       aria-labelledby={titleId}
-      className={`grid min-w-0 scroll-mt-28 items-start gap-4 border-b border-white/10 pb-6 last:border-b-0 last:pb-0 sm:gap-5 ${project.images.length ? "lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]" : ""}`}
+      className="grid min-w-0 scroll-mt-24 items-start gap-8 border-t border-[#1f2733] pt-12 first:border-t-0 first:pt-0 lg:grid-cols-2 lg:gap-12"
     >
-      <div className={`${CARD_SURFACE} p-4 sm:p-5 lg:p-6`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <span className={`${ACCENT_ICON} size-10 sm:size-11`}>
-              <Icon aria-hidden="true" className="size-5" strokeWidth={2} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-neutral-200">
-                {project.type}
-              </p>
-              <p className="mt-0.5 text-sm font-medium text-neutral-200">
-                {project.year}
-              </p>
-            </div>
-          </div>
-          <span
-            className={`inline-flex max-w-full shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${live ? "bg-emerald-400/15 text-emerald-200" : "bg-[#1c1c1c] text-neutral-200"}`}
-          >
-            <span
-              aria-hidden="true"
-              className={`size-2 rounded-full ${live ? "bg-green-300" : "bg-neutral-400"}`}
-            />
-            {project.status}
+      <div className="min-w-0">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-md border border-[#3e7a35] bg-[#417e38]/15 text-[#99cc7d]">
+            <Icon aria-hidden="true" className="size-5" strokeWidth={2} />
+          </span>
+          <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa4b2]">
+            Project {String(index + 1).padStart(2, "0")}
           </span>
         </div>
-        <div className="mt-4 min-w-0">
-          <h3
-            id={titleId}
-            className="text-xl font-semibold leading-tight tracking-tight text-neutral-50 [overflow-wrap:anywhere] sm:text-2xl"
-          >
-            {project.title}
-          </h3>
-          <div
-            className={`mt-3 space-y-3 text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere] ${project.images.length ? "" : "max-w-3xl"}`}
-          >
-            {project.description.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
-            ))}
+
+        <h3
+          id={titleId}
+          className="mt-5 break-words text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl"
+        >
+          {project.title}
+        </h3>
+
+        <dl className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#c9d1d9]">
+          <div className="flex items-center gap-2">
+            <dt>Year</dt>
+            <dd>
+              <Chip>{project.year}</Chip>
+            </dd>
           </div>
+          <div className="flex items-center gap-2">
+            <dt>Type</dt>
+            <dd>
+              <Chip>{project.type}</Chip>
+            </dd>
+          </div>
+          <div className="flex items-center gap-2">
+            <dt>Status</dt>
+            <dd>
+              <Chip tone={live ? "green" : "blue"}>
+                <span
+                  aria-hidden="true"
+                  className={`size-1.5 rounded-full ${live ? "bg-[#84ba64]" : "bg-[#6cb0ef]"}`}
+                />
+                {project.status}
+              </Chip>
+            </dd>
+          </div>
+        </dl>
+
+        <div className="mt-5 space-y-4 break-words text-base leading-7 text-[#c9d1d9]">
+          {project.description.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
         </div>
-        <div className="mt-5 border-t border-white/10 pt-4">
-          <p className="mb-2 text-xs font-semibold text-neutral-200">
-            Built with
-          </p>
-          <Tags items={project.technologies} />
-          <div className="mt-5 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-            {project.links.live && (
-              <ActionButton
-                href={project.links.live}
-                icon={ExternalLink}
-                primary
-                external
-              >
-                Open project
-              </ActionButton>
-            )}
-            {project.links.repo && (
-              <ActionButton href={project.links.repo} icon={Github} external>
-                Source code
-              </ActionButton>
-            )}
-          </div>
+
+        <p className="mb-3 mt-7 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa4b2]">
+          Built with
+        </p>
+        <Tags items={project.technologies} />
+
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {project.links.live && (
+            <ActionButton
+              href={project.links.live}
+              icon={ExternalLink}
+              variant="solid"
+              external
+            >
+              Open {projectName(project)}
+            </ActionButton>
+          )}
+          {project.links.repo && (
+            <ActionButton
+              href={project.links.repo}
+              icon={Github}
+              variant={project.links.live ? "outline" : "solid"}
+              external
+            >
+              Source code
+            </ActionButton>
+          )}
         </div>
       </div>
-      {project.images.length > 0 && (
-        <ProjectBanner images={project.images} title={project.title} />
-      )}
-    </motion.article>
+
+      <div className="min-w-0">
+        {project.images.length > 0 ? (
+          <ProjectPreview
+            images={project.images}
+            title={project.title}
+            host={host}
+          />
+        ) : (
+          <CodePanel
+            files={[projectSnippet(project)]}
+            label={`${project.title} config`}
+          />
+        )}
+      </div>
+    </article>
+  );
+}
+
+function Projects() {
+  return (
+    <section
+      aria-labelledby="projects-heading"
+      className="border-t border-[#1f2733] py-16 sm:py-20"
+    >
+      <SectionHeading
+        title="Selected projects"
+        id="projects-heading"
+        icon={FolderOpen}
+        eyebrow="Portfolio"
+        description="A collection of applications exploring cloud infrastructure, security and applied AI."
+      />
+      <div className="grid min-w-0 gap-12">
+        {CONFIG.projects.map((project, index) => (
+          <ProjectEntry key={project.title} project={project} index={index} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ── EXPERIENCE ────────────────────────────────────────── */
+function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
+  const current = entry.endDate === null;
+  const titleId = useId();
+  const isInternship = entry.employmentType.toLowerCase() === "internship";
+  const status = current
+    ? "Current position"
+    : isInternship
+      ? "Completed internship"
+      : "Previous position";
+  const hasFullName =
+    entry.companyFullName &&
+    entry.companyFullName.trim().toLowerCase() !==
+      entry.company.trim().toLowerCase();
+  const links = (entry.links ?? []).filter(
+    (link) => link.label.trim() && link.href.trim() && link.href !== "#",
+  );
+
+  return (
+    <li className="group relative min-w-0 pb-8 pl-8 last:pb-0 sm:pl-10">
+      <span
+        aria-hidden="true"
+        className="absolute bottom-0 left-[7px] top-6 w-px bg-[#232b38] group-last:hidden"
+      />
+      <span
+        aria-hidden="true"
+        className={`absolute left-0 top-6 size-[15px] rounded-full border-2 ${
+          current
+            ? "border-[#84ba64] bg-[#417e38] shadow-[0_0_0_4px_rgba(95,160,78,0.18)]"
+            : "border-[#4a5566] bg-[#0d121c]"
+        }`}
+      />
+
+      <article
+        id={`experience-${entry.id}`}
+        aria-labelledby={titleId}
+        className={`min-w-0 scroll-mt-24 rounded-lg border bg-[#111824] p-5 sm:p-7 ${
+          current ? "border-[#2f4a2c]" : "border-[#232b38]"
+        }`}
+      >
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Chip tone={current ? "green" : "neutral"}>
+            {current ? (
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-[#84ba64]"
+              />
+            ) : (
+              <CheckCircle2 aria-hidden="true" className="size-3.5" />
+            )}
+            {status}
+          </Chip>
+          <Chip tone="blue">{entry.employmentType}</Chip>
+        </div>
+
+        <h3
+          id={titleId}
+          className="mt-5 break-words text-xl font-semibold leading-snug tracking-tight text-white sm:text-2xl"
+        >
+          {entry.role}
+        </h3>
+        <p className="mt-1 break-words text-base font-semibold text-[#84ba64]">
+          {entry.company}
+        </p>
+        {hasFullName && (
+          <p className="mt-0.5 break-words text-sm leading-relaxed text-[#aab4c3]">
+            {entry.companyFullName}
+          </p>
+        )}
+
+        <div className="mt-4 flex min-w-0 flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-[#aab4c3]">
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
+            <time dateTime={entry.startDate}>
+              {formatExperienceDate(entry.startDate)}
+            </time>
+            <span aria-hidden="true">–</span>
+            {entry.endDate === null ? (
+              <span className="text-[#99cc7d]">Present</span>
+            ) : (
+              <time dateTime={entry.endDate}>
+                {formatExperienceDate(entry.endDate)}
+              </time>
+            )}
+          </span>
+          {entry.location && (
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <MapPin aria-hidden="true" className="size-4 shrink-0" />
+              <span className="min-w-0 break-words">{entry.location}</span>
+            </span>
+          )}
+        </div>
+
+        {entry.description && (
+          <p className="mt-5 break-words text-base leading-7 text-[#c9d1d9]">
+            {entry.description}
+          </p>
+        )}
+        {!!entry.highlights?.length && (
+          <>
+            <h4 className="mt-6 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa4b2]">
+              {entry.highlightsTitle ?? "Key responsibilities & contributions"}
+            </h4>
+            <ul className="mt-3 list-disc space-y-2 break-words pl-5 text-base leading-7 text-[#c9d1d9] marker:text-[#84ba64]">
+              {entry.highlights.map((highlight, index) => (
+                <li key={index}>{highlight}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        {!!entry.skills?.length && (
+          <div className="mt-6">
+            <Tags items={entry.skills} logos={false} />
+          </div>
+        )}
+        {links.length > 0 && (
+          <div className="mt-6 flex flex-col gap-1 border-t border-[#232b38] pt-3 sm:flex-row sm:flex-wrap sm:gap-5">
+            {links.map((link, index) => (
+              <ActionButton
+                key={`${link.href}-${index}`}
+                href={link.href}
+                icon={link.download ? Download : undefined}
+                external={link.external ?? /^https?:\/\//i.test(link.href)}
+                download={link.download}
+              >
+                {link.label}
+              </ActionButton>
+            ))}
+          </div>
+        )}
+      </article>
+    </li>
+  );
+}
+
+function Experience() {
+  const entries = getExperienceEntries();
+  if (!entries.length) return null;
+  return (
+    <section
+      aria-labelledby="experience-heading"
+      className="border-t border-[#1f2733] py-16 sm:py-20"
+    >
+      <SectionHeading
+        title="Experience"
+        id="experience-heading"
+        icon={BriefcaseBusiness}
+        eyebrow="Career journey"
+        description="Professional experience, internships and career milestones."
+      />
+      <ol className="min-w-0 max-w-4xl">
+        {entries.map((entry) => (
+          <ExperienceItem key={entry.id} entry={entry} />
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -883,15 +1830,7 @@ const SKILL_PURPOSE: Record<string, string> = {
   "Git Terminal": "Command-line version control",
   "VS Code": "Code editing and development",
 };
-const GROUPS = [
-  { key: "Cloud & DevOps", label: "Cloud & DevOps", Icon: Cloud },
-  { key: "Frontend & Build", label: "Frontend", Icon: Code2 },
-  { key: "Database & Authentication", label: "Data & Auth", Icon: Database },
-  { key: "AI Tools I use", label: "AI tools", Icon: BrainCircuit },
-  { key: "Version Control & Tools", label: "Developer tools", Icon: Terminal },
-] as const;
 
-type SkillGroup = (typeof GROUPS)[number]["key"];
 function skillKey(name: string) {
   const key = name.toLowerCase().replace(/[^a-z0-9]/g, "");
   if (key.startsWith("nextjs")) return "nextjs";
@@ -914,10 +1853,9 @@ function SkillsExplorer() {
   const [selected, setSelected] = useState<SkillGroup | "all">("all");
   const [search, setSearch] = useState("");
   const searchId = useId();
-  const reveal = useReveal();
   const groups = GROUPS.map((group) => ({
     ...group,
-    skills: CONFIG.skills[group.key],
+    skills: CONFIG.skills[group.key] as string[],
   }));
   const total = groups.reduce((sum, group) => sum + group.skills.length, 0);
   const query = search.trim().toLowerCase();
@@ -931,85 +1869,105 @@ function SkillsExplorer() {
     }))
     .filter((group) => group.skills.length > 0);
   const count = results.reduce((sum, group) => sum + group.skills.length, 0);
+  const filters = [
+    { key: "all" as const, label: "All", Icon: Layers3, size: total },
+    ...groups.map(({ key, label, Icon, skills }) => ({
+      key,
+      label,
+      Icon,
+      size: skills.length,
+    })),
+  ];
+
   return (
     <div className="min-w-0">
-      <div className={`${CARD_SURFACE} p-4 sm:p-5 lg:p-6`}>
-        <label
-          htmlFor={searchId}
-          className="mb-2.5 block text-sm font-semibold text-neutral-100"
-        >
-          Find a technology
-        </label>
-        <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-[#555555] bg-[#0a0a0a] px-3 focus-within:border-[#91c8ff] focus-within:ring-1 focus-within:ring-[#91c8ff]">
-          <Search
-            aria-hidden="true"
-            className="size-5 shrink-0 text-neutral-200"
-          />
-          <input
-            id={searchId}
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name or purpose…"
-            className="min-h-12 min-w-0 w-full flex-1 bg-transparent text-base text-neutral-100 outline-none placeholder:text-neutral-300 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {search && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => setSearch("")}
-              className={ICON_BUTTON}
-            >
-              <X aria-hidden="true" className="size-5" />
-            </button>
-          )}
+      <div className="min-w-0 overflow-hidden rounded-lg border border-[#2a3341] bg-[#0a0e15]">
+        <div className="p-4 sm:p-5">
+          <label
+            htmlFor={searchId}
+            className="mb-2.5 block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#9aa4b2]"
+          >
+            Find a technology
+          </label>
+          <div className="flex min-w-0 items-center gap-2 rounded-md border border-[#2f3846] bg-[#111824] pl-3.5 pr-1 transition-colors focus-within:border-[#5fa04e] focus-within:ring-1 focus-within:ring-[#5fa04e] motion-reduce:transition-none">
+            <Search
+              aria-hidden="true"
+              className="size-4 shrink-0 text-[#9aa4b2]"
+            />
+            <input
+              id={searchId}
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by name or purpose…"
+              className="min-h-12 w-full min-w-0 flex-1 bg-transparent text-base text-white outline-none placeholder:text-[#8591a3]"
+            />
+            {search && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setSearch("")}
+                className={`grid size-10 shrink-0 place-items-center rounded-md text-[#c9d1d9] transition-colors hover:bg-white/5 hover:text-white ${FOCUS}`}
+              >
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            )}
+          </div>
         </div>
         <div
           role="group"
           aria-label="Technology filters"
-          className="mt-3 grid min-w-0 grid-cols-1 gap-2 min-[360px]:grid-cols-2 md:flex md:flex-wrap"
+          className="flex gap-6 overflow-x-auto border-t border-[#232b38] px-4 sm:px-5 [scrollbar-width:none]"
         >
-          <button
-            type="button"
-            aria-pressed={selected === "all"}
-            onClick={() => setSelected("all")}
-            className={`${BUTTON_BASE} ${selected === "all" ? "border border-[#546e9c] bg-[#202d48] text-[#e0e5ff]" : BUTTON_DARK}`}
-          >
-            <Layers3
-              aria-hidden="true"
-              className="size-4 shrink-0"
-              strokeWidth={3}
-            />{" "}
-            All ({total})
-          </button>
-          {groups.map(({ key, label, Icon, skills }) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={selected === key}
-              onClick={() => setSelected(key)}
-              className={`${BUTTON_BASE} ${selected === key ? "border border-[#546e9c] bg-[#202d48] text-[#e0e5ff]" : BUTTON_DARK}`}
-            >
-              <Icon aria-hidden="true" className="size-4 shrink-0" />
-              <span className="min-w-0 [overflow-wrap:anywhere]">
-                {label} ({skills.length})
-              </span>
-            </button>
-          ))}
+          {filters.map(({ key, label, Icon, size }) => {
+            const active = selected === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelected(key)}
+                className={`relative inline-flex shrink-0 items-center gap-2 rounded-sm py-3.5 text-sm font-semibold transition-colors ${FOCUS} ${
+                  active ? "text-[#84ba64]" : "text-[#e6edf3] hover:text-white"
+                }`}
+              >
+                <Icon aria-hidden="true" className="size-4 shrink-0" />
+                {label}
+                <span
+                  className={`font-mono text-xs font-medium ${active ? "text-[#84ba64]" : "text-[#9aa4b2]"}`}
+                >
+                  {size}
+                </span>
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-0.5 rounded-full bg-[#84ba64]"
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
-        <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-white/10 pt-3 text-xs text-neutral-200">
-          <span>Technology index</span>
-          <span role="status" className="tabular-nums">
+        <div className="flex flex-wrap justify-between gap-2 border-t border-[#232b38] px-4 py-2.5 text-sm sm:px-5">
+          <span className="text-[#c9d1d9]">Technology index</span>
+          <span
+            role="status"
+            className="font-mono text-xs leading-5 tabular-nums text-[#9aa4b2]"
+          >
             {count} of {total} technologies
           </span>
         </div>
       </div>
+
       {results.length === 0 ? (
-        <div className={`${CARD_SURFACE} mt-5 px-4 py-10 text-center sm:px-6`}>
-          <p className="text-lg font-medium text-neutral-100">
+        <div className="mt-6 min-w-0 rounded-lg border border-[#232b38] bg-[#111824] px-4 py-12 text-center sm:px-6">
+          <p className="text-lg font-semibold text-white">
             No matching technologies.
           </p>
-          <p className="mt-2 text-sm text-neutral-200">
+          <p className="mt-2 text-sm text-[#aab4c3]">
             Try another keyword or category.
           </p>
           <button
@@ -1018,69 +1976,65 @@ function SkillsExplorer() {
               setSearch("");
               setSelected("all");
             }}
-            className={`${BUTTON_BASE} ${BUTTON_DARK} mt-5`}
+            className={`mt-5 inline-flex min-h-11 items-center justify-center rounded-md border border-[#2f3846] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[#4a5566] hover:bg-[#151c27] ${FOCUS}`}
           >
             Reset filters
           </button>
         </div>
       ) : (
-        <div className="mt-5 space-y-5">
+        <div className="mt-8 space-y-10">
           {results.map((group) => (
-            <motion.section key={group.key} {...reveal} className="min-w-0">
-              <h3 className="mb-3 flex min-w-0 items-center gap-2.5 text-base font-semibold text-neutral-100 sm:text-lg">
+            <section key={group.key} className="min-w-0" aria-label={group.key}>
+              <h3 className="mb-4 flex min-w-0 items-center gap-2.5 text-lg font-semibold text-white">
                 <group.Icon
                   aria-hidden="true"
-                  className="size-5 shrink-0 text-neutral-200"
+                  className="size-4 shrink-0 text-[#84ba64]"
                 />
-                <span className="min-w-0 [overflow-wrap:anywhere]">
-                  {group.key}
-                </span>
-                <span className="ml-auto text-xs font-normal tabular-nums text-neutral-200">
+                <span className="min-w-0 break-words">{group.key}</span>
+                <span className="ml-auto rounded-md border border-[#2f3846] px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-[#aab4c3]">
                   {group.skills.length}
                 </span>
               </h3>
-              <dl className="grid min-w-0 grid-cols-1 items-stretch gap-2.5 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
+              <dl className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {group.skills.map((skill) => {
                   const references = projectReferences(skill);
                   return (
                     <div
                       key={skill}
-                      className={`${CARD_SURFACE} flex flex-col p-4 transition-colors hover:border-white/20 motion-reduce:transition-none sm:p-5`}
+                      className="flex min-w-0 flex-col rounded-lg border border-[#232b38] bg-[#111824] p-4 transition-colors hover:border-[#36414f] motion-reduce:transition-none sm:p-5"
                     >
-                      <dt className="flex min-w-0 items-center gap-2.5 text-sm font-semibold leading-[1.7] text-neutral-100">
+                      <dt className="flex min-w-0 items-center gap-2.5 text-[15px] font-semibold leading-snug text-white">
                         <TechnologyIcon name={skill} />
-                        <span className="min-w-0 [overflow-wrap:anywhere]">
-                          {skill}
-                        </span>
+                        <span className="min-w-0 break-words">{skill}</span>
                       </dt>
-                      <dd className="mt-1.5 flex flex-1 flex-col text-sm leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
+                      <dd className="mt-2 flex flex-1 flex-col break-words text-sm leading-6 text-[#aab4c3]">
                         {SKILL_PURPOSE[skill] ?? ""}
                         {references.length > 0 && (
-                          <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
-                            <span className="text-xs text-neutral-200">
+                          <span className="mt-auto flex flex-wrap items-center gap-x-3 pt-3">
+                            <span className="font-mono text-xs text-[#9aa4b2]">
                               Used in
                             </span>
                             {references.map((project) => (
                               <a
                                 key={project.id}
                                 href={`#${project.id}`}
-                                className={TEXT_LINK}
+                                className={`${LINK} min-h-8 text-sm`}
                               >
                                 {project.name}
                                 <ArrowUpRight
                                   aria-hidden="true"
-                                  className={LINK_ARROW}
+                                  className="size-3.5 shrink-0"
                                 />
                               </a>
                             ))}
-                          </div>
+                          </span>
                         )}
                       </dd>
                     </div>
                   );
                 })}
               </dl>
-            </motion.section>
+            </section>
           ))}
         </div>
       )}
@@ -1088,204 +2042,20 @@ function SkillsExplorer() {
   );
 }
 
-/* ── EXPERIENCE ────────────────────────────────────────── */
-const experienceDateFormatter = new Intl.DateTimeFormat("en-GB", {
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-function formatExperienceDate(value: string) {
-  const date = new Date(`${value}-01T00:00:00Z`);
-  return Number.isNaN(date.getTime())
-    ? value
-    : experienceDateFormatter.format(date);
-}
-
-// The same source of truth powers the hero and career timeline.
-function getExperienceEntries(): ExperienceEntry[] {
-  return [...CONFIG.experience].sort((a, b) => {
-    const currentFirst =
-      Number(b.endDate === null) - Number(a.endDate === null);
-    return currentFirst || b.startDate.localeCompare(a.startDate);
-  });
-}
-
-function ExperienceItem({ entry }: { entry: ExperienceEntry }) {
-  const current = entry.endDate === null;
-  const titleId = useId();
-  const reveal = useReveal();
-  const isInternship = entry.employmentType.toLowerCase() === "internship";
-  const status = current
-    ? "Current position"
-    : isInternship
-      ? "Completed internship"
-      : "Previous position";
-  const hasFullName =
-    entry.companyFullName &&
-    entry.companyFullName.trim().toLowerCase() !==
-      entry.company.trim().toLowerCase();
-  const links = (entry.links ?? []).filter(
-    (link) => link.label.trim() && link.href.trim() && link.href !== "#",
-  );
-
+function Skills() {
   return (
-    <li className="group relative min-w-0 pb-5 pl-5 last:pb-0 sm:pb-6 sm:pl-8">
-      <span
-        aria-hidden="true"
-        className="absolute bottom-0 left-0 top-8 w-px bg-white/15 group-last:hidden"
-      />
-      <span
-        aria-hidden="true"
-        className={`absolute -left-1.5 top-8 size-3 rounded-full ring-4 ring-[#101010] ${
-          current ? "bg-emerald-400" : "bg-neutral-500"
-        }`}
-      />
-
-      <motion.article
-        {...reveal}
-        id={`experience-${entry.id}`}
-        aria-labelledby={titleId}
-        className={`${CARD_SURFACE} scroll-mt-28 p-4 sm:p-5 lg:p-6 ${
-          current ? "ring-1 ring-emerald-400/25" : ""
-        }`}
-      >
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-          <span
-            className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
-              current
-                ? "bg-emerald-400/10 text-emerald-200"
-                : "bg-white/5 text-neutral-200"
-            }`}
-          >
-            {current ? (
-              <span
-                aria-hidden="true"
-                className="relative flex size-2 shrink-0"
-              >
-                <span className="relative size-2 rounded-full bg-emerald-400" />
-              </span>
-            ) : (
-              <CheckCircle2 aria-hidden="true" className="size-3.5 shrink-0" />
-            )}
-            {status}
-          </span>
-          <span className="max-w-full rounded-full bg-[#ff9100] px-3 py-1.5 text-sm font-semibold text-black [overflow-wrap:anywhere]">
-            {entry.employmentType}
-          </span>
-        </div>
-
-        <div className="mt-5 flex min-w-0 items-start gap-3 sm:gap-4">
-          <span className={`${ACCENT_ICON} size-10 sm:size-11`}>
-            <BriefcaseBusiness
-              aria-hidden="true"
-              className="size-5"
-              strokeWidth={1.8}
-            />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h3
-              id={titleId}
-              className="text-xl font-semibold leading-snug tracking-tight text-neutral-50 [overflow-wrap:anywhere] sm:text-2xl"
-            >
-              {entry.role}
-            </h3>
-            <p className="mt-1.5 text-base font-medium text-[#a8ccff] [overflow-wrap:anywhere] sm:text-lg">
-              {entry.company}
-            </p>
-            {hasFullName && (
-              <p className="mt-1 text-sm leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
-                {entry.companyFullName}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-4 flex min-w-0 flex-col gap-2 text-sm text-neutral-200 sm:flex-row sm:flex-wrap sm:gap-x-5">
-          <span className="inline-flex flex-wrap items-center gap-1.5">
-            <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
-            <time dateTime={entry.startDate}>
-              {formatExperienceDate(entry.startDate)}
-            </time>
-            <span>–</span>
-            {entry.endDate === null ? (
-              <span className="font-medium text-emerald-200">Present</span>
-            ) : (
-              <time dateTime={entry.endDate}>
-                {formatExperienceDate(entry.endDate)}
-              </time>
-            )}
-          </span>
-          {entry.location && (
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              <MapPin aria-hidden="true" className="size-4 shrink-0" />
-              <span className="min-w-0 [overflow-wrap:anywhere]">
-                {entry.location}
-              </span>
-            </span>
-          )}
-        </div>
-
-        {entry.description && (
-          <p className="mt-5 text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
-            {entry.description}
-          </p>
-        )}
-        {!!entry.highlights?.length && (
-          <>
-            <h4 className="mt-5 text-sm font-semibold text-neutral-100">
-              {entry.highlightsTitle ?? "Key responsibilities & contributions"}
-            </h4>
-            <ul className="mt-2.5 list-disc space-y-2 pl-5 text-base leading-[1.7] text-neutral-200 marker:text-neutral-300 [overflow-wrap:anywhere]">
-              {entry.highlights.map((highlight, index) => (
-                <li key={index}>{highlight}</li>
-              ))}
-            </ul>
-          </>
-        )}
-        {!!entry.skills?.length && (
-          <div className="mt-5">
-            <Tags items={entry.skills} logos={false} />
-          </div>
-        )}
-        {links.length > 0 && (
-          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-            {links.map((link, index) => (
-              <ActionButton
-                key={`${link.href}-${index}`}
-                href={link.href}
-                icon={link.download ? Download : ArrowUpRight}
-                external={link.external ?? /^https?:\/\//i.test(link.href)}
-                download={link.download}
-              >
-                {link.label}
-              </ActionButton>
-            ))}
-          </div>
-        )}
-      </motion.article>
-    </li>
-  );
-}
-
-function Experience() {
-  const entries = getExperienceEntries();
-  if (!entries.length) return null;
-
-  return (
-    <section aria-labelledby="experience-heading" className="min-w-0">
+    <section
+      aria-labelledby="skills-heading"
+      className="border-t border-[#1f2733] py-16 sm:py-20"
+    >
       <SectionHeading
-        title="Experience"
-        id="experience-heading"
-        icon={BriefcaseBusiness}
-        eyebrow="Career journey"
-        description="Professional experience, internships and career milestones."
+        title="Skills & tools"
+        id="skills-heading"
+        icon={Layers3}
+        eyebrow="Technology stack"
+        description="Explore the tools I use and see how they connect to my projects."
       />
-      <ol className="ml-2 min-w-0">
-        {entries.map((entry) => (
-          <ExperienceItem key={entry.id} entry={entry} />
-        ))}
-      </ol>
+      <SkillsExplorer />
     </section>
   );
 }
@@ -1293,7 +2063,6 @@ function Experience() {
 /* ── EDUCATION & CERTIFICATIONS ────────────────────────── */
 function Education() {
   const edu = CONFIG.education;
-  const reveal = useReveal();
   return (
     <section
       aria-labelledby="education-heading"
@@ -1305,24 +2074,21 @@ function Education() {
         icon={GraduationCap}
         eyebrow="Academic background"
       />
-      <motion.article
-        {...reveal}
-        className={`${CARD_SURFACE} flex flex-1 flex-col p-4 sm:p-5 lg:p-6`}
-      >
-        <span className={`${ACCENT_ICON} size-11`}>
+      <article className="flex min-w-0 flex-1 flex-col rounded-lg border border-[#232b38] bg-[#111824] p-5 sm:p-7">
+        <span className="grid size-11 shrink-0 place-items-center rounded-md border border-[#3e7a35] bg-[#417e38]/15 text-[#99cc7d]">
           <GraduationCap
             aria-hidden="true"
             className="size-5"
-            strokeWidth={1.7}
+            strokeWidth={1.9}
           />
         </span>
-        <h3 className="mt-5 text-xl font-semibold leading-tight tracking-tight text-neutral-50 [overflow-wrap:anywhere] sm:text-2xl">
+        <h3 className="mt-5 break-words text-xl font-semibold leading-tight tracking-tight text-white sm:text-2xl">
           {edu.institution}
         </h3>
-        <p className="mt-2 text-base font-medium text-neutral-200">
+        <p className="mt-2 text-base font-semibold text-[#84ba64]">
           {edu.degree} in {edu.field}
         </p>
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-neutral-200">
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-[#aab4c3]">
           <span className="inline-flex items-center gap-1.5">
             <MapPin aria-hidden="true" className="size-4 shrink-0" />
             {edu.location}
@@ -1332,24 +2098,33 @@ function Education() {
             {edu.period}
           </span>
         </div>
-        <p className="mt-4 text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
+        <p className="mt-4 break-words text-base leading-7 text-[#c9d1d9]">
           {edu.description}
         </p>
-        <div className="mt-auto flex flex-col gap-2.5 pt-6 sm:flex-row sm:flex-wrap">
-          <ActionButton href="/2200910200015.pdf" icon={Download} download>
+        <div className="mt-auto flex flex-col gap-3 pt-7 sm:flex-row sm:flex-wrap">
+          <ActionButton
+            href="/2200910200015.pdf"
+            icon={Download}
+            variant="solid"
+            download
+          >
             Download PDC
           </ActionButton>
-          <ActionButton href="/degreecertificate.pdf" icon={Download} download>
+          <ActionButton
+            href="/degreecertificate.pdf"
+            icon={Download}
+            variant="outline"
+            download
+          >
             DigiLocker verified PDC
           </ActionButton>
         </div>
-      </motion.article>
+      </article>
     </section>
   );
 }
 
 function Certifications() {
-  const reveal = useReveal();
   return (
     <section
       aria-labelledby="certifications-heading"
@@ -1363,338 +2138,150 @@ function Certifications() {
       />
       <div className="flex flex-1 flex-col gap-4">
         {CERTIFICATIONS.map((cert) => (
-          <motion.article
-            {...reveal}
+          <article
             key={cert.verifyUrl}
-            className="flex min-w-0 flex-1 flex-col items-start gap-3"
+            className="flex min-w-0 flex-1 flex-col rounded-lg border border-[#232b38] bg-[#111824] p-5 sm:p-7"
           >
             {cert.logo && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 src={cert.logo}
                 alt={`${cert.issuer} certification badge`}
-                loading="lazy"
-                decoding="async"
-                className="size-20 shrink-0 rounded-lg object-contain sm:size-24"
+                width={96}
+                height={96}
+                sizes="(min-width: 640px) 80px, 72px"
+                className="size-[72px] shrink-0 rounded-md object-contain sm:size-20"
               />
             )}
-            <div
-              className={`${CARD_SURFACE} flex w-full flex-1 flex-col p-4 sm:p-5 lg:p-6`}
-            >
-              <h3 className="text-xl font-semibold leading-tight tracking-tight text-neutral-50 [overflow-wrap:anywhere] sm:text-2xl">
-                {cert.title}
-              </h3>
-              <p className="mt-2 text-sm leading-[1.7] text-neutral-200">
-                {cert.issuer} · Issued {cert.issued}
-              </p>
-              <div className="mt-4">
-                <Tags items={cert.skills} logos={false} />
-              </div>
-              <div className="mt-auto pt-5">
-                <ActionButton
-                  href={cert.verifyUrl}
-                  icon={ArrowUpRight}
-                  external
-                >
-                  Verify credential
-                </ActionButton>
-              </div>
+            <h3 className="mt-5 break-words text-xl font-semibold leading-tight tracking-tight text-white sm:text-2xl">
+              {cert.title}
+            </h3>
+            <p className="mt-2 font-mono text-xs leading-relaxed text-[#aab4c3]">
+              {cert.issuer} · Issued {cert.issued}
+            </p>
+            <div className="mt-5">
+              <Tags items={cert.skills} logos={false} />
             </div>
-          </motion.article>
+            <div className="mt-auto pt-7">
+              <ActionButton
+                href={cert.verifyUrl}
+                icon={ShieldCheck}
+                variant="outline"
+                external
+              >
+                Verify credential
+              </ActionButton>
+            </div>
+          </article>
         ))}
       </div>
     </section>
   );
 }
 
-function Hero() {
-  const reducedMotion = useReducedMotion();
-  const [profileOk, setProfileOk] = useState(true);
-  const [tagline, summary, ...bio] = CONFIG.personal.bio;
-  const currentRole = getExperienceEntries().find(
-    (entry) => entry.endDate === null,
-  );
-  const stats = [
-    {
-      value: CONFIG.projects.length,
-      label: "Projects built",
-      Icon: FolderOpen,
-    },
-    {
-      value: CONFIG.projects.filter((project) => project.status === "Live")
-        .length,
-      label: "Live projects",
-      Icon: Globe,
-    },
-    { value: CERTIFICATIONS.length, label: "Certification", Icon: ShieldCheck },
-  ];
+/* ── CONTACT & FOOTER ──────────────────────────────────── */
+function Contact() {
   return (
-    <motion.header
-      id="profile-top"
-      className="min-w-0 scroll-mt-28"
-      initial={reducedMotion ? false : { opacity: 0.96, y: 5 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reducedMotion ? 0 : 0.3, ease: "easeOut" }}
+    <section
+      aria-labelledby="contact-heading"
+      className="relative isolate overflow-hidden border-t border-[#1f2733]"
     >
-      <div className="grid min-w-0 items-center gap-6 md:grid-cols-[minmax(0,1fr)_160px] md:gap-8 lg:grid-cols-[minmax(0,1fr)_200px]">
-        <div className="flex min-w-0 flex-col items-center text-center md:items-start md:text-left">
-          <p className="flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-[#b8c7e9] md:justify-start">
-            <span
-              aria-hidden="true"
-              className="size-2 rounded-full bg-[#91b6ee]"
-            />{" "}
-            Engineering &amp; technology
-          </p>
-          <h1 className="mt-3 max-w-full text-[clamp(2rem,6vw,3.75rem)] font-semibold leading-tight tracking-tight text-neutral-50 [overflow-wrap:anywhere]">
-            Kinshuk Jain<span className="text-neutral-300">.</span>
-          </h1>
-          <p className="mt-3 max-w-2xl text-lg font-medium leading-snug text-[#c0d9f7] sm:text-xl lg:text-2xl">
-            {tagline}
-          </p>
-          <p className="mt-3 max-w-2xl text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
-            {summary}
-          </p>
-          {currentRole && (
-            <a
-              href={`#experience-${currentRole.id}`}
-              className="mt-5 inline-flex w-fit min-w-0 max-w-full items-center gap-3 rounded-lg border border-white/10 bg-[#101010] px-3 py-2.5 text-left transition-colors hover:bg-white/10 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#91c8ff]"
-            >
-              <span
-                aria-hidden="true"
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-400/10 text-emerald-300"
-              >
-                <BriefcaseBusiness className="size-4" strokeWidth={1.8} />
-              </span>
-              <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-200">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 shrink-0 rounded-full bg-emerald-400"
-                  />
-                  Currently working at {currentRole.company}
-                </span>
-                <span className="mt-0.5 block text-sm font-semibold text-neutral-100 [overflow-wrap:anywhere]">
-                  {currentRole.role}
-                </span>
-              </span>
-              <ArrowUpRight
-                aria-hidden="true"
-                className="ml-1 size-4 shrink-0 text-neutral-300"
-              />
-            </a>
-          )}
-          <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm text-neutral-200 md:justify-start">
-            <MapPin aria-hidden="true" className="size-4 shrink-0" />
-            {CONFIG.personal.location}
-          </p>
-          <div className="mt-6 flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center md:justify-start">
-            <ActionButton
-              href="/myresumekinshuk.pdf"
-              icon={Download}
-              primary
-              download
-            >
-              Download resume
-            </ActionButton>
-            <ActionButton href="#projects-heading" icon={ArrowDown}>
-              Explore my work
-            </ActionButton>
-            <ActionButton href="/blogs" icon={BookOpen}>
-              Read my blogs
-            </ActionButton>
-          </div>
-          <ul
-            aria-label="Social profiles"
-            className="mt-5 grid w-full min-w-0 grid-cols-1 gap-1 min-[340px]:grid-cols-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-center md:justify-start"
+      <HexBackdrop at="50% 50%" />
+      <div className={`${CONTAINER} py-20 text-center sm:py-28`}>
+        <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#84ba64]">
+          Get in touch
+        </p>
+        <h2
+          id="contact-heading"
+          className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl"
+        >
+          Let&apos;s connect.
+        </h2>
+        <p className="mx-auto mt-4 max-w-lg text-base leading-7 text-[#c9d1d9] sm:text-lg sm:leading-8">
+          Get in touch to discuss my work, technology or new opportunities.
+        </p>
+        <div className="mx-auto mt-9 grid max-w-md gap-3 sm:max-w-lg sm:grid-cols-2">
+          <ActionButton
+            href={`mailto:${CONFIG.personal.email}`}
+            icon={Mail}
+            variant="glow"
           >
-            {CONFIG.social.map(({ platform, url, icon: Icon }) => {
-              const label =
-                Icon === Mail
-                  ? "Email"
-                  : Icon === Twitter
-                    ? "X"
-                    : platform === "Github"
-                      ? "GitHub"
-                      : "LinkedIn";
-              const external = !url.startsWith("mailto:");
-              return (
-                <li key={platform}>
-                  <a
-                    href={url}
-                    target={external ? "_blank" : undefined}
-                    rel={external ? "noopener noreferrer" : undefined}
-                    aria-label={platform}
-                    className={`${TEXT_LINK} justify-center md:justify-start`}
-                  >
-                    <Icon
-                      aria-hidden="true"
-                      className="size-5"
-                      strokeWidth={1.8}
-                    />
-                    {label}
-                    {external ? (
-                      <ArrowUpRight aria-hidden="true" className={LINK_ARROW} />
-                    ) : (
-                      <ArrowRight aria-hidden="true" className={LINK_ARROW} />
-                    )}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+            Send an email
+          </ActionButton>
+          <ActionButton href="/blogs" variant="outline" className="min-h-12">
+            Explore my writing
+          </ActionButton>
         </div>
-        <figure className="row-start-1 mx-auto w-32 max-w-full sm:w-36 md:row-start-auto md:w-full">
-          <div className="rounded-full border border-white/15 p-1">
-            <div className="aspect-square overflow-hidden rounded-full bg-black/20">
-              {profileOk ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src="/profile.jpg"
-                  alt="Kinshuk Jain"
-                  fetchPriority="high"
-                  onError={() => setProfileOk(false)}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="grid h-full place-items-center text-neutral-200">
-                  <UserRound
-                    aria-hidden="true"
-                    className="size-16"
-                    strokeWidth={1.3}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-          <figcaption className="mt-3 text-center text-xs font-medium text-neutral-200">
-            Electrical Engineering graduate
-          </figcaption>
-        </figure>
+        <p className="mt-5 font-mono text-xs text-[#9aa4b2]">
+          {CONFIG.personal.email}
+        </p>
       </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-[#1f2733] bg-[#0a0e15]">
       <div
-        className={`${CARD_SURFACE} mt-6 grid grid-cols-1 divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0`}
+        className={`${CONTAINER} flex flex-col gap-6 py-8 sm:flex-row sm:items-center sm:justify-between`}
       >
-        {stats.map(({ value, label, Icon }) => (
-          <div
-            key={label}
-            className="flex min-w-0 items-center gap-3 px-4 py-3 sm:px-4 sm:py-4"
-          >
-            <span className={`${ACCENT_ICON} size-11`}>
-              <Icon aria-hidden="true" className="size-5" strokeWidth={2.4} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xl font-semibold leading-none tabular-nums tracking-tight text-neutral-50">
-                {String(value).padStart(2, "0")}
-              </p>
-              <p className="mt-1 text-sm text-neutral-200">{label}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-5 max-w-3xl text-center md:text-left">
-        {bio.map((paragraph, i) => (
-          <p
-            key={i}
-            className="text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]"
-          >
-            {paragraph}
+        <div>
+          <p className="text-sm font-semibold text-white">
+            © {new Date().getFullYear()} Kinshuk Jain
           </p>
-        ))}
+          <p className="mt-1 font-mono text-xs text-[#9aa4b2]">
+            Hand-coded · No templates
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          {CONFIG.social
+            .filter(({ url }) => !url.startsWith("mailto:"))
+            .map(({ platform, url }) => (
+              <a
+                key={platform}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`rounded-sm text-[#c9d1d9] transition-colors hover:text-white ${FOCUS}`}
+              >
+                {url.includes("github")
+                  ? "GitHub"
+                  : url.includes("linkedin")
+                    ? "LinkedIn"
+                    : "X"}
+              </a>
+            ))}
+          <a href="#profile-top" className={LINK}>
+            Back to top
+            <ArrowUp aria-hidden="true" className="size-4" />
+          </a>
+        </div>
       </div>
-    </motion.header>
+    </footer>
   );
 }
 
 /* ── HOME ──────────────────────────────────────────────── */
 export default function Home() {
-  const reveal = useReveal();
   return (
-    <div className="relative isolate min-h-screen min-w-0 bg-black text-neutral-100 scheme-dark  selection:bg-[#355b89] selection:text-white">
-      {/* A fixed decorative layer avoids mobile background-attachment issues. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 bg-black bg-[url('/background.png')] bg-cover bg-center bg-no-repeat after:absolute after:inset-0 after:bg-black/70"
-      />
-      <main className="mx-auto w-full min-w-0 max-w-[1120px] px-4 pb-10 pt-7 sm:px-6 sm:pb-12 sm:pt-10 lg:px-8 lg:pt-14">
+    <div
+      className={` relative isolate min-h-screen min-w-0 bg-[#0d121c] text-[#c9d1d9] antialiased scheme-dark selection:bg-[#417e38] selection:text-white`}
+    >
+      <main>
         <Hero />
-        <div className="mt-12 space-y-12 sm:mt-14 sm:space-y-14 lg:mt-16 lg:space-y-16">
-          <section aria-labelledby="projects-heading" className="min-w-0">
-            <SectionHeading
-              title="Selected projects"
-              id="projects-heading"
-              icon={FolderOpen}
-              eyebrow="Portfolio"
-              description="A collection of applications exploring cloud infrastructure, security and applied AI."
-            />
-            <div className="grid min-w-0 gap-3 sm:gap-4">
-              {CONFIG.projects.map((project, index) => (
-                <ProjectEntry
-                  key={project.title}
-                  project={project}
-                  index={index}
-                />
-              ))}
-            </div>
-          </section>
+        <div className={CONTAINER}>
+          <About />
+          <Projects />
           <Experience />
-          <section aria-labelledby="skills-heading" className="min-w-0">
-            <SectionHeading
-              title="Skills & tools"
-              id="skills-heading"
-              icon={Layers3}
-              eyebrow="Technology stack"
-              description="Explore the tools I use and see how they connect to my projects."
-            />
-            <SkillsExplorer />
-          </section>
-          <div className="grid min-w-0 items-stretch gap-10 lg:grid-cols-2 lg:gap-6">
+          <Skills />
+          <div className="grid min-w-0 items-stretch gap-14 border-t border-[#1f2733] py-16 sm:py-20 lg:grid-cols-2 lg:gap-8">
             <Education />
             <Certifications />
           </div>
-          <motion.section
-            {...reveal}
-            aria-labelledby="contact-heading"
-            className={`${CARD_SURFACE} px-4 py-6 text-center sm:px-6 sm:py-8`}
-          >
-            <span className={`${ACCENT_ICON} mx-auto size-12`}>
-              <Mail aria-hidden="true" className="size-6" strokeWidth={1.8} />
-            </span>
-            <h2
-              id="contact-heading"
-              className="mt-3 text-2xl font-semibold tracking-tight text-neutral-50 sm:text-3xl"
-            >
-              Let&apos;s connect.
-            </h2>
-            <p className="mx-auto mt-3 max-w-lg text-base leading-[1.7] text-neutral-200 [overflow-wrap:anywhere]">
-              Get in touch to discuss my work, technology or new opportunities.
-            </p>
-            <div className="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row sm:flex-wrap">
-              <ActionButton
-                href={`mailto:${CONFIG.personal.email}`}
-                icon={Mail}
-                primary
-              >
-                Send an email
-              </ActionButton>
-              <ActionButton href="/blogs" icon={ArrowRight}>
-                Explore my writing
-              </ActionButton>
-            </div>
-          </motion.section>
         </div>
-        <footer className="mt-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-center border-t border-white/10 pt-6 text-sm text-neutral-200 sm:mt-14">
-          <div>
-            <p className="font-medium text-neutral-200">
-              Kinshuk Jain © {new Date().getFullYear()}
-            </p>
-            <p className="mt-1 text-xs">Hand-coded · No templates</p>
-          </div>
-          <a href="#profile-top" className={TEXT_LINK}>
-            Back to top
-            <ArrowUp aria-hidden="true" className={LINK_ARROW} />
-          </a>
-        </footer>
+        <Contact />
       </main>
+      <Footer />
     </div>
   );
 }

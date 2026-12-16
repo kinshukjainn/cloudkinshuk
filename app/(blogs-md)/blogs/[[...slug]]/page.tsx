@@ -10,23 +10,10 @@ import {
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
-import { IoArrowBack } from "react-icons/io5";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Clock3,
-  Hash,
-  Quote,
-  Table2,
-  FileText,
-  ArrowUp,
-} from "lucide-react";
 import { getDoc, getAllSlugs } from "@/lib/blogs";
 import { navigation } from "@/lib/navigation";
 import BlogFeed from "@/app/components/BlogsFeed";
 import CodeBlock from "@/app/components/CodeBlock";
-import DocContent, { type DocHeading } from "@/app/components/DocContent";
 
 type Props = { params: Promise<{ slug?: string[] }> };
 type ParsedHeading = {
@@ -35,12 +22,19 @@ type ParsedHeading = {
   number?: string;
   level: number;
 };
+type DocHeading = { id: string; text: string; level: number; number?: string };
 type SourceNode = { position?: { start?: { line?: number } } };
 
-const focus =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b1d5ff]";
-const textLink = `text-[#b1d5ff] transition-colors hover:text-[#e0efff] motion-reduce:transition-none ${focus}`;
+/* ── DESIGN TOKENS ─────────────────────────────────────────
+   Same terminal-dark palette as the rest of the site.
+     page #0b0e14   panel #0f131a   border #1f2630
+     heading #f3f6f9   body #b6c0cc   muted #8a96a5   accent #7ee787 */
+const FOCUS =
+  "rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7ee787]";
+const LINK = `text-[#7ee787] underline decoration-[#7ee787]/40 underline-offset-[3px] transition-colors hover:text-[#a5f3b0] hover:decoration-[#a5f3b0] ${FOCUS}`;
+const MUTED = "text-[#8a96a5]";
 
+/* ── HELPERS ───────────────────────────────────────────── */
 function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -124,8 +118,21 @@ function extractHeadings(markdown: string) {
   return { headings, byLine };
 }
 
+// Previous / next article, in the same order as the blog index.
+function neighbours(slug: string) {
+  const all = navigation.flatMap((section) => section.items);
+  const index = all.findIndex((item) => item.slug === slug);
+  return {
+    previous: index > 0 ? all[index - 1] : null,
+    next: index >= 0 && index < all.length - 1 ? all[index + 1] : null,
+  };
+}
+
+/* ── ROUTING & METADATA ────────────────────────────────── */
 export function generateStaticParams() {
-  const paths = getAllSlugs().map((slug) => ({ slug: [slug] }));
+  const paths: { slug: string[] }[] = getAllSlugs().map((slug) => ({
+    slug: [slug],
+  }));
   paths.push({ slug: [] });
   return paths;
 }
@@ -134,9 +141,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   if (!slug?.length) return {};
   const doc = getDoc(slug[0]);
-  return { title: doc?.meta.title, description: doc?.meta.description };
+  if (!doc) return {};
+  return {
+    title: doc.meta.title,
+    description: doc.meta.description,
+    alternates: { canonical: `/blogs/${slug[0]}` },
+    openGraph: {
+      title: doc.meta.title,
+      description: doc.meta.description,
+      url: `/blogs/${slug[0]}`,
+      type: "article",
+    },
+  };
 }
 
+/* ── MARKDOWN ELEMENTS ─────────────────────────────────── */
 function omitNode<T extends object>(props: T): Omit<T, "node"> {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { node, ...rest } = props as T & { node?: unknown };
@@ -164,24 +183,27 @@ function createMarkdownComponents(
         `${slugify(text) || "section"}${line === undefined ? "" : `-line-${line}`}`;
       const major = Tag === "h2";
       const minor = Tag === "h3";
+
       const className = major
-        ? "group mt-12 mb-5 flex min-w-0 items-start gap-3 border-b border-[#292929] pb-3 text-2xl font-semibold leading-snug tracking-tight text-neutral-50 sm:mt-16 sm:text-[1.75rem]"
+        ? "mt-14 mb-4 text-[22px] font-bold leading-snug tracking-tight text-[#f3f6f9] sm:text-2xl"
         : minor
-          ? "group mt-8 mb-3 flex min-w-0 items-start gap-2.5 border-l-2 border-[#4678aa] pl-3 text-xl font-semibold leading-snug text-neutral-100 sm:mt-10 sm:text-[1.375rem]"
+          ? "mt-10 mb-3 text-[19px] font-semibold leading-snug text-[#f3f6f9]"
           : Tag === "h1"
-            ? "mt-10 mb-4 border-b border-[#292929] pb-3 text-2xl font-semibold leading-tight tracking-tight text-neutral-50 sm:text-3xl"
-            : `mt-7 mb-3 text-lg font-semibold leading-snug text-neutral-100 ${Tag === "h6" ? "italic" : ""}`;
+            ? "mt-12 mb-4 text-2xl font-bold leading-tight tracking-tight text-[#f3f6f9]"
+            : `mt-8 mb-3 text-[17px] font-semibold leading-snug text-[#e6edf3] ${Tag === "h6" ? "italic" : ""}`;
+
       return createElement(
         Tag,
-        { id, className: `${className} scroll-mt-28 [overflow-wrap:anywhere]` },
+        {
+          id,
+          className: `group flex min-w-0 items-baseline gap-3 scroll-mt-24 [overflow-wrap:anywhere] ${className}`,
+        },
         (major || minor) && meta?.number ? (
           <span
             aria-hidden="true"
-            className={
-              major
-                ? "mt-0.5 shrink-0 rounded-sm border border-[#29415f] bg-[#132235] px-2 py-1 font-mono text-xs font-medium leading-5 tabular-nums text-[#b1d5ff]"
-                : "mt-1 shrink-0 font-mono text-xs font-medium leading-5 tabular-nums text-[#a8ccff]"
-            }
+            className={`shrink-0 font-mono font-normal tabular-nums text-[#7ee787] ${
+              major ? "text-[15px]" : "text-[13px] opacity-80"
+            }`}
           >
             {meta.number}
           </span>
@@ -190,10 +212,10 @@ function createMarkdownComponents(
         major || minor ? (
           <a
             href={`#${id}`}
-            aria-label={`Link to ${text}`}
-            className={`mt-1 shrink-0 rounded-sm p-1 text-[#8bb6e5] hover:bg-[#172235] hover:text-white ${focus}`}
+            aria-label={`Link to section: ${text}`}
+            className={`shrink-0 font-mono text-[15px] font-normal text-[#3a4452] transition-colors hover:text-[#7ee787] ${FOCUS}`}
           >
-            <Hash aria-hidden="true" className="size-4" />
+            #
           </a>
         ) : null,
       );
@@ -206,18 +228,13 @@ function createMarkdownComponents(
     h4: heading("h4"),
     h5: heading("h5"),
     h6: heading("h6"),
-    p: (p) => (
-      <p
-        className="my-4 text-base leading-[1.85] text-[#e5e5e5] [overflow-wrap:anywhere] sm:text-[17px]"
-        {...omitNode(p)}
-      />
-    ),
+    p: (p) => <p className="my-5 [overflow-wrap:anywhere]" {...omitNode(p)} />,
     strong: (p) => (
-      <strong className="font-semibold text-white" {...omitNode(p)} />
+      <strong className="font-semibold text-[#e6edf3]" {...omitNode(p)} />
     ),
     em: (p) => <em className="italic" {...omitNode(p)} />,
     del: (p) => (
-      <del className="text-neutral-400 line-through" {...omitNode(p)} />
+      <del className="text-[#6e7a8a] line-through" {...omitNode(p)} />
     ),
     a: ({ children, href, ...rest }) => {
       const external = /^https?:\/\//i.test(href ?? "");
@@ -225,57 +242,44 @@ function createMarkdownComponents(
         <a
           {...omitNode(rest)}
           href={href}
-          className={`rounded-sm underline decoration-[#6997c5]/60 underline-offset-4 [overflow-wrap:anywhere] hover:decoration-[#b1d5ff] ${textLink}`}
+          className={`${LINK} [overflow-wrap:anywhere]`}
         >
           {children}
-          {href ? (
-            external ? (
-              <ArrowUpRight
-                aria-hidden="true"
-                className="ml-1 inline size-3.5 align-text-bottom"
-              />
-            ) : (
-              <ArrowRight
-                aria-hidden="true"
-                className="ml-1 inline size-3.5 align-text-bottom"
-              />
-            )
-          ) : null}
+          {external && (
+            <span aria-hidden="true" className="ml-0.5 text-[0.85em]">
+              ↗
+            </span>
+          )}
         </a>
       );
     },
     ul: ({ className, ...p }) => (
       <ul
         {...omitNode(p)}
-        className={`my-5 list-outside list-disc space-y-2 pl-5 text-base leading-[1.85] text-[#e5e5e5] marker:text-[#8dbdff] sm:pl-6 sm:text-[17px] [&.contains-task-list]:list-none [&.contains-task-list]:pl-0 ${className ?? ""}`}
+        className={`my-5 list-outside list-disc space-y-2 pl-6 marker:text-[#7ee787] ${className ?? ""}`}
       />
     ),
     ol: (p) => (
       <ol
-        className="my-5 list-outside list-decimal space-y-2 pl-6 text-base leading-[1.85] text-[#e5e5e5] marker:font-mono marker:font-semibold marker:text-[#a8ccff] sm:pl-8 sm:text-[17px]"
+        className="my-5 list-outside list-decimal space-y-2 pl-7 marker:font-mono marker:text-[14px] marker:text-[#7ee787]"
         {...omitNode(p)}
       />
     ),
     li: ({ className, ...p }) => (
       <li
         {...omitNode(p)}
-        className={`pl-1 [overflow-wrap:anywhere] [&>p]:my-2 ${className ?? ""}`}
+        className={`pl-1 [overflow-wrap:anywhere] [&>p]:my-2 [&.task-list-item]:-ml-6 [&.task-list-item]:list-none ${className ?? ""}`}
       />
     ),
     blockquote: ({ children, ...rest }) => (
       <blockquote
         {...omitNode(rest)}
-        className="my-7 min-w-0 rounded-r-md border-l-2 border-[#78b4f5] bg-[#101923] px-4 py-4 text-neutral-200 sm:px-5"
+        className="my-7 min-w-0 rounded-r-md border-l-2 border-[#7ee787]/70 bg-[#0f131a] py-3 pl-5 pr-4 text-[#c9d1d9] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_p]:my-2"
       >
-        <Quote aria-hidden="true" className="mb-2 size-5 text-[#b1d5ff]" />
-        <div className="min-w-0 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_p]:my-2">
-          {children}
-        </div>
+        {children}
       </blockquote>
     ),
-    hr: () => (
-      <hr className="my-10 border-0 border-t border-[#292929] sm:my-12" />
-    ),
+    hr: () => <hr className="my-12 border-0 border-t border-[#1f2630]" />,
     pre: ({ children }) => {
       // Mark unlabelled fenced code as block code as well.
       const content = isValidElement<{ className?: string }>(children)
@@ -284,7 +288,6 @@ function createMarkdownComponents(
               `${children.props.className ?? ""} doc-block-code`.trim(),
           })
         : children;
-
       return <CodeBlock>{content}</CodeBlock>;
     },
     code: ({ className, children, ...rest }) => {
@@ -294,8 +297,8 @@ function createMarkdownComponents(
           {...omitNode(rest)}
           className={
             block
-              ? `font-mono text-[13px] leading-6 sm:text-sm ${className ?? ""}`
-              : "rounded-sm border border-[#303b49] bg-[#121b27] px-1.5 py-0.5 font-mono text-[0.88em] text-[#c3dfff] [overflow-wrap:anywhere]"
+              ? `font-mono ${className ?? ""}`
+              : "rounded-[4px] border border-[#1f2630] bg-[#161b22] px-1.5 py-px font-mono text-[0.86em] text-[#e6edf3] [overflow-wrap:anywhere]"
           }
         >
           {children}
@@ -303,55 +306,49 @@ function createMarkdownComponents(
       );
     },
     table: (p) => (
-      <div className="my-7 min-w-0 max-w-full overflow-hidden rounded-md border border-[#303030] bg-[#101010]">
-        <div className="flex items-center gap-2 border-b border-[#303030] bg-[#151515] px-3 py-2.5 text-xs font-medium text-neutral-300 sm:px-4">
-          <Table2 aria-hidden="true" className="size-4 text-[#b1d5ff]" /> Table{" "}
-          <span className="ml-auto text-[11px] text-neutral-400 sm:hidden">
-            Scroll horizontally
-          </span>
-        </div>
+      <div className="my-7 min-w-0 max-w-full overflow-hidden rounded-md border border-[#1f2630]">
         <div
           role="region"
-          aria-label="Scrollable data table"
+          aria-label="Scrollable table"
           tabIndex={0}
-          className={`min-w-0 max-w-full overflow-x-auto overscroll-x-contain ${focus}`}
+          className={`min-w-0 max-w-full overflow-x-auto overscroll-x-contain ${FOCUS} focus-visible:outline-offset-[-2px]`}
         >
           <table
-            className="w-full min-w-[420px] border-collapse text-left text-sm leading-relaxed text-[#e5e5e5] sm:text-[15px]"
+            className="w-full min-w-[420px] border-collapse text-left text-[15px] leading-7"
             {...omitNode(p)}
           />
         </div>
+        <p className="border-t border-[#1f2630] px-4 py-1.5 font-mono text-[11px] text-[#6e7a8a] sm:hidden">
+          scroll sideways to see every column →
+        </p>
       </div>
     ),
     thead: (p) => (
       <thead
-        className="border-b border-[#3b4654] bg-[#192331] text-[#d6eaff]"
+        className="border-b border-[#1f2630] bg-[#0f131a] font-mono text-[13px] text-[#e6edf3]"
         {...omitNode(p)}
       />
     ),
     tbody: (p) => <tbody {...omitNode(p)} />,
     tr: (p) => (
       <tr
-        className="border-b border-[#292929] transition-colors last:border-b-0 even:bg-[#151515] hover:bg-[#19212b] motion-reduce:transition-none"
+        className="border-b border-[#1f2630] transition-colors last:border-b-0 hover:bg-[#0f131a] motion-reduce:transition-none"
         {...omitNode(p)}
       />
     ),
     th: (p) => (
       <th
-        className="border-r border-[#303030] px-3 py-3 align-top font-semibold last:border-r-0 [overflow-wrap:anywhere] sm:px-4"
+        className="break-words px-4 py-2.5 align-top font-semibold"
         {...omitNode(p)}
       />
     ),
     td: (p) => (
-      <td
-        className="border-r border-[#292929] px-3 py-3 align-top last:border-r-0 [overflow-wrap:anywhere] sm:px-4"
-        {...omitNode(p)}
-      />
+      <td className="break-words px-4 py-2.5 align-top" {...omitNode(p)} />
     ),
     img: (p) => (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        className="mx-auto my-6 block h-auto max-w-full rounded-md border border-[#292929] bg-black"
+        className="mx-auto my-7 block h-auto max-w-full rounded-md border border-[#1f2630]"
         alt=""
         loading="lazy"
         decoding="async"
@@ -360,15 +357,113 @@ function createMarkdownComponents(
     ),
     input: (p) => (
       <input
-        className="mr-2 size-4 translate-y-0.5 accent-[#78b4f5]"
+        className="mr-2 size-4 translate-y-0.5 accent-[#7ee787]"
         {...omitNode(p)}
       />
     ),
   };
 }
 
+/* ── CONTENTS ──────────────────────────────────────────────
+   Built into this file (no separate component needed).
+   - Below xl: a collapsible "contents" block at the top of the article.
+   - xl and up: a sticky list in the left margin, outside the reading column.
+   The section being read is highlighted with CSS scroll markers
+   (scroll-target-group + :target-current) in browsers that support them;
+   other browsers show the same list without the highlight. */
+const CONTENTS_CSS = `
+  .ck-toc { scroll-target-group: auto; }
+  .ck-toc a:target-current { color: #f3f6f9; border-left-color: #7ee787; }
+  .ck-toc a:target-current .ck-toc-number { color: #7ee787; }
+`;
+
+function ContentsList({ headings }: { headings: DocHeading[] }) {
+  return (
+    <ol className="ck-toc space-y-0.5">
+      {headings.map((h) => (
+        <li key={h.id}>
+          <a
+            href={`#${h.id}`}
+            className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 border-l-2 border-transparent py-1 text-[14px] leading-6 text-[#8a96a5] transition-colors hover:text-[#e6edf3] ${FOCUS} ${
+              h.level === 3 ? "pl-6" : "pl-3"
+            }`}
+          >
+            <span className="ck-toc-number font-mono text-[12px] leading-6 text-[#5b6675]">
+              {h.number}
+            </span>
+            <span className="[overflow-wrap:anywhere]">{h.text}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Contents({ headings }: { headings: DocHeading[] }) {
+  const sections = headings.filter((h) => h.level === 2).length;
+  return (
+    <>
+      <style>{CONTENTS_CSS}</style>
+
+      {/* Phones, tablets and small laptops */}
+      <details className="group mb-10 rounded-md border border-[#1f2630] bg-[#0f131a] xl:hidden">
+        <summary
+          className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-mono text-[13px] text-[#e6edf3] [&::-webkit-details-marker]:hidden ${FOCUS}`}
+        >
+          <span>
+            <span aria-hidden="true" className="text-[#7ee787]">
+              ${" "}
+            </span>
+            contents{" "}
+            <span className={MUTED}>
+              · {sections} {sections === 1 ? "section" : "sections"}
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="text-[#8a96a5] transition-transform group-open:rotate-90 motion-reduce:transition-none"
+          >
+            ›
+          </span>
+        </summary>
+        <nav
+          aria-label="Article contents"
+          className="border-t border-[#1f2630] px-2 py-3"
+        >
+          <ContentsList headings={headings} />
+        </nav>
+      </details>
+
+      {/* Wide screens: sits in the left margin */}
+      <aside className="absolute inset-y-0 right-full mr-12 hidden w-56 xl:block">
+        <nav
+          aria-label="Article contents"
+          className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto pb-4 [scrollbar-width:thin]"
+        >
+          <p className="mb-3 pl-3 font-mono text-[12px] text-[#8a96a5]">
+            <span aria-hidden="true" className="text-[#7ee787]">
+              ${" "}
+            </span>
+            contents
+          </p>
+          <ContentsList headings={headings} />
+          <a
+            href="#doc-top"
+            className={`ml-3 mt-4 inline-block font-mono text-[12px] text-[#8a96a5] transition-colors hover:text-[#7ee787] ${FOCUS}`}
+          >
+            back to top ↑
+          </a>
+        </nav>
+      </aside>
+    </>
+  );
+}
+
+/* ── PAGE ──────────────────────────────────────────────── */
 export default async function DocPage({ params }: Props) {
   const { slug } = await params;
+
+  // /blogs → the searchable feed.
   if (!slug?.length) {
     const sectionsData = navigation.map((section) => ({
       title: section.title,
@@ -380,69 +475,62 @@ export default async function DocPage({ params }: Props) {
     }));
     return createElement(BlogFeed, { sections: sectionsData });
   }
+
+  // /blogs/<slug> → a single article.
   const doc = getDoc(slug[0]);
   if (!doc) notFound();
   const { headings, byLine } = extractHeadings(doc.content);
   const components = createMarkdownComponents(byLine);
   const wordCount = doc.content.trim().split(/\s+/).filter(Boolean).length;
   const readTime = Math.max(1, Math.ceil(wordCount / 200));
+  const sections = headings.filter((h) => h.level === 2).length;
+  const { previous, next } = neighbours(slug[0]);
 
   return (
     <div
       id="doc-top"
-      className="min-h-screen min-w-0 bg-black text-neutral-100 antialiased scheme-dark  selection:bg-[#355b89] selection:text-white"
+      className="min-h-screen scroll-mt-20 bg-[#0b0e14] text-[#b6c0cc] antialiased"
     >
-      <main className="mx-auto w-full min-w-0 max-w-[1200px] px-4 pb-10 pt-5 sm:px-6 sm:pt-8 lg:px-8 lg:pt-10">
-        <nav
-          aria-label="Blog navigation"
-          className="mb-5 flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-[#292929] pb-3 sm:mb-7"
-        >
-          <Link
-            href="/blogs"
-            className={`group inline-flex min-h-11 min-w-0 items-center gap-2 rounded-sm text-sm font-medium ${textLink}`}
-          >
-            <IoArrowBack
-              aria-hidden="true"
-              className="size-4 shrink-0 transition-transform motion-safe:group-hover:-translate-x-0.5 motion-reduce:transition-none"
-            />{" "}
-            Back to all articles
+      <main className="mx-auto w-full max-w-[42rem] px-5 pb-16 pt-12 text-[17px] leading-8 sm:px-6 sm:pt-16">
+        {/* Breadcrumb */}
+        <nav aria-label="Breadcrumb" className="font-mono text-[13px]">
+          <Link href="/" className={LINK}>
+            cd ~
           </Link>
-          <span className="inline-flex items-center gap-2 text-xs font-medium text-neutral-300">
-            <BookOpen aria-hidden="true" className="size-4 text-[#b1d5ff]" />{" "}
-            Technical journal
-          </span>
+          <span className={MUTED}> / </span>
+          <Link href="/blogs" className={LINK}>
+            blogs
+          </Link>
+          <span className={MUTED}> / {slug[0]}</span>
         </nav>
 
-        <header className="mb-7 min-w-0 border-b border-[#292929] pb-6 sm:mb-9 sm:pb-8 lg:pl-0">
-          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-300">
-            <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#29415f] bg-[#132235] px-2.5 py-1 text-xs font-medium text-[#b1d5ff]">
-              <FileText aria-hidden="true" className="size-3.5" /> Blog post
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock3 aria-hidden="true" className="size-4 text-[#a8ccff]" />{" "}
-              {readTime} min read
-            </span>
-            {headings.length > 0 && <span>{headings.length} sections</span>}
-          </div>
+        {/* Title block */}
+        <header className="mt-6">
           {doc.meta.title && (
-            <h1 className="max-w-[880px] text-[clamp(2rem,5.2vw,3.25rem)] font-semibold leading-[1.15] tracking-tight text-neutral-50 [overflow-wrap:anywhere]">
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-[#f3f6f9] [overflow-wrap:anywhere] sm:text-4xl">
               {doc.meta.title}
             </h1>
           )}
           {doc.meta.description && (
-            <p className="mt-4 max-w-[78ch] text-base leading-[1.75] text-[#d4d4d4] [overflow-wrap:anywhere] sm:text-lg">
+            <p className="mt-4 text-[18px] leading-8 text-[#c9d1d9] [overflow-wrap:anywhere]">
               {doc.meta.description}
             </p>
           )}
+          <p className={`mt-4 font-mono text-[13px] ${MUTED}`}>
+            {readTime} min read · {wordCount.toLocaleString()} words
+            {sections > 0 &&
+              ` · ${sections} ${sections === 1 ? "section" : "sections"}`}
+          </p>
         </header>
 
-        <div
-          className={`grid min-w-0 items-start gap-5 sm:gap-7 ${headings.length ? "lg:grid-cols-[minmax(0,235px)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,255px)_minmax(0,1fr)] xl:gap-14" : ""}`}
-        >
-          {headings.length > 0 && <DocContent headings={headings} />}
+        <hr className="my-10 border-0 border-t border-[#1f2630]" />
+
+        {/* Article (+ contents, which sits in the left margin on wide screens) */}
+        <div className="relative">
+          {headings.length > 0 && <Contents headings={headings} />}
           <article
             id="doc-reading-body"
-            className="mx-auto w-full min-w-0 max-w-[820px] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+            className="min-w-0 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
           >
             <Markdown
               remarkPlugins={[remarkGfm]}
@@ -454,23 +542,57 @@ export default async function DocPage({ params }: Props) {
           </article>
         </div>
 
-        <footer className="mt-12 flex min-w-0 flex-col gap-3 border-t border-[#292929] pt-5 text-sm text-neutral-300 sm:mt-16 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <div>
-            <p className="font-medium text-neutral-200">
-              Kinshuk Jain © {new Date().getFullYear()}
-            </p>
-            <p className="mt-1 text-xs text-neutral-400">
-              Hand-coded · No templates
-            </p>
-          </div>
-          <a
-            href="#doc-top"
-            className={`inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-sm font-medium ${textLink}`}
+        {/* Previous / next */}
+        {(previous || next) && (
+          <nav
+            aria-label="More articles"
+            className="mt-16 grid gap-6 border-t border-[#1f2630] pt-8 sm:grid-cols-2"
           >
-            <ArrowUp aria-hidden="true" className="size-4" /> Back to top
-          </a>
-        </footer>
+            {previous ? (
+              <div>
+                <p className={`font-mono text-[12px] ${MUTED}`}>← previous</p>
+                <Link
+                  href={`/blogs/${previous.slug}`}
+                  className={`${LINK} mt-1 inline-block leading-7`}
+                >
+                  {previous.title}
+                </Link>
+              </div>
+            ) : (
+              <span />
+            )}
+            {next && (
+              <div className="sm:text-right">
+                <p className={`font-mono text-[12px] ${MUTED}`}>next →</p>
+                <Link
+                  href={`/blogs/${next.slug}`}
+                  className={`${LINK} mt-1 inline-block leading-7`}
+                >
+                  {next.title}
+                </Link>
+              </div>
+            )}
+          </nav>
+        )}
       </main>
+
+      <footer className="mx-auto w-full max-w-[42rem] border-t border-[#1f2630] px-5 py-8 sm:px-6">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-3 font-mono text-[13px] ${MUTED}`}
+        >
+          <p>
+            © {new Date().getFullYear()} Kinshuk Jain · hand-coded, no templates
+          </p>
+          <p className="flex gap-4">
+            <Link href="/blogs" className={LINK}>
+              all articles
+            </Link>
+            <a href="#doc-top" className={LINK}>
+              back to top ↑
+            </a>
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

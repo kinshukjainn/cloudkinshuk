@@ -7,6 +7,11 @@ export const navigation: NavSection[] = [
     items: [
       {
         title:
+          "Beyond Model Selection: Towards a Unified Multi-Model Intelligence Architecture",
+        slug: "uni-model",
+      },
+      {
+        title:
           "This internship gave me exposure to real electrical engineering",
         slug: "upptcl-exp",
       },

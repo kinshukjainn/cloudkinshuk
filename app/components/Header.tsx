@@ -21,7 +21,7 @@ export default function Header() {
     pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#1f2630] bg-[#0b0e14]/90 backdrop-blur supports-[backdrop-filter]:bg-[#0b0e14]/75">
+    <header className="sticky top-0 z-50 w-full border-b border-[#1f2630] bg-gray-900 ">
       {/* Same width as the page column, so the header lines up with the text below it. */}
       <div className="mx-auto flex min-h-14 w-full max-w-[42rem] flex-wrap items-center justify-between gap-x-4 px-5  text-sm sm:px-6">
         {/* Brand */}
@@ -31,13 +31,13 @@ export default function Header() {
           aria-current={onHome ? "page" : undefined}
           className={`group inline-flex min-h-11 items-center ${FOCUS}`}
         >
-          <span aria-hidden="true" className="mr-2 text-[#7ee787]">
+          <span aria-hidden="true" className="mr-2 text-blue-400">
             $
           </span>
           <span className="font-semibold text-[#f3f6f9] transition-colors group-hover:text-white">
             cloudkinshuk
           </span>
-          <span className="text-[#7ee787]">.in</span>
+          <span className="text-blue-400">.in</span>
         </Link>
 
         {/* Navigation: only a couple of links, so it stays inline on every screen size. */}

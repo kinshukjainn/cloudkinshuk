@@ -91,7 +91,7 @@ const LANGUAGE_NAMES: Record<string, string> = {
 
 const FOCUS =
   "rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7ee787]";
-const TOOL_BUTTON = `inline-flex min-h-9 items-center px-2 font-mono text-[12px] transition-colors ${FOCUS}`;
+const TOOL_BUTTON = `inline-flex min-h-9 items-center px-2  text-[12px] transition-colors ${FOCUS}`;
 
 type CopyStatus = "idle" | "copied" | "failed";
 
@@ -222,7 +222,7 @@ export default function CodeBlock({ children }: { children: ReactNode }) {
 
       {/* Toolbar */}
       <div className="flex min-w-0 items-center justify-between gap-3 border-b border-[#1f2630] pl-4 pr-2">
-        <p className="flex min-w-0 items-center gap-2 font-mono text-[12px] text-[#8a96a5]">
+        <p className="flex min-w-0 items-center gap-2  text-[12px] text-[#8a96a5]">
           <span
             aria-hidden="true"
             className="size-2 shrink-0 rounded-full"
@@ -245,10 +245,7 @@ export default function CodeBlock({ children }: { children: ReactNode }) {
           >
             {wrapCode ? "unwrap" : "wrap"}
           </button>
-          <span
-            aria-hidden="true"
-            className="font-mono text-[12px] text-[#3a4452]"
-          >
+          <span aria-hidden="true" className=" text-[12px] text-[#3a4452]">
             /
           </span>
           <button
@@ -281,13 +278,13 @@ export default function CodeBlock({ children }: { children: ReactNode }) {
         ref={preRef}
         tabIndex={0}
         aria-label={`${languageName} source code`}
-        className="m-0 block w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain px-4 py-4 font-mono text-[13px] leading-[1.75] text-[#e6edf3] [tab-size:2] [scrollbar-color:#2a3340_#0f131a] [scrollbar-width:thin] focus-visible:outline focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-[#7ee787] sm:px-5 sm:text-[13.5px] [&>code]:block [&>code]:border-0 [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-inherit"
+        className="m-0 block w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain px-4 py-4  text-[13px] leading-[1.75] text-[#e6edf3] [tab-size:2] [scrollbar-color:#2a3340_#0f131a] [scrollbar-width:thin] focus-visible:outline focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-[#7ee787] sm:px-5 sm:text-[13.5px] [&>code]:block [&>code]:border-0 [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-inherit"
       >
         {children}
       </pre>
 
       {/* Status bar */}
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#1f2630] px-4 py-1.5 font-mono text-[11px] text-[#6e7a8a]">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#1f2630] px-4 py-1.5  text-[11px] text-[#6e7a8a]">
         <span>
           {lineCount} {lineCount === 1 ? "line" : "lines"} · UTF-8 · read only
         </span>

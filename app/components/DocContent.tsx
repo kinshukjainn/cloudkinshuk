@@ -126,7 +126,7 @@ export default function DocContents({ headings }: { headings: DocHeading[] }) {
                 >
                   <span
                     aria-hidden="true"
-                    className="mt-0.5 shrink-0 font-mono text-[11px] tabular-nums text-[#a8ccff]"
+                    className="mt-0.5 shrink-0  text-[11px] tabular-nums text-[#a8ccff]"
                   >
                     {heading.number}
                   </span>

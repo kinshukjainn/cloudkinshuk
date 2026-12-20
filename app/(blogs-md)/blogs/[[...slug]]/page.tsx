@@ -201,7 +201,7 @@ function createMarkdownComponents(
         (major || minor) && meta?.number ? (
           <span
             aria-hidden="true"
-            className={`shrink-0 font-mono font-normal tabular-nums text-[#7ee787] ${
+            className={`shrink-0  font-normal tabular-nums text-[#7ee787] ${
               major ? "text-[15px]" : "text-[13px] opacity-80"
             }`}
           >
@@ -213,7 +213,7 @@ function createMarkdownComponents(
           <a
             href={`#${id}`}
             aria-label={`Link to section: ${text}`}
-            className={`shrink-0 font-mono text-[15px] font-normal text-[#3a4452] transition-colors hover:text-[#7ee787] ${FOCUS}`}
+            className={`shrink-0  text-[15px] font-normal text-[#3a4452] transition-colors hover:text-[#7ee787] ${FOCUS}`}
           >
             #
           </a>
@@ -261,7 +261,7 @@ function createMarkdownComponents(
     ),
     ol: (p) => (
       <ol
-        className="my-5 list-outside list-decimal space-y-2 pl-7 marker:font-mono marker:text-[14px] marker:text-[#7ee787]"
+        className="my-5 list-outside list-decimal space-y-2 pl-7 marker: marker:text-[14px] marker:text-[#7ee787]"
         {...omitNode(p)}
       />
     ),
@@ -297,8 +297,8 @@ function createMarkdownComponents(
           {...omitNode(rest)}
           className={
             block
-              ? `font-mono ${className ?? ""}`
-              : "rounded-[4px] border border-[#1f2630] bg-[#161b22] px-1.5 py-px font-mono text-[0.86em] text-[#e6edf3] [overflow-wrap:anywhere]"
+              ? ` ${className ?? ""}`
+              : "rounded-[4px] border border-[#1f2630] bg-[#161b22] px-1.5 py-px  text-[0.86em] text-[#e6edf3] [overflow-wrap:anywhere]"
           }
         >
           {children}
@@ -318,14 +318,14 @@ function createMarkdownComponents(
             {...omitNode(p)}
           />
         </div>
-        <p className="border-t border-[#1f2630] px-4 py-1.5 font-mono text-[11px] text-[#6e7a8a] sm:hidden">
+        <p className="border-t border-[#1f2630] px-4 py-1.5  text-[11px] text-[#6e7a8a] sm:hidden">
           scroll sideways to see every column →
         </p>
       </div>
     ),
     thead: (p) => (
       <thead
-        className="border-b border-[#1f2630] bg-[#0f131a] font-mono text-[13px] text-[#e6edf3]"
+        className="border-b border-[#1f2630] bg-[#0f131a]  text-[13px] text-[#e6edf3]"
         {...omitNode(p)}
       />
     ),
@@ -388,7 +388,7 @@ function ContentsList({ headings }: { headings: DocHeading[] }) {
               h.level === 3 ? "pl-6" : "pl-3"
             }`}
           >
-            <span className="ck-toc-number font-mono text-[12px] leading-6 text-[#5b6675]">
+            <span className="ck-toc-number  text-[12px] leading-6 text-[#5b6675]">
               {h.number}
             </span>
             <span className="[overflow-wrap:anywhere]">{h.text}</span>
@@ -408,7 +408,7 @@ function Contents({ headings }: { headings: DocHeading[] }) {
       {/* Phones, tablets and small laptops */}
       <details className="group mb-10 rounded-md border border-[#1f2630] bg-[#0f131a] xl:hidden">
         <summary
-          className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-mono text-[13px] text-[#e6edf3] [&::-webkit-details-marker]:hidden ${FOCUS}`}
+          className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4  text-[13px] text-[#e6edf3] [&::-webkit-details-marker]:hidden ${FOCUS}`}
         >
           <span>
             <span aria-hidden="true" className="text-[#7ee787]">
@@ -440,7 +440,7 @@ function Contents({ headings }: { headings: DocHeading[] }) {
           aria-label="Article contents"
           className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto pb-4 [scrollbar-width:thin]"
         >
-          <p className="mb-3 pl-3 font-mono text-[12px] text-[#8a96a5]">
+          <p className="mb-3 pl-3  text-[12px] text-[#8a96a5]">
             <span aria-hidden="true" className="text-[#7ee787]">
               ${" "}
             </span>
@@ -449,7 +449,7 @@ function Contents({ headings }: { headings: DocHeading[] }) {
           <ContentsList headings={headings} />
           <a
             href="#doc-top"
-            className={`ml-3 mt-4 inline-block font-mono text-[12px] text-[#8a96a5] transition-colors hover:text-[#7ee787] ${FOCUS}`}
+            className={`ml-3 mt-4 inline-block  text-[12px] text-[#8a96a5] transition-colors hover:text-[#7ee787] ${FOCUS}`}
           >
             back to top ↑
           </a>
@@ -493,7 +493,7 @@ export default async function DocPage({ params }: Props) {
     >
       <main className="mx-auto w-full max-w-[42rem] px-5 pb-16 pt-12 text-[17px] leading-8 sm:px-6 sm:pt-16">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="font-mono text-[13px]">
+        <nav aria-label="Breadcrumb" className=" text-[13px]">
           <Link href="/" className={LINK}>
             cd ~
           </Link>
@@ -516,7 +516,7 @@ export default async function DocPage({ params }: Props) {
               {doc.meta.description}
             </p>
           )}
-          <p className={`mt-4 font-mono text-[13px] ${MUTED}`}>
+          <p className={`mt-4  text-[13px] ${MUTED}`}>
             {readTime} min read · {wordCount.toLocaleString()} words
             {sections > 0 &&
               ` · ${sections} ${sections === 1 ? "section" : "sections"}`}
@@ -550,7 +550,7 @@ export default async function DocPage({ params }: Props) {
           >
             {previous ? (
               <div>
-                <p className={`font-mono text-[12px] ${MUTED}`}>← previous</p>
+                <p className={` text-[12px] ${MUTED}`}>← previous</p>
                 <Link
                   href={`/blogs/${previous.slug}`}
                   className={`${LINK} mt-1 inline-block leading-7`}
@@ -563,7 +563,7 @@ export default async function DocPage({ params }: Props) {
             )}
             {next && (
               <div className="sm:text-right">
-                <p className={`font-mono text-[12px] ${MUTED}`}>next →</p>
+                <p className={` text-[12px] ${MUTED}`}>next →</p>
                 <Link
                   href={`/blogs/${next.slug}`}
                   className={`${LINK} mt-1 inline-block leading-7`}
@@ -578,7 +578,7 @@ export default async function DocPage({ params }: Props) {
 
       <footer className="mx-auto w-full max-w-[42rem] border-t border-[#1f2630] px-5 py-8 sm:px-6">
         <div
-          className={`flex flex-wrap items-center justify-between gap-3 font-mono text-[13px] ${MUTED}`}
+          className={`flex flex-wrap items-center justify-between gap-3  text-[13px] ${MUTED}`}
         >
           <p>
             © {new Date().getFullYear()} Kinshuk Jain · hand-coded, no templates

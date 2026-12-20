@@ -30,10 +30,9 @@ type Section = {
      accent   #7ee787 (links, prompts, active states) */
 const FOCUS =
   "rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7ee787]";
-const LINK = `text-[#7ee787] underline decoration-[#7ee787]/40 underline-offset-[3px] transition-colors hover:text-[#a5f3b0] hover:decoration-[#a5f3b0] ${FOCUS}`;
+const LINK = `text-white px-2 py-1 bg-blue-800 rounded-md  transition-colors `;
 const MUTED = "text-[#8a96a5]";
-const KBD =
-  "rounded border border-[#2a3340] bg-[#151a22] px-1.5 py-px  text-[11px] text-[#e6edf3]";
+const KBD = "rounded-md  bg-blue-800  px-1.5 py-px  text-[11px] text-[#e6edf3]";
 
 /* ── SEARCH ENGINE ─────────────────────────────────────────
    The index is built once per `sections` prop; each keystroke only runs
@@ -116,7 +115,7 @@ function ArticleItem({
   return (
     <li
       className={`border-l-2 pl-5 transition-colors ${
-        top ? "border-[#7ee787]" : "border-[#1f2630] hover:border-[#7ee787]/50"
+        top ? "border-white" : "border-blue-400 "
       }`}
     >
       <article>
@@ -314,18 +313,18 @@ function Feed({
   ];
 
   return (
-    <div className="min-h-screen bg-[#0b0e14] text-[#b6c0cc] antialiased scheme-dark selection:bg-[#7ee787] selection:text-[#0b0e14]">
+    <div className="min-h-screen bg-gray-900 text-[#b6c0cc] antialiased scheme-dark selection:bg-[#7ee787] selection:text-[#0b0e14]">
       <main
         id="journal-top"
         className="mx-auto w-full max-w-[42rem] scroll-mt-20 px-5 pb-16 pt-12 text-[17px] leading-8 sm:px-6 sm:pt-16"
       >
         {/* Header */}
         <header>
-          <p className=" text-[13px]">
+          <p className=" text-[15px]">
             <Link href="/" className={LINK}>
-              cd ~
+              Home
             </Link>
-            <span className={MUTED}> / blogs</span>
+            <span className={MUTED}> | Blogs</span>
           </p>
           <h1 className="mt-6 text-[28px] font-extrabold leading-tight tracking-tight text-[#f3f6f9] sm:text-4xl">
             Writing<span className="text-[#7ee787]">.</span>
@@ -341,16 +340,16 @@ function Feed({
         </header>
 
         {/* Search */}
-        <div className="mt-10 rounded-md border border-[#1f2630] bg-[#0f131a]">
+        <div className="mt-10  border-b-2 border-gray-500 ">
           <label htmlFor={searchId} className="sr-only">
             Search articles
           </label>
           <div
             role="search"
-            className="flex min-w-0 items-center gap-3 rounded-md px-4  text-[14px] transition-shadow focus-within:shadow-[0_0_0_1px_#7ee787]"
+            className="flex min-w-0 items-center gap-3 rounded-md px-4  text-[14px] transition-shadow "
           >
             <span aria-hidden="true" className="shrink-0 text-[#7ee787]">
-              $ grep
+              $ Find
             </span>
             <input
               ref={inputRef}
@@ -371,7 +370,7 @@ function Feed({
                   }
                 }
               }}
-              placeholder="tls, hsm, aws…"
+              placeholder="search for article relevant to you.."
               autoComplete="off"
               spellCheck={false}
               enterKeyHint="go"
@@ -385,7 +384,7 @@ function Feed({
                   setSearch("");
                   inputRef.current?.focus();
                 }}
-                className={`shrink-0 px-1 py-2 text-[13px] text-[#8a96a5] transition-colors hover:text-[#f3f6f9] ${FOCUS}`}
+                className={`shrink-0 px-1 py-1 cursor-pointer text-white bg-blue-800 `}
               >
                 clear
               </button>
@@ -485,7 +484,7 @@ function Feed({
               >
                 <h2
                   id={`${section.id}-title`}
-                  className="flex items-baseline justify-between gap-4 text-xl font-bold tracking-tight text-[#f3f6f9]"
+                  className="flex items-baseline justify-between gap-4 text-2xl font-semibold tracking-tight text-[#f3f6f9]"
                 >
                   <span className="[overflow-wrap:anywhere]">
                     {section.title}

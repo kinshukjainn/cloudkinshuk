@@ -113,8 +113,8 @@ const FOCUS =
   "rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7ee787]";
 const LINK = `text-[#7ee787] underline decoration-[#7ee787]/40 underline-offset-[3px] transition-colors hover:text-[#a5f3b0] hover:decoration-[#a5f3b0] ${FOCUS}`;
 const MUTED = "text-[#8a96a5]";
-const PANEL = "rounded-md border border-[#1f2630] bg-[#0f131a]";
-const TEXT_BUTTON = `min-h-9 px-1 font-mono text-[13px] transition-colors ${FOCUS}`;
+const PANEL = "rounded-xl border border-black bg-gray-800";
+const TEXT_BUTTON = `min-h-9 px-1  text-[13px] transition-colors ${FOCUS}`;
 
 /* ── HELPERS ───────────────────────────────────────────── */
 const plural = (n: number, word: string, many = `${word}s`) =>
@@ -214,7 +214,7 @@ function Section({
         <a
           href={`#${id}`}
           aria-label={`Link to section: ${title}`}
-          className={`font-mono text-base font-normal text-[#5b6675] opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 ${FOCUS}`}
+          className={` text-base font-normal text-[#5b6675] opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 ${FOCUS}`}
         >
           #
         </a>
@@ -227,7 +227,7 @@ function Section({
 function SubHeading({ children }: { children: React.ReactNode }) {
   return (
     <h3 className="pt-4 text-[15px] font-semibold text-[#f3f6f9]">
-      <span aria-hidden="true" className="mr-2 font-mono text-[#7ee787]">
+      <span aria-hidden="true" className="mr-2  text-[#7ee787]">
         ##
       </span>
       {children}
@@ -237,7 +237,7 @@ function SubHeading({ children }: { children: React.ReactNode }) {
 
 function Prompt({ children }: { children: React.ReactNode }) {
   return (
-    <p className={`font-mono text-[13px] ${MUTED}`}>
+    <p className={` text-[13px] ${MUTED}`}>
       <span aria-hidden="true" className="text-[#7ee787]">
         ${" "}
       </span>
@@ -532,7 +532,7 @@ function Heatmap({
 
   return (
     <div ref={scrollRef} className={`${PANEL} overflow-x-auto p-2 sm:p-2.5`}>
-      <div className="w-max font-mono text-[10px] leading-none text-[#6e7a8a]">
+      <div className="w-max  text-[10px] leading-none text-[#6e7a8a]">
         {/* Month labels */}
         <div aria-hidden="true" className="ml-[25px] flex gap-[2px]">
           {monthLabels.map((label, i) => (
@@ -698,7 +698,7 @@ function GitHubSection({ username }: { username: string }) {
 
       {/* Profile */}
       <div
-        className={`${PANEL} overflow-x-auto px-5 py-4 font-mono text-[13px] leading-6`}
+        className={`${PANEL} overflow-x-auto px-5 py-4  text-[13px] leading-6`}
       >
         <Prompt>gh api users/{username}</Prompt>
         <dl className="mt-2 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3">
@@ -738,7 +738,7 @@ function GitHubSection({ username }: { username: string }) {
               {i > 0 && (
                 <span
                   aria-hidden="true"
-                  className="font-mono text-[13px] text-[#3a4452]"
+                  className=" text-[13px] text-[#3a4452]"
                 >
                   /
                 </span>
@@ -773,7 +773,7 @@ function GitHubSection({ username }: { username: string }) {
       {/* Status */}
       <p
         aria-live="polite"
-        className={`font-mono text-[13px] ${gh.contribFailed ? "text-[#f85149]" : MUTED}`}
+        className={` text-[13px] ${gh.contribFailed ? "text-[#f85149]" : MUTED}`}
       >
         →{" "}
         {gh.contribLoading
@@ -788,7 +788,7 @@ function GitHubSection({ username }: { username: string }) {
           <button
             type="button"
             onClick={retry}
-            className={`${LINK} font-mono text-[14px]`}
+            className={`${LINK}  text-[14px]`}
           >
             try again
           </button>
@@ -804,7 +804,7 @@ function GitHubSection({ username }: { username: string }) {
             onSelect={setSelectedDate}
           />
           <div
-            className={`flex flex-wrap items-center justify-between gap-3 font-mono text-[12px] ${MUTED}`}
+            className={`flex flex-wrap items-center justify-between gap-3  text-[12px] ${MUTED}`}
           >
             <p aria-live="polite">
               {selectedDay
@@ -828,7 +828,7 @@ function GitHubSection({ username }: { username: string }) {
           </div>
 
           <SubHeading>The year in numbers</SubHeading>
-          <dl className="font-mono text-[13px] leading-7">
+          <dl className=" text-[13px] leading-7">
             {summary.map(([label, value]) => (
               <div
                 key={label}
@@ -841,7 +841,7 @@ function GitHubSection({ username }: { username: string }) {
           </dl>
 
           <SubHeading>Month by month</SubHeading>
-          <ol className="overflow-x-auto font-mono text-[13px] leading-7">
+          <ol className="overflow-x-auto  text-[13px] leading-7">
             {[...stats.months].reverse().map((m) => (
               <li
                 key={m.index}
@@ -862,7 +862,7 @@ function GitHubSection({ username }: { username: string }) {
           </ol>
 
           <SubHeading>Day of the week</SubHeading>
-          <ol className="overflow-x-auto font-mono text-[13px] leading-7">
+          <ol className="overflow-x-auto  text-[13px] leading-7">
             {WEEKDAYS.map((name, i) => (
               <li
                 key={name}
@@ -886,7 +886,7 @@ function GitHubSection({ username }: { username: string }) {
             Primary language of each public repository, not lines of code.
           </p>
           {languages.length ? (
-            <ol className="overflow-x-auto font-mono text-[13px] leading-7">
+            <ol className="overflow-x-auto  text-[13px] leading-7">
               {languages.map(([name, count]) => (
                 <li
                   key={name}
@@ -912,7 +912,7 @@ function GitHubSection({ username }: { username: string }) {
                   key={r.id}
                   className="border-l-2 border-[#1f2630] pl-5 transition-colors hover:border-[#7ee787]/50"
                 >
-                  <p className="font-mono text-[15px]">
+                  <p className=" text-[15px]">
                     <TextLink href={r.html_url}>{r.name} ↗</TextLink>
                     {r.fork && (
                       <span className={`ml-2 text-[12px] ${MUTED}`}>
@@ -925,7 +925,7 @@ function GitHubSection({ username }: { username: string }) {
                       {r.description}
                     </p>
                   )}
-                  <p className={`mt-1 font-mono text-[12px] ${MUTED}`}>
+                  <p className={`mt-1  text-[12px] ${MUTED}`}>
                     {r.language ?? "no language"} · ★ {r.stargazers_count} ·
                     forks {r.forks_count}
                     {r.pushed_at && ` · pushed ${timeAgo(r.pushed_at)}`}
@@ -985,7 +985,7 @@ function DiscordSection() {
         The easiest place to catch me for a quick chat about cloud, security or
         anime.
       </p>
-      <div className={`${PANEL} px-5 py-4 font-mono text-[13px] leading-6`}>
+      <div className={`${PANEL} px-5 py-4  text-[13px] leading-6`}>
         <Prompt>discord whois {displayName}</Prompt>
         <dl className="mt-2 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3">
           <dt className="text-[#6e7a8a]">display</dt>
@@ -1050,9 +1050,9 @@ function MusicSection() {
     <Section id="music" title="On repeat">
       <div className="border-l-2 border-[#1f2630] pl-5 transition-colors hover:border-[#7ee787]/50">
         <p className="text-lg font-semibold text-[#f3f6f9]">{title}</p>
-        <p className={`font-mono text-[12px] ${MUTED}`}>spotify playlist</p>
+        <p className={` text-[12px] ${MUTED}`}>spotify playlist</p>
         <p className="mt-2">{description}</p>
-        <p className="mt-2 font-mono text-[14px]">
+        <p className="mt-2  text-[14px]">
           <TextLink href={href}>play on Spotify ↗</TextLink>
         </p>
       </div>
@@ -1134,7 +1134,7 @@ function WatchlistSection() {
         <label htmlFor={searchId} className="sr-only">
           Search the watchlist
         </label>
-        <div className="flex min-w-0 items-center gap-3 rounded-md px-4 font-mono text-[14px] transition-shadow focus-within:shadow-[0_0_0_1px_#7ee787]">
+        <div className="flex min-w-0 items-center gap-3 rounded-md px-4  text-[14px] transition-shadow focus-within:shadow-[0_0_0_1px_#7ee787]">
           <span aria-hidden="true" className="shrink-0 text-[#7ee787]">
             $ grep
           </span>
@@ -1175,16 +1175,14 @@ function WatchlistSection() {
               {i > 0 && (
                 <span
                   aria-hidden="true"
-                  className="font-mono text-[13px] text-[#3a4452]"
-                >
-                  /
-                </span>
+                  className=" text-[13px] text-[#3a4452]"
+                ></span>
               )}
               <button
                 type="button"
                 aria-pressed={filter === key}
                 onClick={() => setFilter(key)}
-                className={`${TEXT_BUTTON} decoration-2 underline-offset-[6px] ${
+                className={`${TEXT_BUTTON}  underline-offset-[6px] ${
                   filter === key
                     ? "text-[#7ee787] underline"
                     : "text-[#b6c0cc] hover:text-[#f3f6f9]"
@@ -1211,7 +1209,7 @@ function WatchlistSection() {
         </button>
       </div>
 
-      <p aria-live="polite" className={`font-mono text-[13px] ${MUTED}`}>
+      <p aria-live="polite" className={` text-[13px] ${MUTED}`}>
         {pick ? (
           <>
             → tonight&apos;s pick:{" "}
@@ -1233,7 +1231,7 @@ function WatchlistSection() {
               setSearch("");
               setFilter("All");
             }}
-            className={`${LINK} font-mono text-[14px]`}
+            className={`${LINK}  text-[14px]`}
           >
             clear search and filters
           </button>
@@ -1246,15 +1244,12 @@ function WatchlistSection() {
             <div key={key}>
               <h3 className="flex items-baseline justify-between gap-4 text-[15px] font-semibold text-[#f3f6f9]">
                 <span>
-                  <span
-                    aria-hidden="true"
-                    className="mr-2 font-mono text-[#7ee787]"
-                  >
+                  <span aria-hidden="true" className="mr-2  text-[#7ee787]">
                     ##
                   </span>
                   {heading}
                 </span>
-                <span className={`font-mono text-[13px] font-normal ${MUTED}`}>
+                <span className={` text-[13px] font-normal ${MUTED}`}>
                   {items.length}
                 </span>
               </h3>
@@ -1271,13 +1266,13 @@ function WatchlistSection() {
                           : "border-transparent"
                       }`}
                     >
-                      <span className="font-mono text-[12px] text-[#5b6675]">
+                      <span className=" text-[12px] text-[#5b6675]">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span className={picked ? "text-[#f3f6f9]" : ""}>
                         {item.title}
                         {picked && (
-                          <span className="ml-2 font-mono text-[12px] text-[#7ee787]">
+                          <span className="ml-2  text-[12px] text-[#7ee787]">
                             ← tonight&apos;s pick
                           </span>
                         )}
@@ -1305,13 +1300,13 @@ export default function RandomStuffPage() {
   ] as const;
 
   return (
-    <div className="min-h-screen bg-[#0b0e14] text-[#b6c0cc] antialiased scheme-dark selection:bg-[#7ee787] selection:text-[#0b0e14]">
+    <div className="min-h-screen bg-gray-900 text-[#b6c0cc] antialiased scheme-dark selection:bg-[#7ee787] selection:text-[#0b0e14]">
       <main
         id="explore-top"
         className="mx-auto w-full max-w-[42rem] scroll-mt-20 px-5 pb-16 pt-12 text-[17px] leading-8 sm:px-6 sm:pt-16"
       >
         <header>
-          <p className="font-mono text-[13px]">
+          <p className=" text-[13px]">
             <TextLink href="/">cd ~</TextLink>
             <span className={MUTED}> / random-stuff</span>
           </p>
@@ -1323,25 +1318,6 @@ export default function RandomStuffPage() {
             this year, where to find me on Discord, what I read and listen to,
             and the shows I keep recommending.
           </p>
-          <nav aria-label="On this page" className="mt-6">
-            <ul className="flex flex-wrap gap-x-1 gap-y-1 font-mono text-[13px]">
-              {nav.map(([id, label], i) => (
-                <li key={id} className="flex items-center gap-x-1">
-                  {i > 0 && (
-                    <span aria-hidden="true" className="text-[#3a4452]">
-                      /
-                    </span>
-                  )}
-                  <a
-                    href={`#${id}`}
-                    className={`px-1 text-[#8a96a5] transition-colors hover:text-[#7ee787] ${FOCUS}`}
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
         </header>
 
         <GitHubSection username={CONFIG.githubUsername} />
@@ -1353,7 +1329,7 @@ export default function RandomStuffPage() {
 
       <footer className="mx-auto w-full max-w-[42rem] border-t border-[#1f2630] px-5 py-8 sm:px-6">
         <div
-          className={`flex flex-wrap items-center justify-between gap-3 font-mono text-[13px] ${MUTED}`}
+          className={`flex flex-wrap items-center justify-between gap-3  text-[13px] ${MUTED}`}
         >
           <p>
             © {new Date().getFullYear()} Kinshuk Jain · hand-coded, no templates

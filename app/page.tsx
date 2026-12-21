@@ -20,7 +20,7 @@ type Project = {
   name: string;
   type: string;
   year: string;
-  status: "Live" | "Completed";
+  status: "Live" | "Completed" | "Completing";
   description: string[];
   technologies: string[];
   liveUrl?: string;
@@ -127,6 +127,26 @@ const projects: Project[] = [
       "AWS Amplify",
     ],
     repoUrl: "https://github.com/kinshukjainn/m-scada",
+  },
+  {
+    name: "Writingpad (Open Source)",
+    type: "Markdown-based note-taking app",
+    year: "2026",
+    status: "Completing",
+    description: [
+      "A local-first Markdown notebook that runs entirely in the browser, with no account and no backend. It has a live split preview, wiki-style links with backlinks, full-text search with tags, and a version history with line-by-line diffs.",
+      "Built with Next.js 16, React 19 and TypeScript. Notes are saved in IndexedDB and can be locked with a passphrase, which encrypts them with AES-256-GCM through the browser's Web Crypto API. Open source under the Apache 2.0 license.",
+    ],
+    technologies: [
+      "Next.js 16",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS",
+      "IndexedDB",
+      "Web Crypto API",
+      "react-markdown",
+    ],
+    repoUrl: "https://github.com/kinshukjainn/writingpad",
   },
 ];
 
@@ -354,9 +374,10 @@ function Projects() {
 
       <div className="mt-8 md:grid md:grid-cols-4 md:gap-8">
         <p className="leading-7 md:col-span-3 md:col-start-2">
-          Three side projects, two of them live in production, all deployed on
-          AWS. Security comes first in each one: what the server is allowed to
-          see, and what it is not.
+          4 side projects, two of them live in production, all deployed on AWS.
+          Security comes first in each one: what the server is allowed to see,
+          and what it is not. And one project is deployed but still in
+          completing stage
         </p>
       </div>
 
@@ -372,6 +393,11 @@ function Projects() {
                 <span className="flex items-center gap-2 text-emerald-400">
                   <span className="size-1.5 rounded-full bg-emerald-400"></span>
                   Live
+                </span>
+              ) : project.status === "Completing" ? (
+                <span className="flex items-center gap-2 text-sky-400">
+                  <span className="size-1.5 rounded-full bg-sky-400"></span>
+                  Completing
                 </span>
               ) : (
                 <span className="flex items-center gap-2 text-amber-400">

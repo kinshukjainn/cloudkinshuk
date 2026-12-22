@@ -259,9 +259,9 @@ function Bar({
   const filled =
     value > 0 ? Math.max(1, Math.round((value / Math.max(1, max)) * width)) : 0;
   return (
-    <span aria-hidden="true" className="whitespace-pre tracking-[-0.05em]">
-      <span className="text-[#39d353]">{"█".repeat(filled)}</span>
-      <span className="text-[#1f2630]">{"█".repeat(width - filled)}</span>
+    <span aria-hidden="true" className="whitespace-pre  tracking-[-0.05em]">
+      <span className="text-blue-400">{"█".repeat(filled)}</span>
+      <span className="text-gray-700">{"█".repeat(width - filled)}</span>
     </span>
   );
 }

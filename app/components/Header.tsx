@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import PixelBrand from "./PixelBrand";
 
 const navLinks = [
   { name: "blogs", href: "/blogs" },
@@ -25,20 +26,7 @@ export default function Header() {
       {/* Same width as the page column, so the header lines up with the text below it. */}
       <div className="mx-auto flex min-h-14 w-full max-w-[42rem] flex-wrap items-center justify-between gap-x-4 px-5  text-sm sm:px-6">
         {/* Brand */}
-        <Link
-          href="/"
-          aria-label="cloudkinshuk.in, home"
-          aria-current={onHome ? "page" : undefined}
-          className={`group inline-flex min-h-11 items-center ${FOCUS}`}
-        >
-          <span aria-hidden="true" className="mr-2 text-blue-400">
-            $
-          </span>
-          <span className="font-semibold text-[#f3f6f9] transition-colors group-hover:text-white">
-            cloudkinshuk
-          </span>
-          <span className="text-blue-400">.in</span>
-        </Link>
+        <PixelBrand current={onHome} className={FOCUS} />
 
         {/* Navigation: only a couple of links, so it stays inline on every screen size. */}
         <nav aria-label="Main navigation">

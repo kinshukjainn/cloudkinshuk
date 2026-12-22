@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import PixelName from "./components/PixelName";
 
 /* ---------- Content ---------- */
 
@@ -202,12 +203,9 @@ function Hero() {
             height={64}
             className="size-16 rounded-full object-cover ring-1 ring-slate-800"
           />
-          <div>
-            <h1 className="text-xl font-semibold text-white">Kinshuk Jain</h1>
-            <p className="text-sm text-slate-400">
-              Client Service Engineer at Thales
-            </p>
-          </div>
+          <p className="text-sm text-slate-400">
+            Client Service Engineer at Thales
+          </p>
         </div>
 
         <nav className="flex gap-6 text-sm font-medium text-slate-300">
@@ -233,7 +231,9 @@ function Hero() {
         </nav>
       </div>
 
-      <p className="mt-16 text-2xl leading-snug font-medium tracking-tight text-balance text-white sm:mt-24 sm:text-4xl sm:leading-tight">
+      <PixelName className="mt-16 sm:mt-20" />
+
+      <p className="mt-12 text-2xl leading-snug font-medium tracking-tight text-balance text-white sm:mt-14 sm:text-4xl sm:leading-tight">
         I work on the security side of software: how data gets encrypted, who
         holds the keys, and how two machines decide to trust each other.
       </p>

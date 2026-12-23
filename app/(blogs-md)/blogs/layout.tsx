@@ -50,16 +50,15 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-/* Thin shell with the shared terminal-dark palette.
-   The feed and article pages render their own <main> and 42rem reading
-   column, so this wrapper is a plain <div> (one <main> per page). */
+/* Thin shell with the shared dark palette. The feed and article pages render
+   their own <main>, so this wrapper is a plain <div> (one <main> per page). */
 export default function BlogLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#0b0e14] text-[#b6c0cc] antialiased scheme-dark selection:bg-[#7ee787] selection:text-[#0b0e14]">
+    <div className="min-h-screen bg-gray-900 text-[#b6c0cc] antialiased scheme-dark selection:bg-[#7ee787] selection:text-[#0b0e14]">
       {children}
     </div>
   );

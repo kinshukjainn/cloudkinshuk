@@ -1,16 +1,16 @@
 "use client";
 
 import {
-  Suspense,
   useDeferredValue,
   useEffect,
   useId,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 type Article = {
   title: string;
@@ -24,26 +24,40 @@ type Section = {
 };
 
 /* ── DESIGN TOKENS ─────────────────────────────────────────
-   Same terminal-dark palette as the home page and header.
-     page     #0b0e14   panel   #0f131a   border  #1f2630
-     heading  #f3f6f9   body    #b6c0cc   muted   #8a96a5
-     accent   #7ee787 (links, prompts, active states) */
+   Same palette and shapes as the rest of the site.
+     page     gray-900   panel   gray-800   raised  gray-700
+     heading  #f3f6f9    body    #b6c0cc    muted   #97a3b2
+     accent   #7ee787    match   #e3b341
+   Radius steps down with size: panels 3xl, rows 2xl, controls full. */
+const SHELL = "mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8";
 const FOCUS =
-  "rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7ee787]";
-const LINK = `text-white px-2 py-1 bg-blue-800 rounded-md  transition-colors `;
-const MUTED = "text-[#8a96a5]";
-const KBD = "rounded-md  bg-blue-800  px-1.5 py-px  text-[11px] text-[#e6edf3]";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7ee787]";
+const MUTED = "text-[#97a3b2]";
+const PANEL = "rounded-3xl border border-black bg-gray-800";
+const BUTTON = `inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-full text-[14px] font-semibold leading-none transition duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS}`;
+const SOFT = `${BUTTON} bg-gray-700 px-5 text-[#f3f6f9] hover:bg-gray-600`;
+const TINTED = `${BUTTON} bg-[#7ee787]/15 px-5 text-[#7ee787] ring-1 ring-inset ring-[#7ee787]/45 hover:bg-[#7ee787]/25`;
+const chip = (on: boolean) =>
+  `${BUTTON} px-4 tabular-nums ring-1 ring-inset sm:px-5 ${
+    on
+      ? "bg-[#7ee787]/15 text-[#7ee787] ring-[#7ee787]/45"
+      : "bg-gray-800 text-[#b6c0cc] ring-black hover:bg-gray-700 hover:text-[#f3f6f9]"
+  }`;
+const KBD =
+  "rounded-md bg-gray-700 px-1.5 py-0.5 font-sans text-[12px] leading-none text-[#e6edf3]";
 
 /* ── SEARCH ENGINE ─────────────────────────────────────────
    The index is built once per `sections` prop; each keystroke only runs
    cheap `includes` checks on pre-normalised strings. */
 const normalize = (value: string) =>
-  value.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
 type IndexEntry = {
   item: Article;
   sectionIndex: number;
-  itemIndex: number;
   title: string;
   titleWords: string[];
   description: string;
@@ -52,7 +66,7 @@ type IndexEntry = {
 };
 
 // Every word must match somewhere (AND search); title hits weigh most.
-function scoreEntry(entry: IndexEntry, terms: string[], phrase: string) {
+function scoreEntry(entry: IndexEntry, terms: string[]) {
   let score = 0;
   for (const term of terms) {
     let termScore = 0;
@@ -67,7 +81,7 @@ function scoreEntry(entry: IndexEntry, terms: string[], phrase: string) {
     if (!termScore) return 0;
     score += termScore;
   }
-  if (terms.length > 1 && entry.title.includes(phrase)) score += 15;
+  if (terms.length > 1 && entry.title.includes(terms.join(" "))) score += 15;
   return score;
 }
 
@@ -81,29 +95,63 @@ function Highlight({
   text: string;
   pattern: RegExp | null;
 }) {
-  if (!pattern) return <>{text}</>;
-  return (
-    <>
-      {text.split(pattern).map((part, i) =>
-        i % 2 === 1 ? (
-          <mark
-            key={i}
-            className="rounded-[2px] bg-[#7ee787]/25 px-px text-[#f3f6f9] [box-decoration-break:clone]"
-          >
-            {part}
-          </mark>
-        ) : (
-          part
-        ),
-      )}
-    </>
+  if (!pattern) return text;
+  return text.split(pattern).map((part, i) =>
+    i % 2 === 1 ? (
+      <mark
+        key={i}
+        className="rounded-[4px] bg-[#e3b341]/25 box-decoration-clone text-[#f7e3ae]"
+      >
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
   );
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
+/* ── SEARCH IN THE URL ─────────────────────────────────────
+   The search lives in the address (?q=…), so it can be shared or bookmarked,
+   and it's still there when someone comes back from an article. */
+const never = () => () => {};
+const readQuery = () =>
+  new URLSearchParams(window.location.search).get("q") ?? "";
+
+function writeQuery(query: string) {
+  const url = new URL(window.location.href);
+  if (query) url.searchParams.set("q", query);
+  else url.searchParams.delete("q");
+  if (url.href !== window.location.href)
+    window.history.replaceState(null, "", url);
+}
+
 /* ── PIECES ────────────────────────────────────────────── */
-function ArticleItem({
+const ICONS = {
+  open: "M5 12h14M13 6l6 6-6 6",
+  close: "M7 7l10 10M17 7 7 17",
+  up: "M12 19V5M6 11l6-6 6 6",
+} as const;
+
+function Icon({ name }: { name: keyof typeof ICONS }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4 shrink-0"
+    >
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+function ArticleRow({
   item,
   pattern,
   top,
@@ -114,75 +162,70 @@ function ArticleItem({
 }) {
   return (
     <li
-      className={`border-l-2 pl-5 transition-colors ${
-        top ? "border-white" : "border-blue-400 "
+      className={`group relative flex items-start gap-4 rounded-2xl px-4 py-4 transition-colors has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-[#7ee787] ${
+        top
+          ? "bg-[#7ee787]/10 ring-1 ring-inset ring-[#7ee787]/35 hover:bg-[#7ee787]/15"
+          : "hover:bg-gray-700/60"
       }`}
     >
-      <article>
-        <h3 className="text-lg font-semibold leading-snug [overflow-wrap:anywhere]">
+      <article className="min-w-0 flex-1">
+        <h3 className="text-[18px] font-semibold leading-7 [overflow-wrap:anywhere]">
+          {/* The link covers the whole row. */}
           <Link
             href={`/blogs/${item.slug}`}
-            className={`text-[#f3f6f9] decoration-[#7ee787] decoration-2 underline-offset-4 transition-colors hover:text-[#7ee787] hover:underline ${FOCUS}`}
+            className="text-[#f3f6f9] outline-none transition-colors after:absolute after:inset-0 after:rounded-2xl group-hover:text-[#7ee787]"
           >
             <Highlight text={item.title} pattern={pattern} />
           </Link>
-          {top && (
-            <span className="ml-2 whitespace-nowrap align-middle  text-xs font-normal text-[#7ee787]">
-              ↵ top match
-            </span>
-          )}
         </h3>
-        <p className="mt-1.5 text-[16px] leading-7 text-[#b6c0cc] [overflow-wrap:anywhere]">
-          <Highlight text={item.description} pattern={pattern} />
-        </p>
+        {item.description && (
+          <p className="mt-1 text-[15px] leading-7 [overflow-wrap:anywhere]">
+            <Highlight text={item.description} pattern={pattern} />
+          </p>
+        )}
+        {top && (
+          <p className="mt-1.5 text-[13px] leading-6 text-[#7ee787]">
+            <span aria-hidden="true" className="pointer-coarse:hidden">
+              ↵{" "}
+            </span>
+            top match
+          </p>
+        )}
       </article>
+      <span
+        aria-hidden="true"
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-gray-700 text-[#f3f6f9] transition-colors group-hover:bg-[#7ee787] group-hover:text-[#0b0e14]"
+      >
+        <Icon name="open" />
+      </span>
     </li>
   );
 }
 
 /* ── FEED ──────────────────────────────────────────────── */
-// The search lives in the URL (?q=…), so a search can be shared or bookmarked.
-// useSearchParams needs a Suspense boundary; the fallback is the same feed
-// with an empty search, so the page still renders fully on the server.
 export default function BlogFeed({ sections }: { sections: Section[] }) {
-  return (
-    <Suspense fallback={<Feed sections={sections} initialQuery="" />}>
-      <FeedWithParams sections={sections} />
-    </Suspense>
-  );
-}
-
-function FeedWithParams({ sections }: { sections: Section[] }) {
-  const params = useSearchParams();
-  return <Feed sections={sections} initialQuery={params.get("q") ?? ""} />;
-}
-
-function Feed({
-  sections,
-  initialQuery,
-}: {
-  sections: Section[];
-  initialQuery: string;
-}) {
-  const [search, setSearch] = useState(initialQuery);
-  const [topic, setTopic] = useState<number | null>(null);
+  const router = useRouter();
   const searchId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const router = useRouter();
+  const [topic, setTopic] = useState<number | null>(null);
+
+  // Until someone types, the search is whatever the address says.
+  const fromUrl = useSyncExternalStore(never, readQuery, () => "");
+  const [typed, setTyped] = useState<string | null>(null);
+  const search = typed ?? fromUrl;
 
   // Typing stays instant; filtering runs on the deferred value.
   const deferredSearch = useDeferredValue(search);
-  const isStale = search !== deferredSearch;
+  const query = deferredSearch.trim();
 
   const index = useMemo<IndexEntry[]>(
     () =>
       sections.flatMap((section, sectionIndex) =>
-        section.items.map((item, itemIndex) => {
+        section.items.map((item) => {
           const title = normalize(item.title);
           return {
             item,
             sectionIndex,
-            itemIndex,
             title,
             titleWords: title.split(/[^\p{L}\p{N}]+/u),
             description: normalize(item.description),
@@ -194,81 +237,59 @@ function Feed({
     [sections],
   );
 
-  const terms = useMemo(
-    () => [...new Set(normalize(deferredSearch).split(/\s+/).filter(Boolean))],
-    [deferredSearch],
-  );
-
   const pattern = useMemo(() => {
-    const raw = [
-      ...new Set(deferredSearch.trim().split(/\s+/).filter(Boolean)),
-    ].sort((a, b) => b.length - a.length);
-    return raw.length
-      ? new RegExp(`(${raw.map(escapeRegExp).join("|")})`, "gi")
-      : null;
-  }, [deferredSearch]);
-
-  const { visibleSections, topicCounts, totalResults } = useMemo(() => {
-    const phrase = terms.join(" ");
-    const buckets = sections.map(
-      () => [] as { item: Article; score: number; itemIndex: number }[],
+    const words = [...new Set(query.split(/\s+/).filter(Boolean))].sort(
+      (a, b) => b.length - a.length,
     );
-    for (const entry of index) {
-      const score = terms.length ? scoreEntry(entry, terms, phrase) : 1;
-      if (score > 0) {
-        buckets[entry.sectionIndex].push({
-          item: entry.item,
-          score,
-          itemIndex: entry.itemIndex,
-        });
-      }
-    }
-    if (terms.length) {
-      for (const bucket of buckets) {
-        bucket.sort((a, b) => b.score - a.score || a.itemIndex - b.itemIndex);
-      }
-    }
-    let list = sections
-      .map((section, i) => ({
-        title: section.title,
-        id: `topic-${i + 1}`,
-        index: i,
-        best: buckets[i][0]?.score ?? 0,
-        items: buckets[i].map((result) => result.item),
-      }))
-      .filter(
-        (section) =>
-          section.items.length > 0 &&
-          (topic === null || section.index === topic),
-      );
-    // When searching, the section holding the best match comes first.
-    if (terms.length) {
-      list = [...list].sort((a, b) => b.best - a.best || a.index - b.index);
-    }
-    return {
-      visibleSections: list,
-      topicCounts: buckets.map((bucket) => bucket.length),
-      totalResults: list.reduce(
-        (total, section) => total + section.items.length,
-        0,
-      ),
-    };
-  }, [index, sections, terms, topic]);
+    return words.length
+      ? new RegExp(`(${words.map(escapeRegExp).join("|")})`, "gi")
+      : null;
+  }, [query]);
 
-  const totalArticles = index.length;
-  const query = deferredSearch.trim();
-  const topResult = query ? visibleSections[0]?.items[0] : undefined;
-  const filtering = Boolean(query) || topic !== null;
+  const { groups, counts } = useMemo(() => {
+    const terms = [...new Set(normalize(query).split(/\s+/).filter(Boolean))];
+    const found = sections.map((section, i) => {
+      const scored = index
+        .filter((entry) => entry.sectionIndex === i)
+        .map((entry) => ({
+          item: entry.item,
+          score: terms.length ? scoreEntry(entry, terms) : 1,
+        }))
+        .filter(({ score }) => score > 0);
+      // Equal scores keep the order of the blog index.
+      if (terms.length) scored.sort((a, b) => b.score - a.score);
+      return {
+        title: section.title,
+        index: i,
+        best: scored[0]?.score ?? 0,
+        items: scored.map(({ item }) => item),
+      };
+    });
+    const shown = found.filter(
+      (group) =>
+        group.items.length && (topic === null || group.index === topic),
+    );
+    // When searching, the topic holding the best match comes first.
+    if (terms.length) shown.sort((a, b) => b.best - a.best);
+    return { groups: shown, counts: found.map((group) => group.items.length) };
+  }, [index, sections, query, topic]);
+
+  const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+  const topResult = query ? groups[0]?.items[0] : undefined;
+  const filtering = query !== "" || topic !== null;
+  const inTopic = topic === null ? "" : ` in ${sections[topic]?.title}`;
 
   // "/" or Ctrl/⌘+K focuses the search from anywhere on the page.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
+      const target = event.target instanceof HTMLElement ? event.target : null;
       const typing =
-        !!target &&
-        (target.isContentEditable ||
-          /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
-      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+        target?.isContentEditable ||
+        /^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName ?? "");
+      if (
+        event.key?.toLowerCase() === "k" &&
+        (event.metaKey || event.ctrlKey)
+      ) {
         event.preventDefault();
         inputRef.current?.focus();
         inputRef.current?.select();
@@ -281,122 +302,105 @@ function Feed({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Keep ?q= in sync without adding history entries or re-rendering the route.
+  // Browsers limit how often the address may change, so wait for a pause.
   useEffect(() => {
-    const url = new URL(window.location.href);
-    if (query) url.searchParams.set("q", query);
-    else url.searchParams.delete("q");
-    if (url.href !== window.location.href) {
-      window.history.replaceState(null, "", url);
-    }
-  }, [query]);
+    if (typed === null) return;
+    const timer = setTimeout(() => writeQuery(typed.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [typed]);
 
-  const resetAll = () => {
-    setSearch("");
-    setTopic(null);
+  function clear() {
+    setTyped("");
     inputRef.current?.focus();
-  };
+  }
 
   const topics = [
     {
       key: null as number | null,
       label: "all",
-      count: query
-        ? topicCounts.reduce((total, count) => total + count, 0)
-        : totalArticles,
+      count: counts.reduce((sum, count) => sum + count, 0),
     },
     ...sections.map((section, i) => ({
       key: i as number | null,
       label: section.title.toLowerCase(),
-      count: query ? topicCounts[i] : section.items.length,
+      count: counts[i],
     })),
   ];
 
   return (
-    <div className="min-h-screen bg-gray-900 text-[#b6c0cc] antialiased scheme-dark selection:bg-[#7ee787] selection:text-[#0b0e14]">
-      <main
-        id="journal-top"
-        className="mx-auto w-full max-w-[42rem] scroll-mt-20 px-5 pb-16 pt-12 text-[17px] leading-8 sm:px-6 sm:pt-16"
-      >
+    <div
+      id="journal-top"
+      className="min-h-screen bg-gray-900 text-[#b6c0cc] antialiased scheme-dark selection:bg-[#7ee787] selection:text-[#0b0e14]"
+    >
+      <main className={`${SHELL} pb-16 pt-8 text-[17px] leading-8 sm:pt-14`}>
         {/* Header */}
         <header>
-          <p className=" text-[15px]">
-            <Link href="/" className={LINK}>
+          <nav
+            aria-label="Breadcrumb"
+            className={`flex items-center gap-3 text-[14px] leading-6 ${MUTED}`}
+          >
+            <Link href="/" className={TINTED}>
               Home
             </Link>
-            <span className={MUTED}> | Blogs</span>
-          </p>
-          <h1 className="mt-6 text-[28px] font-extrabold leading-tight tracking-tight text-[#f3f6f9] sm:text-4xl">
+            / Blogs
+          </nav>
+          <h1 className="mt-8 text-[clamp(2.25rem,1.5rem+4vw,4rem)] font-extrabold leading-[1.05] tracking-tight text-[#f3f6f9]">
             Writing<span className="text-[#7ee787]">.</span>
           </h1>
-          <p className="mt-4">
+          <p className="mt-5 max-w-[60ch]">
             Notes from what I build, break and learn: cloud infrastructure,
             security, networking and the occasional detour into power systems.
-          </p>
-          <p className={`mt-2  text-[13px] ${MUTED}`}>
-            {plural(totalArticles, "article")} ·{" "}
-            {plural(sections.length, "topic")}
           </p>
         </header>
 
         {/* Search */}
-        <div className="mt-10  border-b-2 border-gray-500 ">
-          <label htmlFor={searchId} className="sr-only">
-            Search articles
-          </label>
-          <div
-            role="search"
-            className="flex min-w-0 items-center gap-3 rounded-md px-4  text-[14px] transition-shadow "
+        <div
+          role="search"
+          className="mt-10 flex min-h-14 items-center gap-3 rounded-full border border-black bg-gray-800 pl-5 pr-1.5 transition-shadow focus-within:shadow-[0_0_0_2px_#7ee787]"
+        >
+          <label
+            htmlFor={searchId}
+            className="shrink-0 text-[14px] text-[#7ee787]"
           >
-            <span aria-hidden="true" className="shrink-0 text-[#7ee787]">
-              $ Find
-            </span>
-            <input
-              ref={inputRef}
-              id={searchId}
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && topResult) {
-                  event.preventDefault();
-                  router.push(`/blogs/${topResult.slug}`);
-                } else if (event.key === "Escape") {
-                  if (search) {
-                    event.preventDefault();
-                    setSearch("");
-                  } else {
-                    inputRef.current?.blur();
-                  }
-                }
-              }}
-              placeholder="search for article relevant to you.."
-              autoComplete="off"
-              spellCheck={false}
-              enterKeyHint="go"
-              aria-describedby={`${searchId}-status`}
-              className="min-h-12 w-full min-w-0 flex-1 bg-transparent text-[16px] text-[#f3f6f9] caret-[#7ee787] outline-none placeholder:text-[#5b6675] [&::-webkit-search-cancel-button]:hidden"
-            />
-            {search ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch("");
-                  inputRef.current?.focus();
-                }}
-                className={`shrink-0 px-1 py-1 cursor-pointer text-white bg-blue-800 `}
-              >
-                clear
-              </button>
-            ) : (
-              <kbd
-                aria-hidden="true"
-                className={`hidden shrink-0 sm:inline-block ${KBD}`}
-              >
-                /
-              </kbd>
-            )}
-          </div>
+            <span aria-hidden="true">$ Find</span>
+            <span className="sr-only">Search articles</span>
+          </label>
+          <input
+            ref={inputRef}
+            id={searchId}
+            type="search"
+            value={search}
+            onChange={(event) => setTyped(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return;
+              if (event.key === "Enter" && topResult) {
+                event.preventDefault();
+                writeQuery(search.trim());
+                router.push(`/blogs/${topResult.slug}`);
+              } else if (event.key === "Escape") {
+                event.preventDefault();
+                if (search) setTyped("");
+                else inputRef.current?.blur();
+              }
+            }}
+            placeholder="search for an article…"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="go"
+            aria-describedby={`${searchId}-status`}
+            className="h-14 w-full min-w-0 flex-1 appearance-none bg-transparent text-[16px] text-[#f3f6f9] caret-[#7ee787] outline-none placeholder:text-[#97a3b2] [&::-webkit-search-cancel-button]:hidden"
+          />
+          {search && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={clear}
+              className={`${BUTTON} size-11 shrink-0 bg-gray-700 text-[#f3f6f9] hover:bg-gray-600`}
+            >
+              <Icon name="close" />
+            </button>
+          )}
         </div>
 
         {/* Topic filters */}
@@ -404,59 +408,40 @@ function Feed({
           <div
             role="group"
             aria-label="Filter by topic"
-            className="mt-4 flex flex-wrap gap-x-1 gap-y-1  text-[13px]"
+            className="mt-3 flex flex-wrap gap-2"
           >
-            {topics.map(({ key, label, count }, i) => {
-              const active = topic === key;
-              return (
-                <span key={label} className="inline-flex items-center gap-x-1">
-                  {i > 0 && (
-                    <span aria-hidden="true" className="text-[#3a4452]">
-                      /
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setTopic(key)}
-                    className={`min-h-9 px-1 decoration-2 underline-offset-[6px] transition-colors ${FOCUS} ${
-                      active
-                        ? "text-[#7ee787] underline"
-                        : "text-[#b6c0cc] hover:text-[#f3f6f9]"
-                    }`}
-                  >
-                    {label}{" "}
-                    <span
-                      className={
-                        active ? "text-[#7ee787]/70" : "text-[#5b6675]"
-                      }
-                    >
-                      {count}
-                    </span>
-                  </button>
+            {topics.map(({ key, label, count }) => (
+              <button
+                key={key ?? "all"}
+                type="button"
+                aria-pressed={topic === key}
+                onClick={() => setTopic(key)}
+                className={chip(topic === key)}
+              >
+                {label}
+                <span className="text-[13px] font-normal opacity-80">
+                  {count}
                 </span>
-              );
-            })}
+              </button>
+            ))}
           </div>
         )}
 
         {/* Status */}
         <div
-          className={`mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1  text-[13px] leading-6 ${MUTED}`}
+          className={`mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-1 text-[14px] leading-6 ${MUTED}`}
         >
           <p
             id={`${searchId}-status`}
             role="status"
-            aria-live="polite"
             aria-atomic="true"
+            className="min-w-0 [overflow-wrap:anywhere]"
           >
             {filtering
-              ? `${plural(totalResults, "result")}${query ? ` for “${query}”` : ""}${
-                  topic !== null ? ` in ${sections[topic]?.title}` : ""
-                }`
-              : `showing all ${plural(totalArticles, "article")}`}
+              ? `${plural(total, "result")}${query && ` for “${query}”`}${inTopic}`
+              : `Showing all ${plural(index.length, "article")}`}
           </p>
-          <p className="hidden sm:block">
+          <p className="hidden sm:block pointer-coarse:hidden">
             {topResult ? (
               <>
                 <kbd className={KBD}>Enter</kbd> opens top match
@@ -470,76 +455,87 @@ function Feed({
           </p>
         </div>
 
-        {/* Results */}
-        {visibleSections.length > 0 ? (
-          <div
-            className={`transition-opacity duration-150 ${isStale ? "opacity-60" : "opacity-100"}`}
-          >
-            {visibleSections.map((section) => (
-              <section
-                key={section.id}
-                id={section.id}
-                aria-labelledby={`${section.id}-title`}
-                className="scroll-mt-20 pt-12"
+        {/* Results. The minimum height keeps the page still while filtering. */}
+        <div
+          className={`min-h-[60svh] transition-opacity duration-150 ${
+            search === deferredSearch ? "" : "opacity-60"
+          }`}
+        >
+          {groups.map((group) => (
+            <section
+              key={group.index}
+              id={`topic-${group.index + 1}`}
+              aria-labelledby={`topic-${group.index + 1}-title`}
+              className="scroll-mt-16 pt-10"
+            >
+              <h2
+                id={`topic-${group.index + 1}-title`}
+                className="flex items-baseline justify-between gap-4 text-2xl font-bold tracking-tight text-[#f3f6f9] sm:text-[1.75rem]"
               >
-                <h2
-                  id={`${section.id}-title`}
-                  className="flex items-baseline justify-between gap-4 text-2xl font-semibold tracking-tight text-[#f3f6f9]"
-                >
-                  <span className="[overflow-wrap:anywhere]">
-                    {section.title}
-                  </span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {group.title}
+                </span>
+                {sections.length > 1 && (
                   <span
-                    className={`shrink-0  text-[13px] font-normal ${MUTED}`}
+                    className={`shrink-0 text-[14px] font-normal tracking-normal ${MUTED}`}
                   >
-                    {plural(section.items.length, "article")}
+                    {plural(group.items.length, "article")}
                   </span>
-                </h2>
-                <ul className="mt-5 space-y-6">
-                  {section.items.map((item) => (
-                    <ArticleItem
-                      key={item.slug}
-                      item={item}
-                      pattern={pattern}
-                      top={item === topResult}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        ) : (
-          <div className="pt-12">
-            <h2 className="text-xl font-bold tracking-tight text-[#f3f6f9]">
-              {filtering ? "No matching articles" : "No articles yet"}
-            </h2>
-            <p className="mt-3 [overflow-wrap:anywhere]">
-              {filtering
-                ? query
-                  ? `Nothing matched “${query}”${
-                      topic !== null ? ` in ${sections[topic]?.title}` : ""
-                    }. Try fewer or different keywords.`
-                  : "There are no articles in this topic yet."
-                : "New articles and technical notes will appear here."}
-            </p>
-            {filtering && (
-              <p className="mt-4  text-[14px]">
-                <button type="button" onClick={resetAll} className={LINK}>
-                  clear search and filters
-                </button>
+                )}
+              </h2>
+              <ul
+                className={`${PANEL} mt-5 grid gap-1 p-2 ${
+                  group.items.length > 1 ? "lg:grid-cols-2" : ""
+                }`}
+              >
+                {group.items.map((item) => (
+                  <ArticleRow
+                    key={item.slug}
+                    item={item}
+                    pattern={pattern}
+                    top={item === topResult}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))}
+
+          {!groups.length && (
+            <div className={`${PANEL} mt-10 p-5 sm:p-7`}>
+              <h2 className="text-xl font-bold tracking-tight text-[#f3f6f9]">
+                {filtering ? "No matching articles" : "No articles yet"}
+              </h2>
+              <p className="mt-2 max-w-[60ch] [overflow-wrap:anywhere]">
+                {!filtering
+                  ? "New articles and technical notes will appear here."
+                  : query
+                    ? `Nothing matched “${query}”${inTopic}. Try fewer or different keywords.`
+                    : "There are no articles in this topic yet."}
               </p>
-            )}
-          </div>
-        )}
+              {filtering && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTopic(null);
+                    clear();
+                  }}
+                  className={`${SOFT} mt-5`}
+                >
+                  clear search{sections.length > 1 && " and filters"}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </main>
 
-      <footer className="mx-auto w-full max-w-[42rem] border-t border-[#1f2630] px-5 py-8 sm:px-6">
+      <footer className={`${SHELL} pb-10`}>
         <div
-          className={`flex flex-wrap items-center justify-between gap-3  text-[13px] ${MUTED}`}
+          className={`flex flex-wrap items-center justify-between gap-4 border-t border-gray-700 pt-6 text-[14px] leading-6 ${MUTED}`}
         >
           <p>notes on things I build, break and learn</p>
-          <a href="#journal-top" className={LINK}>
-            back to top ↑
+          <a href="#journal-top" className={SOFT}>
+            back to top <Icon name="up" />
           </a>
         </div>
       </footer>

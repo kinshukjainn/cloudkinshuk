@@ -2,7 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import PixelName from "./components/PixelName";
 
+// Rebuilds this page at most once a day, so the year in the footer stays right.
+export const revalidate = 86400;
+
 /* ---------- Content ---------- */
+
+const EMAIL = "kinshuk25jan04@gmail.com";
+const RESUME = "/myresumekinshuk.pdf";
 
 type Job = {
   role: string;
@@ -189,103 +195,235 @@ const skills = [
   },
 ];
 
+const facts = [
+  { label: "Focus", value: "HSM, PKI, key management, cloud security" },
+  { label: "Stack", value: "AWS, Next.js, TypeScript, PostgreSQL" },
+  { label: "Based in", value: "Ghaziabad, India (IST, UTC+05:30)" },
+];
+
+/* ---------- Styles ---------- */
+
+// Change the page width here. Layouts follow the width of this column, not the
+// screen, so any value works (the old page used max-w-3xl).
+const SHELL = "mx-auto w-full max-w-5xl px-6 lg:px-8";
+
+const FOCUS =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
+
+// Radius steps down with size: panels 3xl, buttons and tags full.
+const PANEL = "rounded-3xl border border-black bg-gray-800";
+const LINK = `rounded-md text-blue-400 underline decoration-blue-400/40 underline-offset-4 transition-colors hover:text-blue-300 hover:decoration-blue-300 ${FOCUS}`;
+
+const BUTTON = `inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS}`;
+const PRIMARY = `${BUTTON} bg-white text-slate-950 hover:bg-slate-200`;
+const TINTED = `${BUTTON} bg-blue-400/15 text-blue-300 ring-1 ring-inset ring-blue-400/40 hover:bg-blue-400/25 hover:text-blue-200`;
+const SOFT = `${BUTTON} bg-gray-700 text-white hover:bg-gray-600`;
+
+/* ---------- Shared pieces ---------- */
+
+const ICONS = {
+  external: "M7 17 17 7M9 7h8v8",
+  download: "M12 4v11M7 10.5l5 5 5-5M5 20h14",
+  mail: "M5.5 5.5h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM4 7.5l8 6 8-6",
+  forward: "M5 12h14M13 6l6 6-6 6",
+  up: "M12 19V5M6 11l6-6 6 6",
+} as const;
+
+function Icon({ name }: { name: keyof typeof ICONS }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4 shrink-0"
+    >
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+// Picks the right kind of link: another site, a download, or a page here.
+function SmartLink({
+  href,
+  className = LINK,
+  download = false,
+  children,
+}: {
+  href: string;
+  className?: string;
+  download?: boolean;
+  children: React.ReactNode;
+}) {
+  if (/^https?:/.test(href)) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+      >
+        {children}
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    );
+  }
+  if (href.startsWith("/") && !download) {
+    return (
+      <Link href={href} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a href={href} download={download || undefined} className={className}>
+      {children}
+    </a>
+  );
+}
+
+function Section({
+  id,
+  title,
+  intro,
+  children,
+}: {
+  id: string;
+  title: string;
+  intro?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className="scroll-mt-4 pt-16 @3xl:pt-20"
+    >
+      <h2
+        id={`${id}-title`}
+        className="text-2xl font-bold tracking-tight text-white @3xl:text-[1.75rem]"
+      >
+        {title}
+      </h2>
+      {intro && <p className="mt-3 max-w-[65ch] leading-7">{intro}</p>}
+      <div className="mt-6">{children}</div>
+    </section>
+  );
+}
+
+// A job, a degree or a certificate, with its dates beside it on wide screens.
+function Entry({
+  dates,
+  title,
+  subtitle,
+  children,
+}: {
+  dates: string;
+  title: string;
+  subtitle: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <article
+      className={`${PANEL} grid gap-x-8 gap-y-2 p-5 @xl:p-7 @3xl:grid-cols-[10rem_minmax(0,1fr)]`}
+    >
+      <p className="text-sm leading-7 text-slate-400">{dates}</p>
+      <div className="min-w-0">
+        <h3 className="text-xl leading-7 font-semibold text-white">{title}</h3>
+        <p className="mt-1 text-sm leading-6 text-slate-400">{subtitle}</p>
+        <div className="mt-4 max-w-[68ch] space-y-4 leading-7">{children}</div>
+      </div>
+    </article>
+  );
+}
+
+// Tags sit into the panel and buttons sit on top of it, so they don't look alike.
+function Tags({ label, items }: { label: string; items: string[] }) {
+  return (
+    <ul aria-label={label} className="flex flex-wrap gap-2">
+      {items.map((item) => (
+        <li
+          key={item}
+          className="rounded-full bg-gray-900/70 px-3 py-1 text-[13px] leading-5 text-slate-300"
+        >
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const STATUS_COLORS: Record<Project["status"], string> = {
+  Live: "bg-emerald-400/10 text-emerald-400",
+  Completing: "bg-sky-400/10 text-sky-400",
+  Completed: "bg-amber-400/10 text-amber-400",
+};
+
 /* ---------- Sections ---------- */
 
 function Hero() {
   return (
     <header>
-      <div className="flex flex-wrap items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5">
+        <div className="flex min-w-0 items-center gap-4">
           <Image
             src="/profile.jpg"
             alt="Kinshuk Jain"
             width={64}
             height={64}
-            className="size-16 rounded-full object-cover ring-1 ring-slate-800"
+            className="size-16 shrink-0 rounded-full object-cover ring-1 ring-black"
           />
-          <p className="text-sm text-slate-400">
+          <p className="text-sm leading-6 text-slate-400">
             Client Service Engineer at Thales
           </p>
         </div>
 
-        <nav className="flex gap-6 text-sm font-medium text-slate-300">
-          <Link href="/blogs" className="hover:text-white">
+        <nav aria-label="Main" className="flex flex-wrap gap-2">
+          <SmartLink href="/blogs" className={SOFT}>
             Blog
-          </Link>
-          <a
-            href="https://github.com/kinshukjainn"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white"
-          >
+          </SmartLink>
+          <SmartLink href="https://github.com/kinshukjainn" className={SOFT}>
             GitHub
-          </a>
-          <a
-            href="https://x.com/realkinshuk004"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white"
-          >
+          </SmartLink>
+          <SmartLink href="https://x.com/realkinshuk004" className={SOFT}>
             X
-          </a>
+          </SmartLink>
         </nav>
       </div>
 
       <PixelName className="mt-16 sm:mt-20" />
 
-      <p className="mt-12 text-2xl leading-snug font-medium tracking-tight text-balance text-white sm:mt-14 sm:text-4xl sm:leading-tight">
+      <p className="mt-12 max-w-[24em] text-[clamp(1.5rem,1.1rem+2vw,2.5rem)] leading-tight font-medium tracking-tight text-balance text-white sm:mt-14">
         I work on the security side of software: how data gets encrypted, who
         holds the keys, and how two machines decide to trust each other.
       </p>
 
-      <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-400">
+      <p className="mt-6 max-w-[62ch] text-lg leading-8 text-slate-400">
         Right now that means hardware security modules, PKI and key management
         at Thales. Before that it was 132 kV substations, and in between, a few
         apps of my own on AWS. I write about what I build on my{" "}
-        <Link
-          href="/blogs"
-          className="text-blue-400 underline decoration-blue-400/30 underline-offset-4 hover:decoration-blue-400"
-        >
-          blog
-        </Link>
-        .
+        <SmartLink href="/blogs">blog</SmartLink>.
       </p>
 
-      <div className="mt-10 flex flex-wrap gap-3">
-        <a
-          href="mailto:kinshuk25jan04@gmail.com"
-          className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-slate-200"
-        >
-          Email me
-        </a>
-        <a
-          href="/myresumekinshuk.pdf"
-          download
-          className="rounded-full border border-slate-700 px-5 py-2.5 text-sm font-semibold text-white hover:border-slate-500 hover:bg-slate-900"
-        >
-          Download resume
-        </a>
+      <div className="mt-8 flex flex-wrap gap-2">
+        <SmartLink href={`mailto:${EMAIL}`} className={PRIMARY}>
+          <Icon name="mail" /> Email me
+        </SmartLink>
+        <SmartLink href={RESUME} download className={SOFT}>
+          <Icon name="download" /> Download resume
+        </SmartLink>
       </div>
 
-      <dl className="mt-16 space-y-4 border-t border-slate-800 pt-10">
-        <div className="grid gap-1 md:grid-cols-4 md:gap-8">
-          <dt className="text-sm leading-7 text-slate-400">Focus</dt>
-          <dd className="leading-7 text-slate-200 md:col-span-3">
-            HSM, PKI, key management, cloud security
-          </dd>
-        </div>
-        <div className="grid gap-1 md:grid-cols-4 md:gap-8">
-          <dt className="text-sm leading-7 text-slate-400">Stack</dt>
-          <dd className="leading-7 text-slate-200 md:col-span-3">
-            AWS, Next.js, TypeScript, PostgreSQL
-          </dd>
-        </div>
-        <div className="grid gap-1 md:grid-cols-4 md:gap-8">
-          <dt className="text-sm leading-7 text-slate-400">Based in</dt>
-          <dd className="leading-7 text-slate-200 md:col-span-3">
-            Ghaziabad, India (IST, UTC+05:30)
-          </dd>
-        </div>
+      <dl className="mt-14 grid gap-px overflow-hidden rounded-3xl border border-black bg-black @3xl:grid-cols-3">
+        {facts.map(({ label, value }) => (
+          <div key={label} className="bg-gray-800 px-5 py-4 @xl:px-7 @xl:py-5">
+            <dt className="text-sm leading-6 text-slate-400">{label}</dt>
+            <dd className="mt-0.5 leading-7 text-slate-200">{value}</dd>
+          </div>
+        ))}
       </dl>
     </header>
   );
@@ -293,298 +431,223 @@ function Hero() {
 
 function Experience() {
   return (
-    <section id="experience" className="mt-20 border-t border-slate-800 pt-10">
-      <h2 className="text-lg font-semibold text-white">Experience</h2>
-
-      <div className="mt-8 space-y-14">
+    <Section id="experience" title="Experience">
+      <div className="space-y-5">
         {jobs.map((job) => (
-          <div key={job.role} className="grid gap-2 md:grid-cols-4 md:gap-8">
-            <p className="text-sm leading-6 text-slate-400">{job.dates}</p>
-
-            <div className="md:col-span-3">
-              <h3 className="font-semibold text-white">{job.role}</h3>
-              <p className="mt-1 text-sm text-slate-400">
+          <Entry
+            key={job.role}
+            dates={job.dates}
+            title={job.role}
+            subtitle={
+              <>
                 {job.companyUrl ? (
-                  <a
-                    href={job.companyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-400 underline decoration-blue-400/30 underline-offset-4 hover:decoration-blue-400"
-                  >
-                    {job.company}
-                  </a>
+                  <SmartLink href={job.companyUrl}>{job.company}</SmartLink>
                 ) : (
                   job.company
                 )}
                 , {job.type}
-              </p>
+              </>
+            }
+          >
+            {job.summary.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
 
-              <div className="mt-4 space-y-4 leading-7">
-                {job.summary.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
+            {job.skills && (
+              <Tags
+                label={`Skills used at ${job.company}`}
+                items={job.skills}
+              />
+            )}
 
-              {job.skills && (
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {job.skills.map((skill) => (
-                    <li
-                      key={skill}
-                      className="rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-300"
-                    >
-                      {skill}
-                    </li>
+            {job.highlights && (
+              <div>
+                <p className="text-sm font-semibold text-white">
+                  {job.highlightsTitle}
+                </p>
+                <ul className="mt-2 list-disc space-y-2 pl-5 marker:text-slate-500">
+                  {job.highlights.map((item) => (
+                    <li key={item}>{item}</li>
                   ))}
                 </ul>
-              )}
+              </div>
+            )}
 
-              {job.highlights && (
-                <div className="mt-5">
-                  <p className="text-sm font-semibold text-white">
-                    {job.highlightsTitle}
-                  </p>
-                  <ul className="mt-3 list-disc space-y-2 pl-5 leading-7 marker:text-slate-600">
-                    {job.highlights.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {job.link && (
-                <Link
-                  href={job.link.href}
-                  className="mt-5 inline-block text-sm font-medium text-blue-400 underline decoration-blue-400/30 underline-offset-4 hover:decoration-blue-400"
-                >
-                  {job.link.label}
-                </Link>
-              )}
-            </div>
-          </div>
+            {job.link && (
+              <SmartLink href={job.link.href} className={SOFT}>
+                {job.link.label} <Icon name="forward" />
+              </SmartLink>
+            )}
+          </Entry>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }
 
 function Projects() {
   return (
-    <section id="projects" className="mt-20 border-t border-slate-800 pt-10">
-      <h2 className="text-lg font-semibold text-white">Projects</h2>
-
-      <div className="mt-8 md:grid md:grid-cols-4 md:gap-8">
-        <p className="leading-7 md:col-span-3 md:col-start-2">
-          4 side projects, two of them live in production, all deployed on AWS.
-          Security comes first in each one: what the server is allowed to see,
-          and what it is not. And one project is deployed but still in
-          completing stage
-        </p>
-      </div>
-
-      <div className="mt-12 space-y-14">
+    <Section
+      id="projects"
+      title="Projects"
+      intro="Four side projects, all deployed on AWS. Two are live in production, and one is deployed but still being completed. Security comes first in each one: what the server is allowed to see, and what it is not."
+    >
+      <div className="grid gap-5 @3xl:grid-cols-2">
         {projects.map((project) => (
           <article
             key={project.name}
-            className="grid gap-2 md:grid-cols-4 md:gap-8"
+            className={`${PANEL} flex min-w-0 flex-col p-5 @xl:p-7`}
           >
-            <div className="flex items-center gap-3 text-sm leading-6 md:flex-col md:items-start md:gap-0">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
               <span className="text-slate-400">{project.year}</span>
-              {project.status === "Live" ? (
-                <span className="flex items-center gap-2 text-emerald-400">
-                  <span className="size-1.5 rounded-full bg-emerald-400"></span>
-                  Live
-                </span>
-              ) : project.status === "Completing" ? (
-                <span className="flex items-center gap-2 text-sky-400">
-                  <span className="size-1.5 rounded-full bg-sky-400"></span>
-                  Completing
-                </span>
-              ) : (
-                <span className="flex items-center gap-2 text-amber-400">
-                  <span className="size-1.5 rounded-full bg-amber-400"></span>
-                  Completed
-                </span>
-              )}
+              <span
+                className={`flex items-center gap-2 rounded-full px-3 py-1 leading-5 font-medium ${STATUS_COLORS[project.status]}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full bg-current"
+                />
+                {project.status}
+              </span>
             </div>
 
-            <div className="md:col-span-3">
-              <h3 className="font-semibold text-white">{project.name}</h3>
-              <p className="mt-1 text-sm text-slate-400">{project.type}</p>
+            <h3 className="mt-3 text-xl leading-7 font-semibold text-white">
+              {project.name}
+            </h3>
+            <p className="mt-1 text-sm leading-6 text-slate-400">
+              {project.type}
+            </p>
 
-              <div className="mt-4 space-y-4 leading-7">
-                {project.description.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
+            <div className="mt-4 mb-5 space-y-4 leading-7">
+              {project.description.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
 
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {project.technologies.map((tech) => (
-                  <li
-                    key={tech}
-                    className="rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-300"
-                  >
-                    {tech}
-                  </li>
-                ))}
-              </ul>
+            <Tags
+              label={`Built with, ${project.name}`}
+              items={project.technologies}
+            />
 
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
-                {project.liveUrl && (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-400 underline decoration-blue-400/30 underline-offset-4 hover:decoration-blue-400"
-                  >
-                    {project.liveUrl.replace("https://", "")}
-                  </a>
-                )}
-                {project.repoUrl && (
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-400 underline decoration-blue-400/30 underline-offset-4 hover:decoration-blue-400"
-                  >
-                    Source on GitHub
-                  </a>
-                )}
-              </div>
+            <div className="mt-auto flex flex-wrap gap-2 pt-6">
+              {project.liveUrl && (
+                <SmartLink href={project.liveUrl} className={TINTED}>
+                  {project.liveUrl.replace("https://", "")}
+                  <Icon name="external" />
+                </SmartLink>
+              )}
+              {project.repoUrl && (
+                <SmartLink href={project.repoUrl} className={SOFT}>
+                  Source on GitHub <Icon name="external" />
+                </SmartLink>
+              )}
             </div>
           </article>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }
 
 function Skills() {
   return (
-    <section id="skills" className="mt-20 border-t border-slate-800 pt-10">
-      <h2 className="text-lg font-semibold text-white">Skills</h2>
-
-      <dl className="mt-8 space-y-4">
+    <Section id="skills" title="Skills">
+      <dl className="grid gap-px overflow-hidden rounded-3xl border border-black bg-black @xl:grid-cols-2 @3xl:grid-cols-3">
         {skills.map((skill) => (
-          <div key={skill.group} className="grid gap-1 md:grid-cols-4 md:gap-8">
-            <dt className="text-sm leading-7 text-slate-400">{skill.group}</dt>
-            <dd className="leading-7 text-slate-200 md:col-span-3">
-              {skill.items.join(", ")}
-            </dd>
+          // The first group is the longest, so it takes two columns.
+          <div
+            key={skill.group}
+            className="bg-gray-800 px-5 py-4 @xl:px-7 @xl:py-5 @xl:first:col-span-2"
+          >
+            <dt className="font-semibold text-white">{skill.group}</dt>
+            <dd className="mt-1 leading-7">{skill.items.join(", ")}</dd>
           </div>
         ))}
       </dl>
-    </section>
+    </Section>
   );
 }
 
 function Education() {
   return (
-    <section id="education" className="mt-20 border-t border-slate-800 pt-10">
-      <h2 className="text-lg font-semibold text-white">
-        Education and certification
-      </h2>
-
-      <div className="mt-8 space-y-14">
-        <div className="grid gap-2 md:grid-cols-4 md:gap-8">
-          <p className="text-sm leading-6 text-slate-400">2022–2026</p>
-          <div className="md:col-span-3">
-            <h3 className="font-semibold text-white">
-              B.Tech in Electrical Engineering
-            </h3>
-            <p className="mt-1 text-sm text-slate-400">
-              JSS Academy of Technical Education, Noida
-            </p>
-            <p className="mt-4 leading-7">
-              Studying how electrical systems work, fail and evolve shaped how I
-              think about software. Outside the syllabus I taught myself cloud
-              computing and web development, which is where the projects above
-              came from.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
-              <a
-                href="/2200910200015.pdf"
-                download
-                className="text-blue-400 underline decoration-blue-400/30 underline-offset-4 hover:decoration-blue-400"
-              >
-                Provisional degree certificate (PDF)
-              </a>
-              <a
-                href="/degreecertificate.pdf"
-                download
-                className="text-blue-400 underline decoration-blue-400/30 underline-offset-4 hover:decoration-blue-400"
-              >
-                DigiLocker-verified copy (PDF)
-              </a>
-            </div>
+    <Section id="education" title="Education and certification">
+      <div className="space-y-5">
+        <Entry
+          dates="2022–2026"
+          title="B.Tech in Electrical Engineering"
+          subtitle="JSS Academy of Technical Education, Noida"
+        >
+          <p>
+            Studying how electrical systems work, fail and evolve shaped how I
+            think about software. Outside the syllabus I taught myself cloud
+            computing and web development, which is where the projects above
+            came from.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <SmartLink href="/2200910200015.pdf" download className={SOFT}>
+              <Icon name="download" /> Provisional degree certificate (PDF)
+            </SmartLink>
+            <SmartLink href="/degreecertificate.pdf" download className={SOFT}>
+              <Icon name="download" /> DigiLocker-verified copy (PDF)
+            </SmartLink>
           </div>
-        </div>
+        </Entry>
 
-        <div className="grid gap-2 md:grid-cols-4 md:gap-8">
-          <p className="text-sm leading-6 text-slate-400">Sep 2026</p>
-          <div className="md:col-span-3">
-            <h3 className="font-semibold text-white">
-              AWS Certified Cloud Practitioner
-            </h3>
-            <p className="mt-1 text-sm text-slate-400">Amazon Web Services</p>
-            <p className="mt-4 leading-7">
-              Covers cloud concepts, core AWS services, and billing and pricing.
-            </p>
-            <a
-              href="https://www.credly.com/badges/f42e01a4-b2d6-4069-8038-db78a81c81b5/public_url"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-block text-sm font-medium text-blue-400 underline decoration-blue-400/30 underline-offset-4 hover:decoration-blue-400"
-            >
-              Verify on Credly
-            </a>
-          </div>
-        </div>
+        <Entry
+          dates="Sep 2026"
+          title="AWS Certified Cloud Practitioner"
+          subtitle="Amazon Web Services"
+        >
+          <p>
+            Covers cloud concepts, core AWS services, and billing and pricing.
+          </p>
+          <SmartLink
+            href="https://www.credly.com/badges/f42e01a4-b2d6-4069-8038-db78a81c81b5/public_url"
+            className={SOFT}
+          >
+            Verify on Credly <Icon name="external" />
+          </SmartLink>
+        </Entry>
       </div>
-    </section>
+    </Section>
   );
 }
 
 function Contact() {
+  const [user, domain] = EMAIL.split("@");
   return (
-    <section id="contact" className="mt-20 border-t border-slate-800 pt-10">
-      <h2 className="text-lg font-semibold text-white">Contact</h2>
-
-      <div className="mt-8 md:grid md:grid-cols-4 md:gap-8">
-        <div className="md:col-span-3 md:col-start-2">
-          <a
-            href="mailto:kinshuk25jan04@gmail.com"
-            className="text-xl font-medium tracking-tight text-white underline decoration-slate-700 underline-offset-8 hover:decoration-blue-400 sm:text-3xl"
-          >
-            kinshuk25jan04@gmail.com
-          </a>
-          <p className="mt-6 leading-7">
-            The quickest way to reach me is email. I&apos;m happy to talk about
-            applied cryptography, PKI, cloud security, or anything I&apos;ve
-            built here. My{" "}
-            <a
-              href="/myresumekinshuk.pdf"
-              download
-              className="text-blue-400 underline decoration-blue-400/30 underline-offset-4 hover:decoration-blue-400"
-            >
-              resume
-            </a>{" "}
-            has the short version.
-          </p>
-        </div>
+    <Section id="contact" title="Contact">
+      <div className={`${PANEL} p-5 @xl:p-7`}>
+        <a
+          href={`mailto:${EMAIL}`}
+          className={`rounded-md text-[clamp(1.125rem,0.7rem+2.2vw,1.875rem)] leading-snug font-medium tracking-tight text-white underline decoration-slate-500 decoration-1 underline-offset-8 transition-colors hover:decoration-blue-400 ${FOCUS}`}
+        >
+          {user}
+          <wbr />@{domain}
+        </a>
+        <p className="mt-5 max-w-[65ch] leading-7">
+          The quickest way to reach me is email. I&apos;m happy to talk about
+          applied cryptography, PKI, cloud security, or anything I&apos;ve built
+          here. My{" "}
+          <SmartLink href={RESUME} download>
+            resume
+          </SmartLink>{" "}
+          has the short version.
+        </p>
       </div>
-    </section>
+    </Section>
   );
 }
 
 function Footer() {
   return (
-    <footer className="border-t border-slate-800">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-slate-400">
+    <footer className={`${SHELL} mt-16 pb-10`}>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-700 pt-6 text-sm leading-6 text-slate-400">
         <p>
           © {new Date().getFullYear()} Kinshuk Jain. Hand-coded, no templates.
         </p>
-        <a href="#top" className="hover:text-white">
-          Back to top
+        <a href="#top" className={SOFT}>
+          Back to top <Icon name="up" />
         </a>
       </div>
     </footer>
@@ -595,14 +658,20 @@ function Footer() {
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gray-900 text-slate-300 antialiased scheme-dark selection:bg-blue-400/30 selection:text-white">
-      <main id="top" className="mx-auto max-w-3xl px-6 pt-10 pb-24 sm:pt-16">
-        <Hero />
-        <Experience />
-        <Projects />
-        <Skills />
-        <Education />
-        <Contact />
+    <div
+      id="top"
+      className="min-h-screen overflow-x-clip bg-gray-900 text-slate-300 antialiased scheme-dark selection:bg-blue-400/30 selection:text-white"
+    >
+      <main className={`${SHELL} pt-10 sm:pt-16`}>
+        {/* Layouts inside respond to this box, not to the screen. */}
+        <div className="@container">
+          <Hero />
+          <Experience />
+          <Projects />
+          <Skills />
+          <Education />
+          <Contact />
+        </div>
       </main>
       <Footer />
     </div>

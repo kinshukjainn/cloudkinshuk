@@ -190,9 +190,9 @@ const ROWS = 20;
 
 // Colour bands, top to bottom. `to` is the row each band stops before.
 const BANDS = [
-  { from: 0, to: 3, fill: "#f8fafc" },
-  { from: 3, to: 6, fill: "#dbeafe" },
-  { from: 6, to: 9, fill: "#a9cfff" },
+  { from: 0, to: 3, fill: "#45e515" },
+  { from: 3, to: 6, fill: "#eaece3" },
+  { from: 6, to: 9, fill: "#e90c6b" },
   { from: 9, to: 13, fill: "#51a2ff" },
   { from: 13, to: 17, fill: "#34609f" },
   { from: 17, to: 20, fill: "#24395f" },
@@ -683,7 +683,7 @@ export default function PixelName({ className = "" }: { className?: string }) {
     <div className={`@container ${className}`}>
       <div
         ref={box}
-        className="relative h-[calc(63*var(--cell))] [--cell:3px] @min-[300px]:[--cell:4px] @min-[375px]:[--cell:5px] @min-[450px]:[--cell:6px] @min-[720px]:h-[calc(31*var(--cell))]"
+        className="relative h-[calc(63*var(--cell))] [--cell:3px] @min-[300px]:[--cell:4px] @min-[375px]:[--cell:5px] @min-[450px]:[--cell:6px] @min-[720px]:h-[calc(31*var(--cell))] @min-[840px]:[--cell:7px] @min-[960px]:[--cell:8px]"
       >
         <h1 className="sr-only noscript:not-sr-only noscript:text-5xl noscript:font-semibold noscript:text-white">
           {NAME}

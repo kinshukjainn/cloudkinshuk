@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import PixelBrand from "./PixelBrand";
 
 const navLinks = [
-  { name: "blogs", href: "/blogs" },
-  { name: "random stuff", href: "/explore" },
+  { name: "Blogs", href: "/blogs" },
+  { name: "Random stuff", href: "/explore" },
 ];
 
 /* Same terminal-dark palette as the home page.
@@ -24,7 +24,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#1f2630] bg-gray-900 ">
       {/* Same width as the page column, so the header lines up with the text below it. */}
-      <div className="mx-auto flex min-h-14 w-full max-w-[42rem] flex-wrap items-center justify-between gap-x-4 px-5  text-sm sm:px-6">
+      <div className="mx-auto flex min-h-14 w-full max-w-[42rem] flex-wrap items-center justify-between gap-x-4 px-5  text-md sm:px-6">
         {/* Brand */}
         <PixelBrand current={onHome} className={FOCUS} />
 

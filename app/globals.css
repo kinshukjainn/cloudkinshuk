@@ -150,7 +150,7 @@
 
 body {
   background-color: #0d121c;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-jetbrains-mono), sans-serif;
 }
 
 .musicfont {

@@ -21,6 +21,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
+import Musiclayover from "./components/Musiclayover";
 import localFont from "next/font/local";
 
 export const inter = Inter({
@@ -230,6 +231,7 @@ export default function RootLayout({
       >
         <Header />
         {children}
+        <Musiclayover />
       </body>
     </html>
   );

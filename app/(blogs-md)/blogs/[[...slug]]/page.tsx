@@ -410,7 +410,7 @@ export default async function DocPage({ params }: Props) {
           <Link href="/blogs" className={SOFT}>
             Blogs
           </Link>
-          <span className="min-w-0 pl-1 [overflow-wrap:anywhere]">
+          <span className="min-w-0 pl-2 rounded-full  bg-blue-800 text-white px-3 py-2 [overflow-wrap:anywhere]">
             / {slug[0]}
           </span>
         </nav>

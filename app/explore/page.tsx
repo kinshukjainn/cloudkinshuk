@@ -11,6 +11,7 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import Link from "next/link";
+import { FaInstagram } from "react-icons/fa6";
 import {
   animateGraph,
   type GraphAnimation,
@@ -54,14 +55,11 @@ type PublicRepo = {
 /* ── CONFIGURATION ──────────────────────────────────────── */
 const CONFIG = {
   githubUsername: "kinshukjainn",
-  discord: {
-    username: "kijauk",
-    displayName: "kinshukjainn",
-    // Your numeric Discord ID, e.g. "123456789012345678". Discord profile links
-    // only work with this number, not with a username. To get it: Settings →
-    // Advanced → Developer Mode, then right-click your name → Copy User ID.
-    // While this is null, the button opens Discord instead of your profile.
-    userId: null as string | null,
+  instagram: {
+    // Exactly as it appears on your profile. The link, the copy button and the
+    // name on the page all use it.
+    username: "kinshukjainnn",
+    displayName: "Kinshuk Jain",
   },
   reads: [
     {
@@ -82,6 +80,10 @@ const CONFIG = {
     // The "pt=" part is a private-playlist token, and Spotify expires those after
     // 7 days. Make the playlist public, then drop everything from the "?" on.
     href: "https://open.spotify.com/playlist/09MVJaYJ7dRtdabwvPQSVs?si=9b4ab54c8b2d49fa&pt=58ee1a6ad8ddb9a8bddf60e5ce72dc9f",
+    // The player on the page. Spotify only shows it while the playlist is public;
+    // a private one says "Page not found".
+    embed:
+      "https://open.spotify.com/embed/playlist/09MVJaYJ7dRtdabwvPQSVs?utm_source=generator&si=ea322f0113fe4c13",
     description:
       "Songs I can keep on repeat without getting bored, whether I'm relaxing or deep in VS Code.",
   },
@@ -1548,7 +1550,7 @@ function GitHubSection({ username }: { username: string }) {
   );
 }
 
-/* ── DISCORD ───────────────────────────────────────────── */
+/* ── INSTAGRAM ─────────────────────────────────────────── */
 async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
@@ -1573,9 +1575,10 @@ async function copyText(text: string) {
   }
 }
 
-function DiscordSection() {
+function InstagramSection() {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
-  const { username, displayName, userId } = CONFIG.discord;
+  const { username, displayName } = CONFIG.instagram;
+  const profile = `https://www.instagram.com/${username}/`;
 
   useEffect(() => {
     if (status !== "copied") return;
@@ -1585,48 +1588,60 @@ function DiscordSection() {
 
   return (
     <Section
-      id="discord"
-      title="Discord"
+      id="instagram"
+      title="Instagram"
       aside="The easiest place to catch me for a quick chat about cloud, security or anime."
     >
       <div className={`${PANEL} p-5 @xl:p-6`}>
-        <Prompt>discord whois {displayName}</Prompt>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
-          <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1 text-[15px] leading-7">
-            <dt className={`text-[13px] ${MUTED}`}>display</dt>
-            <dd className="break-words text-[#f3f6f9]">{displayName}</dd>
-            <dt className={`text-[13px] ${MUTED}`}>username</dt>
-            <dd className="select-all break-words text-[#f3f6f9]">
-              {username}
-            </dd>
-          </dl>
-          <div className="flex flex-wrap gap-2">
+        <Prompt>open instagram.com/{username}</Prompt>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-6">
+          {/* The logo and the name are one link. The username stays selectable. */}
+          <div className="group relative flex min-w-0 items-center gap-5 rounded-2xl pl-1.5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-8 has-[a:focus-visible]:outline-[#7ee787]">
+            <span
+              aria-hidden="true"
+              className="grid size-14 shrink-0 place-items-center rounded-full bg-gray-700 text-[#f3f6f9] ring-2 ring-[#7ee787] ring-offset-4 ring-offset-gray-800 transition-colors group-hover:bg-[#7ee787] group-hover:text-[#0b0e14]"
+            >
+              <FaInstagram className="size-7" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xl font-bold leading-7">
+                <SmartLink
+                  href={profile}
+                  className="break-words text-[#f3f6f9] outline-none after:absolute after:inset-0"
+                >
+                  {displayName}
+                </SmartLink>
+              </p>
+              <p className={`text-[15px] leading-6 ${MUTED}`}>
+                @
+                <span className="relative z-10 select-all break-words">
+                  {username}
+                </span>
+              </p>
+            </div>
+          </div>
+          <div className="flex w-full flex-wrap gap-2 @lg:w-auto">
+            <SmartLink
+              href={profile}
+              className={`${SOLID} flex-1 @lg:flex-none`}
+            >
+              open Instagram <Icon name="external" />
+            </SmartLink>
             <button
               type="button"
               onClick={async () =>
                 setStatus((await copyText(username)) ? "copied" : "failed")
               }
-              className={SOLID}
+              className={`${SOFT} flex-1 @lg:flex-none`}
             >
               <Icon name={status === "copied" ? "check" : "copy"} />
               {status === "copied" ? "username copied" : "copy username"}
             </button>
-            <SmartLink
-              href={
-                userId
-                  ? `https://discord.com/users/${userId}`
-                  : "https://discord.com/channels/@me"
-              }
-              className={SOFT}
-            >
-              {userId ? "open profile" : "open Discord"}
-              <Icon name="external" />
-            </SmartLink>
           </div>
         </div>
         <p role="status" className="text-[13px] leading-6 text-[#e3b341]">
           {status === "copied" && (
-            <span className="sr-only">Discord username copied.</span>
+            <span className="sr-only">Instagram username copied.</span>
           )}
           {status === "failed" &&
             "This browser blocked copying. Tap the username to select it."}
@@ -1671,7 +1686,7 @@ function ReadsSection() {
 }
 
 function MusicSection() {
-  const { title, href, description } = CONFIG.playlist;
+  const { title, href, embed, description } = CONFIG.playlist;
   return (
     <Section id="music" title="On repeat" aside={description}>
       <div
@@ -1684,6 +1699,17 @@ function MusicSection() {
         <SmartLink href={href} className={SOLID}>
           <Icon name="play" /> play on Spotify
         </SmartLink>
+        {/* The page is dark and Spotify's isn't marked as such, so without
+            scheme-normal browsers paint white behind the rounded corners. */}
+        <iframe
+          src={embed}
+          title={`Spotify player: ${title}`}
+          height={152}
+          loading="lazy"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          allowFullScreen
+          className="w-full rounded-[12px] border-0 scheme-normal"
+        />
       </div>
     </Section>
   );
@@ -1938,7 +1964,7 @@ export default function RandomStuffPage() {
           <header>
             <p className={`flex items-center gap-3 text-[14px] ${MUTED}`}>
               <SmartLink href="/" className={chip(true)}>
-                cd ~
+                Home
               </SmartLink>
               / random-stuff
             </p>
@@ -1947,7 +1973,7 @@ export default function RandomStuffPage() {
             </h1>
             <p className="mt-5 max-w-[60ch]">
               The things that aren&apos;t on my resume: what my GitHub looks
-              like this year, where to find me on Discord, what I read and
+              like this year, where to find me on Instagram, what I read and
               listen to, and the shows I keep recommending.
             </p>
           </header>
@@ -1955,7 +1981,7 @@ export default function RandomStuffPage() {
           <SectionBoundary id="github" title="GitHub activity">
             <GitHubSection username={CONFIG.githubUsername} />
           </SectionBoundary>
-          <DiscordSection />
+          <InstagramSection />
           <ReadsSection />
           <MusicSection />
           <SectionBoundary id="watchlist" title="Watchlist">

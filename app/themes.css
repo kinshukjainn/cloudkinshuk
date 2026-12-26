@@ -1,0 +1,245 @@
+/* --- SITE THEMES ---
+   The themes page sets data-theme on <html>. With no data-theme nothing here
+   applies, so the site keeps its original colours (Midnight, the default).
+
+   To add a theme: copy a block below, change the colours, and add one line to
+   components/themeOptions.ts. Start the id of a light theme with "light-". */
+
+/* The colours the header uses, as Tailwind names: text-accent, border-line, ... */
+@theme {
+  --color-page: #0b0e14;
+  --color-line: #1f2630;
+  --color-line-strong: #3a4452;
+  --color-heading: #f3f6f9;
+  --color-body: #b6c0cc;
+  --color-accent: #7ee787;
+}
+
+/* ---------- Dark ---------- */
+
+/* The default. Only its card on the themes page reads this block. */
+[data-theme-preview="midnight"] {
+  --theme-page: oklch(21% 0.034 264.665);
+  --theme-panel: oklch(27.8% 0.033 256.848);
+  --theme-raised: oklch(37.3% 0.034 259.733);
+  --theme-raised-hover: oklch(44.6% 0.03 256.802);
+  --theme-line: #000000;
+  --theme-heading: #ffffff;
+  --theme-strong: oklch(92.9% 0.013 255.508);
+  --theme-text: oklch(86.9% 0.022 252.894);
+  --theme-muted: oklch(70.4% 0.04 256.788);
+  --theme-faint: oklch(55.4% 0.046 257.417);
+  --theme-accent: oklch(70.7% 0.165 254.624);
+  --theme-accent-strong: oklch(80.9% 0.105 251.813);
+}
+
+:root[data-theme="obsidian"],
+[data-theme-preview="obsidian"] {
+  --theme-page: #000000;
+  --theme-panel: #121212;
+  --theme-raised: #262626;
+  --theme-raised-hover: #383838;
+  --theme-line: #2e2e2e;
+  --theme-heading: #ffffff;
+  --theme-strong: #e8e8e8;
+  --theme-text: #cccccc;
+  --theme-muted: #9a9a9a;
+  --theme-faint: #6e6e6e;
+  --theme-accent: #f2f2f2;
+  --theme-accent-strong: #ffffff;
+}
+
+:root[data-theme="phosphor"],
+[data-theme-preview="phosphor"] {
+  --theme-page: #050a05;
+  --theme-panel: #0b160c;
+  --theme-raised: #17311a;
+  --theme-raised-hover: #21452a;
+  --theme-line: #1d3c20;
+  --theme-heading: #c4ffbd;
+  --theme-strong: #9cf295;
+  --theme-text: #74dc70;
+  --theme-muted: #55b457;
+  --theme-faint: #3c8340;
+  --theme-accent: #39ff6a;
+  --theme-accent-strong: #a8ffbc;
+}
+
+:root[data-theme="copper"],
+[data-theme-preview="copper"] {
+  --theme-page: #17100c;
+  --theme-panel: #231811;
+  --theme-raised: #3a281d;
+  --theme-raised-hover: #4d3627;
+  --theme-line: #3d2a1f;
+  --theme-heading: #fdf1e7;
+  --theme-strong: #f0dfd1;
+  --theme-text: #d8c3b3;
+  --theme-muted: #ab927f;
+  --theme-faint: #806959;
+  --theme-accent: #f0935a;
+  --theme-accent-strong: #ffb98c;
+}
+
+:root[data-theme="plum"],
+[data-theme-preview="plum"] {
+  --theme-page: #1a0f1f;
+  --theme-panel: #27172e;
+  --theme-raised: #3f264a;
+  --theme-raised-hover: #53335f;
+  --theme-line: #44294f;
+  --theme-heading: #fcf0ff;
+  --theme-strong: #ecdaf1;
+  --theme-text: #d3bcda;
+  --theme-muted: #a98eb3;
+  --theme-faint: #7f658a;
+  --theme-accent: #f58ac0;
+  --theme-accent-strong: #ffb3d7;
+}
+
+:root[data-theme="blueprint"],
+[data-theme-preview="blueprint"] {
+  --theme-page: #0c3272;
+  --theme-panel: #123d86;
+  --theme-raised: #1d50a5;
+  --theme-raised-hover: #2861bd;
+  --theme-line: #6f9be0;
+  --theme-heading: #ffffff;
+  --theme-strong: #e6efff;
+  --theme-text: #cfdfff;
+  --theme-muted: #adc7f3;
+  --theme-faint: #82a3da;
+  --theme-accent: #ffd54a;
+  --theme-accent-strong: #ffe78f;
+  /* Lighter versions of colours that are hard to read on blue: the Completing
+     badge and parts of highlighted code. */
+  --color-sky-400: #86dcff;
+  --hljs-keyword: #ffb1ab;
+  --hljs-type: #ffb1ab;
+  --hljs-comment: #adc7f3;
+  --hljs-meta: #adc7f3;
+  --hljs-section: #a5d6ff;
+}
+
+/* ---------- Light ---------- */
+
+:root[data-theme="light-paper"],
+[data-theme-preview="light-paper"] {
+  --theme-page: #f1f1ef;
+  --theme-panel: #ffffff;
+  --theme-raised: #dfdfdb;
+  --theme-raised-hover: #d0d0cb;
+  --theme-line: #cfcfca;
+  --theme-heading: #141413;
+  --theme-strong: #2a2a28;
+  --theme-text: #3d3d3a;
+  --theme-muted: #5f5f5a;
+  --theme-faint: #878780;
+  --theme-accent: #b3261e;
+  --theme-accent-strong: #8a1712;
+}
+
+:root[data-theme="light-matcha"],
+[data-theme-preview="light-matcha"] {
+  --theme-page: #e6edda;
+  --theme-panel: #f5f9ed;
+  --theme-raised: #cfdcb9;
+  --theme-raised-hover: #bfcfa4;
+  --theme-line: #bccba3;
+  --theme-heading: #1b2a12;
+  --theme-strong: #2a3b1f;
+  --theme-text: #3a4a2f;
+  --theme-muted: #536448;
+  --theme-faint: #75876a;
+  --theme-accent: #2f6b1f;
+  --theme-accent-strong: #1f4d13;
+}
+
+:root[data-theme="light-lilac"],
+[data-theme-preview="light-lilac"] {
+  --theme-page: #ece8f8;
+  --theme-panel: #faf8ff;
+  --theme-raised: #d9d1f0;
+  --theme-raised-hover: #c9bee8;
+  --theme-line: #c8bee6;
+  --theme-heading: #221640;
+  --theme-strong: #342655;
+  --theme-text: #463a66;
+  --theme-muted: #625684;
+  --theme-faint: #877ba8;
+  --theme-accent: #6a35c9;
+  --theme-accent-strong: #4c1f9c;
+}
+
+:root[data-theme="light-glacier"],
+[data-theme-preview="light-glacier"] {
+  --theme-page: #e2edf2;
+  --theme-panel: #f7fbfd;
+  --theme-raised: #c8dbe4;
+  --theme-raised-hover: #b5ced9;
+  --theme-line: #b4cbd6;
+  --theme-heading: #0b2530;
+  --theme-strong: #1b3844;
+  --theme-text: #2f4a56;
+  --theme-muted: #4a6572;
+  --theme-faint: #6f8995;
+  --theme-accent: #00617f;
+  --theme-accent-strong: #00465d;
+}
+
+/* ---------- Applying them ----------
+   Tailwind classes read their colours from these variables, so swapping them
+   here recolours every page that uses gray, slate, blue, black or white. */
+
+:root[data-theme],
+[data-theme-preview] {
+  --color-black: var(--theme-line);
+  --color-white: var(--theme-heading);
+
+  --color-gray-950: var(--theme-page);
+  --color-gray-900: var(--theme-page);
+  --color-gray-800: var(--theme-panel);
+  --color-gray-700: var(--theme-raised);
+  --color-gray-600: var(--theme-raised-hover);
+  --color-gray-500: var(--theme-faint);
+  --color-gray-400: var(--theme-muted);
+  --color-gray-300: var(--theme-text);
+  --color-gray-200: var(--theme-strong);
+  --color-gray-100: var(--theme-heading);
+
+  --color-slate-950: var(--theme-page);
+  --color-slate-900: var(--theme-page);
+  --color-slate-800: var(--theme-panel);
+  --color-slate-700: var(--theme-raised);
+  --color-slate-600: var(--theme-raised-hover);
+  --color-slate-500: var(--theme-faint);
+  --color-slate-400: var(--theme-muted);
+  --color-slate-300: var(--theme-text);
+  --color-slate-200: var(--theme-strong);
+  --color-slate-100: var(--theme-heading);
+
+  --color-blue-500: var(--theme-accent);
+  --color-blue-400: var(--theme-accent);
+  --color-blue-300: var(--theme-accent-strong);
+  --color-blue-200: var(--theme-accent-strong);
+
+  --color-page: var(--theme-page);
+  --color-line: var(--theme-line);
+  --color-line-strong: var(--theme-raised-hover);
+  --color-heading: var(--theme-heading);
+  --color-body: var(--theme-text);
+  --color-accent: var(--theme-accent);
+}
+
+/* The status badges (Live, Completing, Completed) need darker text on light. */
+:root[data-theme^="light-"] {
+  --color-emerald-400: #0b6b47;
+  --color-sky-400: #0b5c88;
+  --color-amber-400: #824600;
+}
+
+/* Light scrollbars and form controls, even where a page asks for dark ones. */
+:root[data-theme^="light-"],
+:root[data-theme^="light-"] .scheme-dark {
+  color-scheme: light;
+}

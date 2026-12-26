@@ -1,7 +1,10 @@
 @import "tailwindcss";
+@import "./themes.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
+:root,
+:root[data-theme^="light-"],
+:root[data-theme^="light-"] .dark {
   --hljs-bg: #f6f8fa;
   --hljs-fg: #24292f;
   --hljs-comment: #6e7781;
@@ -55,6 +58,13 @@
   --hljs-addition-bg: #033a16;
   --hljs-deletion-fg: #ffdcd7;
   --hljs-deletion-bg: #67060c;
+}
+
+/* Comments a little darker, to stay readable on the tinted light themes. */
+:root[data-theme^="light-"],
+:root[data-theme^="light-"] .dark {
+  --hljs-comment: #57606a;
+  --hljs-meta: #57606a;
 }
 
 .hljs {
@@ -149,8 +159,95 @@
 }
 
 body {
-  background-color: #0d121c;
+  background-color: var(--theme-page, #0d121c);
   font-family: var(--font-jetbrains-mono), sans-serif;
+}
+
+/* --- FONT PICKER ---
+   The header dropdown sets data-font on <html>. In each rule the first selector
+   changes the site and the second previews the font in the dropdown.
+   With no data-font, the body rule above applies, so JetBrains Mono is the default.
+   The name inside var() is used if that variable isn't set in layout.tsx. */
+:root[data-font="jetbrains-mono"] body,
+[data-font-preview="jetbrains-mono"] {
+  font-family: var(--font-jetbrains-mono, "JetBrains Mono"), monospace;
+}
+:root[data-font="alegreya"] body,
+[data-font-preview="alegreya"] {
+  font-family: var(--font-alegreya, Alegreya), serif;
+}
+:root[data-font="cabin-sketch"] body,
+[data-font-preview="cabin-sketch"] {
+  font-family: var(--font-cabin-sketch, "Cabin Sketch"), cursive;
+}
+:root[data-font="dm-sans"] body,
+[data-font-preview="dm-sans"] {
+  font-family: var(--font-dm-sans, "DM Sans"), sans-serif;
+}
+:root[data-font="geist-sans"] body,
+[data-font-preview="geist-sans"] {
+  font-family: var(--font-geist-sans, Geist), sans-serif;
+}
+:root[data-font="ibm-plex-sans"] body,
+[data-font-preview="ibm-plex-sans"] {
+  font-family: var(--font-ibm-plex-sans, "IBM Plex Sans"), sans-serif;
+}
+:root[data-font="inter"] body,
+[data-font-preview="inter"] {
+  font-family: var(--font-inter, Inter), sans-serif;
+}
+:root[data-font="lucida-sans"] body,
+[data-font-preview="lucida-sans"] {
+  font-family:
+    var(--font-lucida-sans, "Lucida Sans", "Lucida Grande"), sans-serif;
+}
+:root[data-font="open-sans"] body,
+[data-font-preview="open-sans"] {
+  font-family: var(--font-open-sans, "Open Sans"), sans-serif;
+}
+:root[data-font="pt-sans"] body,
+[data-font-preview="pt-sans"] {
+  font-family: var(--font-pt-sans, "PT Sans"), sans-serif;
+}
+:root[data-font="public-sans"] body,
+[data-font-preview="public-sans"] {
+  font-family: var(--font-public-sans, "Public Sans"), sans-serif;
+}
+:root[data-font="roboto"] body,
+[data-font-preview="roboto"] {
+  font-family: var(--font-roboto, Roboto), sans-serif;
+}
+:root[data-font="roboto-slab"] body,
+[data-font-preview="roboto-slab"] {
+  font-family: var(--font-roboto-slab, "Roboto Slab"), serif;
+}
+:root[data-font="rubik"] body,
+[data-font-preview="rubik"] {
+  font-family: var(--font-rubik, Rubik), sans-serif;
+}
+:root[data-font="segoe-ui"] body,
+[data-font-preview="segoe-ui"] {
+  font-family: var(--font-segoeui, "Segoe UI"), sans-serif;
+}
+:root[data-font="source-serif"] body,
+[data-font-preview="source-serif"] {
+  font-family: var(--font-source-serif, "Source Serif 4"), serif;
+}
+:root[data-font="ubuntu-sans"] body,
+[data-font-preview="ubuntu-sans"] {
+  font-family: var(--font-ubuntu-sans, "Ubuntu Sans"), sans-serif;
+}
+:root[data-font="varela-round"] body,
+[data-font-preview="varela-round"] {
+  font-family: var(--font-varela-round, "Varela Round"), sans-serif;
+}
+:root[data-font="verdana"] body,
+[data-font-preview="verdana"] {
+  font-family: var(--font-verdana, Verdana), sans-serif;
+}
+:root[data-font="work-sans"] body,
+[data-font-preview="work-sans"] {
+  font-family: var(--font-work-sans, "Work Sans"), sans-serif;
 }
 
 .musicfont {
@@ -254,14 +351,14 @@ body {
   /* Input inner layer to mask the gradient */
   .search-input-wrapper {
     position: relative;
-    background: #141414;
+    background: var(--theme-panel, #141414);
     border-radius: 9999px;
     z-index: 1;
     transition: background 0.3s ease;
   }
 
   .search-container.is-focused .search-input-wrapper {
-    background: #1a1a1a;
+    background: var(--theme-raised, #1a1a1a);
   }
 
   /* Icon Animation */
